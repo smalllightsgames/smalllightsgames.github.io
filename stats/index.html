@@ -159,9 +159,9 @@ footer .in{display:grid;gap:14px}
     <h2>Turn on counting</h2>
     <p>This tells your database to save plays, and to show them only to <b id="mail"></b>.</p>
     <ol>
-      <li><button class="plain" id="copy">Copy the new rules</button> <span id="copied" role="status"></span></li>
+      <li><button class="plain" id="copy">Copy all the rules</button> <span id="copied" role="status"></span></li>
       <li>Open <a target="_blank" rel="noopener" href="https://console.firebase.google.com/project/deep-lantern-c6208/firestore/rules">your database rules</a>.</li>
-      <li>Find the line that starts <b>match /databases/</b>. Paste on a new line straight below it, and change nothing else.</li>
+      <li>Select everything in the box there, delete it, then paste. This includes the rules your games already use.</li>
       <li>Press <b>Publish</b>, wait a minute, then come back here.</li>
     </ol>
     <pre id="rules" tabindex="0" aria-label="The new rules"></pre>
@@ -196,7 +196,11 @@ import {getFirestore,collection,query,where,orderBy,getDocs,Timestamp} from 'htt
 /* Its own app name, so signing in or out here leaves Deep Lantern's sign-in alone. */
 const app=initializeApp({apiKey:'AIzaSyCTCYNad41IZctMSl3_Ml9fMxhliJ3s3fM',authDomain:'deep-lantern-c6208.firebaseapp.com',projectId:'deep-lantern-c6208',appId:'1:1093839049407:web:843d72a7f1901510bbac0a'},'stats');
 const auth=getAuth(app),db=getFirestore(app);
-const RULES=uid=>`    // Small Lights play counts: anyone can add a play, only the owner can read them
+/* The database's complete rules. The other sections belong to the games that share this database, so keep them when changing this. */
+const RULES=uid=>`rules_version = '2';
+service cloud.firestore {
+  match /databases/{d}/documents {
+    // Small Lights play counts: anyone can add a play, only the owner can read them
     match /plays/{id} {
       allow read: if request.auth != null && request.auth.uid == '${uid}';
       allow create: if id.matches('[a-z0-9]{20}')
@@ -211,6 +215,22 @@ const RULES=uid=>`    // Small Lights play counts: anyone can add a play, only t
         && request.resource.data.secs > resource.data.secs
         && request.resource.data.secs * 1000 <= request.time.toMillis() - resource.data.at.toMillis() + 60000;
     }
+    match /players/{u} {
+      allow read: if request.auth != null;
+      allow write: if request.auth.uid == u;
+    }
+    match /friends/{u} {
+      allow read, write: if request.auth.uid == u;
+    }
+    match /pr_players/{u} {
+      allow read: if request.auth != null;
+      allow write: if request.auth.uid == u;
+    }
+    match /pr_friends/{u} {
+      allow read, write: if request.auth.uid == u;
+    }
+  }
+}
 `;
 
 const $=i=>document.getElementById(i),DAY=864e5;
