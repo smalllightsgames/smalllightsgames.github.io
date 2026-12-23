@@ -111,9 +111,9 @@ html.opening{overflow:hidden;scrollbar-gutter:stable}
 .dangle{animation:dangle 2.8s ease-in-out infinite}
 @keyframes dangle{0%,52%,100%{transform:none}64%{transform:translateY(13px)}74%{transform:translateY(-4px)}84%{transform:translateY(2px)}}
 .pulled .dangle{animation:none}
-#pull{position:absolute;left:var(--x);top:var(--y);width:max-content;height:112px;margin:-104px 0 0 -40px;padding:0 12px 0 74px;border:0;border-radius:14px;background:none;color:var(--lamp);font:600 18px/1.25 "Hanken Grotesk",system-ui,sans-serif;text-align:left;cursor:grab;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+#pull{position:absolute;left:var(--x);top:var(--y);width:max-content;height:112px;margin:-104px 0 0 -40px;padding:0 12px 0 74px;border:0;border-radius:14px;background:none;color:var(--lamp);max-width:calc(100% - var(--x) + 36px);font:400 16px/1.3 "Hanken Grotesk",system-ui,sans-serif;text-align:left;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
 #pull::before{content:"";position:absolute;left:-50px;top:-24px;width:180px;height:180px;background:radial-gradient(closest-side,#ffd68a52,#ffd68a00);pointer-events:none}
-#pull span{position:relative}
+#pull span{position:relative}#pull b{font-size:21px;font-weight:700}
 #dark.ask #pull{opacity:1;visibility:visible}
 .pulled #dark{cursor:grabbing}
 /* shown only when the device asks for less motion, because then the opening doesn't play */
@@ -189,7 +189,7 @@ details p{max-width:62ch;margin-bottom:12px}
 #play h2{flex:1;text-align:center;font-size:20px;color:var(--lamp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 #play iframe{flex:1;width:100%;border:0;display:block;background:#06191d}
 </style>
-<div id="dark" hidden><button id="pull" type="button"><span>Pull to turn<br>on the lights</span></button></div>
+<div id="dark" hidden><button id="pull" type="button"><span><b>Click the rope</b><br>to turn on the lights</span></button></div>
 
 <div id="play" hidden>
   <header><a href="#games"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>Games</a><h2 id="name"></h2><span></span></header>
@@ -276,8 +276,8 @@ function route(){
 }
 if(navigator.standalone)document.querySelectorAll('.add').forEach(e=>e.hidden=true);
 
-/* Sound. It is all made here with Web Audio, so there are no sound files. Each game has its own note,
-   so a new order of windows plays a new little tune. */
+/* Sound. It is all made here with Web Audio, so there are no sound files. The opening is an old light
+   coming on, and each game has its own note that plays when you open it. */
 const AC=window.AudioContext||window.webkitAudioContext,SCALE=[587.33,739.99,880,659.26,1174.66,987.77,1318.51,1479.98];
 let ac=null,bus=null,room,noise,rest=0,sound=get('sl-sound')!=='off';
 const pitch=id=>SCALE[GAMES.findIndex(g=>g[0]===id)%SCALE.length];
@@ -316,18 +316,44 @@ function snick(t,f,vol,len){
 }
 function note(t,f,vol=.2){tone(t,f,vol,1.5);tone(t,f*2,vol*.32,.8);tone(t,f*5.4,vol*.1,.12);snick(t,3200,vol*.25,.03)}
 function clunk(t){snick(t,2600,.3,.018);snick(t+.035,1500,.42,.03);const o=ac.createOscillator(),g=voice(t+.035,.24,.2);o.frequency.setValueAtTime(230,t+.035);o.frequency.exponentialRampToValueAtTime(75,t+.1);g.gain.exponentialRampToValueAtTime(1e-4,t+.13);o.connect(g);o.start(t+.035);o.stop(t+.15)}
-/* tiny glass tinkles that follow the flickers of the light, then a little run of them as it stays on */
-const GLASS=[1760,1975.53,2349.32,2637.02,2959.96,3520,3951.07,4698.64];
-function ting(t,i,vol){const f=GLASS[Math.max(0,Math.min(7,i))]*(1+(Math.random()-.5)*.012);tone(t,f,vol,.28+Math.random()*.3,'sine',.002,.8);tone(t,f*2.76,vol*.22,.07,'sine',.001,.5)}
-function tinkle(t,flick,vol){
-  const last=flick.length-1;
+/* An old light tinkling to life. One lamp is one bit of glass and metal, so every strike of it has the same few clashing pitches
+   and stops almost at once, with next to no echo. (Lots of different notes ringing on is what makes wind chimes.) */
+function lamp(f,body){
+  const rate=ac.sampleRate,b=ac.createBuffer(1,rate*.3|0,rate),d=b.getChannelData(0),w=()=>.97+Math.random()*.06;
+  const modes=[[f,1,.034],[f*1.008,.6,.03],[f*1.47*w(),.7,.024],[f*2.13*w(),.5,.016],[f*2.79*w(),.32,.011],[body,.75,.026],[body*1.83*w(),.5,.02]];
+  let top=0;
+  for(let i=0;i<d.length;i++){
+    const t=i/rate;let v=(Math.random()*2-1)*.8*Math.exp(-t/.0012);
+    for(const [hz,a,len] of modes)if(hz<rate/2.2)v+=a*Math.sin(6.28318*hz*t)*Math.exp(-t/len);
+    d[i]=v;top=Math.max(top,Math.abs(v));
+  }
+  for(let i=0;i<d.length;i++)d[i]/=top;
+  return b;
+}
+function tink(t,b,vol,speed=1){const o=ac.createBufferSource();o.buffer=b;o.playbackRate.value=speed*(.985+Math.random()*.03);o.connect(voice(t,vol*(.85+Math.random()*.3),.05));o.start(t)}
+/* the soft breath of warm light as it catches */
+function glow(t,vol,len){
+  const o=ac.createBufferSource(),q=ac.createBiquadFilter(),g=voice(t,0,.1);o.buffer=noise;o.loop=true;q.type='bandpass';q.frequency.value=480;q.Q.value=.7;
+  g.gain.linearRampToValueAtTime(vol,t+.05);g.gain.exponentialRampToValueAtTime(1e-4,t+len);o.connect(q);q.connect(g);o.start(t);o.stop(t+len+.05);
+}
+function strikeUp(t,flick,vol,f,body){
+  const b=lamp(f,body),last=flick.length-1,R=Math.random;
   flick.forEach(([s,v],k)=>{
-    if(v<.2)return;
-    if(k<last){for(let j=0,n=2+Math.random()*2|0;j<n;j++)ting(t+s+j*(.035+Math.random()*.03),2+Math.random()*6|0,vol*v*(1-j*.2));return}
-    for(let j=0,i=Math.random()*3|0;j<5;j++,i+=1+Math.random()*1.4|0)ting(t+s+.03+j*.075+Math.random()*.02,i,vol*(.95-j*.15));
+    const at=t+s;
+    if(k===last){
+      /* it catches: ti-tink, then it ticks slower and slower as the metal warms */
+      tink(at,b,vol*.6);tink(at+.045+R()*.02,b,vol,.93);glow(at+.03,vol*.45,.5);
+      let gap=.15+R()*.05,x=at+.05;for(let j=0;j<4;j++){x+=gap;gap*=1.45+R()*.3;tink(x,b,vol*.34*.66**j,1.12+R()*.1)}
+    }else if(v>.2){tink(at,b,vol*(.45+v*.45));if(R()<.6)tink(at+.03+R()*.03,b,vol*.4,1.05)}
+    else tink(at,b,vol*.22,.82);
   });
 }
-function chord(t){[146.83,220,293.66,369.99,440].forEach((f,i)=>tone(t+i*.018,f,.075,3,'triangle',.05,.8));[587.33,880,1174.66,1318.51].forEach((f,i)=>note(t+.06+i*.12,f,.07));for(let j=0;j<9;j++)ting(t+.3+j*.1+Math.random()*.05,Math.random()*8|0,.035*(1-j*.09))}
+/* the sign is a bigger, older light: a few tubes at once, a clunk, then a low warm swell */
+function signUp(t){
+  strikeUp(t,SIGN,.2,1850,330);strikeUp(t+.027,SIGN,.13,2540,410);strikeUp(t+.061,SIGN,.1,3120,520);
+  const on=t+SIGN.at(-1)[0];clunk(on);glow(on,.12,1.4);
+  [146.83,220,293.66,369.99].forEach(f=>tone(on+.05,f,.05,2.6,'triangle',.5,.5));
+}
 
 /* The opening: a dark street with only the door lamp lit. Pull the rope and the view climbs the building
    while each window flickers to life and shows its game. Phones only allow sound after a touch, which is why there is a rope to pull
@@ -361,7 +387,7 @@ function openUp(){
     root.classList.add('pulled');spring(from);later(from>14?.72:.86,()=>o.anims.push(hoist()));later(.1,()=>dark.classList.remove('ask'));
     /* bottom floor first, left or right at random */
     const rank=new Map(wins.map(w=>[w,-w.offsetTop*10+Math.random()]));wins.sort((a,b)=>rank.get(a)-rank.get(b));
-    const plan=wins.map((w,i)=>({w,at:FIRST+i*BEAT,f:FLICK[Math.random()*FLICK.length|0],n:pitch(w.hash.slice(1))})),sign=FIRST+wins.length*BEAT;
+    const plan=wins.map((w,i)=>({w,at:FIRST+i*BEAT,f:FLICK[Math.random()*FLICK.length|0]})),sign=FIRST+wins.length*BEAT;
     home.style.transform='';
     if(h){
       /* climb in step with the lights: each floor is near the top of the screen as it comes on, then the corners are smoothed off */
@@ -391,8 +417,8 @@ function openUp(){
       o.sung=true;
       const now=ac.currentTime+.01,zero=now-(performance.now()-t0)/1000,due=(t,f)=>zero+t>=now-.02&&f(Math.max(now,zero+t));
       if(now-zero<.5)clunk(Math.max(now,zero+(from>14?0:.17)));
-      plan.forEach(({at,f,n})=>{due(at,t=>tinkle(t,f,.105));due(at+f.at(-1)[0],t=>note(t,n,.115))});
-      due(sign,t=>tinkle(t,SIGN,.11));due(sign+.82,chord);
+      plan.forEach(({at,f})=>due(at,t=>strikeUp(t,f,.34,2150+Math.random()*1000,400+Math.random()*180)));
+      due(sign,signUp);
     };
     join(o);
   };
