@@ -101,15 +101,33 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 .night .win b,.night .win .t,.night .win i{transition:opacity .6s .1s}
 html.opening{overflow:hidden;scrollbar-gutter:stable}
 #dark{position:fixed;inset:0;z-index:5;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-#switch{position:absolute;left:50%;bottom:296px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;width:max-content;padding:8px 14px;border:0;background:none;color:var(--lamp);font:600 17px/1.2 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
-#dark.ask #switch{opacity:1;visibility:visible}
-#switch svg{display:block;overflow:visible}
-#switch .down,#dark.flip #switch .up{display:block}#switch .up,#dark.flip #switch .down{display:none}
-#switch .halo{animation:halo 2.2s ease-in-out infinite}
-@keyframes halo{50%{opacity:.45}}
-@media(min-width:641px){#switch{bottom:34px;flex-direction:row;gap:18px;font-size:19px}}
+/* The rope hangs from the roof, down the gap between the windows. --x and --y are set in placeRope(). */
+.cord{position:absolute;z-index:1;top:26px;left:var(--x);width:80px;margin-left:-40px;height:calc(var(--y) + 70px);overflow:hidden;pointer-events:none;visibility:hidden}
+.night .cord{visibility:visible}
+#rope{position:absolute;top:-80px;left:0;right:0;height:calc(var(--y) + 80px)}
+#rope>div{height:100%;display:flex;flex-direction:column;align-items:center}
+#rope i{flex:1;width:7px;margin-bottom:-3px;border-radius:3px;background:repeating-linear-gradient(152deg,#ecc795 0 4px,#b98b5a 4px 6.500px)}
+#rope svg{display:block;flex:none}
+.dangle{animation:dangle 2.8s ease-in-out infinite}
+@keyframes dangle{0%,52%,100%{transform:none}64%{transform:translateY(13px)}74%{transform:translateY(-4px)}84%{transform:translateY(2px)}}
+.pulled .dangle{animation:none}
+#pull{position:absolute;left:var(--x);top:var(--y);width:max-content;height:112px;margin:-104px 0 0 -40px;padding:0 12px 0 74px;border:0;border-radius:14px;background:none;color:var(--lamp);font:600 18px/1.25 "Hanken Grotesk",system-ui,sans-serif;text-align:left;cursor:grab;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+#pull::before{content:"";position:absolute;left:-50px;top:-24px;width:180px;height:180px;background:radial-gradient(closest-side,#ffd68a52,#ffd68a00);pointer-events:none}
+#pull span{position:relative}
+#dark.ask #pull{opacity:1;visibility:visible}
+.pulled #dark{cursor:grabbing}
+/* shown only when the device asks for less motion, because then the opening doesn't play */
+.still{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:24px 72px -14px;padding:14px 16px;border-radius:8px;background:#ffc99b;color:#3b1c22}
+.still p{flex:1 1 230px}
+.still button{min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#8f2f35;color:#fff3e0;font:600 16px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}
+@media(max-width:700px){.still{margin:20px 20px 0}}
 </style>
 <main class="house">
+  <div class="cord" id="cord" aria-hidden="true"><div id="rope"><div class="dangle"><i></i><svg width="40" height="66" viewBox="0 0 40 66">
+    <path fill="#d9ae78" d="M11 34h18l7 27c-2 3-5 3-6.500 0-1.500 4-5 4-6 1-1.500 4-5.500 4-7 0-1 3-4.500 3-6-1-1.500 3-4.500 3-6.500 0z"/><path fill="none" stroke="#a97a4a" stroke-width="2" stroke-linecap="round" d="m15 38-4 19M20 38v20M25 38l4 19"/>
+    <path fill="#ecc795" d="M20 2c7 0 12 4.500 12 11.500S27 25 20 25 8 20.500 8 13.500 13 2 20 2z"/><path fill="none" stroke="#b98b5a" stroke-width="2.200" stroke-linecap="round" d="M10.500 9c5 5 11 9 18 11M14 4.500c5 5 10 8 16.500 9.500M9 15.500c3 3.500 6 6 10 8"/>
+    <path fill="#ff7657" d="M11 24h18a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z"/><path fill="#d6543a" d="M9 30h22v3a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z"/></svg></div></div></div>
+  <div class="still" id="still" role="note" hidden><p id="how"></p><button type="button">Got it</button></div>
   <nav id="wins" aria-label="Games"></nav>
 </main>
 
@@ -171,12 +189,7 @@ details p{max-width:62ch;margin-bottom:12px}
 #play h2{flex:1;text-align:center;font-size:20px;color:var(--lamp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 #play iframe{flex:1;width:100%;border:0;display:block;background:#06191d}
 </style>
-<div id="dark" hidden><button id="switch" type="button"><svg width="58" height="84" viewBox="0 0 58 84" aria-hidden="true">
-  <radialGradient id="glow"><stop stop-color="#ffd68a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd68a" stop-opacity="0"/></radialGradient><circle class="halo" cx="29" cy="42" r="92" fill="url(#glow)"/>
-  <rect y="3" width="58" height="84" rx="9" fill="#04161b" opacity=".5"/><rect width="58" height="84" rx="9" fill="#fdf3dd"/><rect x="14" y="15" width="30" height="54" rx="5" fill="#c9b48e"/>
-  <g class="down"><path fill="#e9d6b0" d="M16 20a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v22H16z"/><path fill="#fffaf0" d="M16 42h26v18a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3z"/><path fill="#bfa77c" d="M16 60h26v4a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3z"/></g>
-  <g class="up"><path fill="#bfa77c" d="M16 20a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v4H16z"/><path fill="#fffaf0" d="M16 22h26v20H16z"/><path fill="#e9d6b0" d="M16 42h26v22a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3z"/></g>
-  <circle class="down" cx="29" cy="28" r="3.200" fill="#ff7657"/><path fill="#bfa77c" d="M26.500 7h5v2h-5zM26.500 75h5v2h-5z"/></svg>Turn on the lights</button></div>
+<div id="dark" hidden><button id="pull" type="button"><span>Pull to turn<br>on the lights</span></button></div>
 
 <div id="play" hidden>
   <header><a href="#games"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>Games</a><h2 id="name"></h2><span></span></header>
@@ -265,7 +278,7 @@ if(navigator.standalone)document.querySelectorAll('.add').forEach(e=>e.hidden=tr
 
 /* Sound. It is all made here with Web Audio, so there are no sound files. Each game has its own note,
    so a new order of windows plays a new little tune. */
-const AC=window.AudioContext||window.webkitAudioContext,SCALE=[293.66,369.99,440,329.63,587.33,493.88,659.26,739.99];
+const AC=window.AudioContext||window.webkitAudioContext,SCALE=[587.33,739.99,880,659.26,1174.66,987.77,1318.51,1479.98];
 let ac=null,bus=null,room,noise,rest=0,sound=get('sl-sound')!=='off';
 const pitch=id=>SCALE[GAMES.findIndex(g=>g[0]===id)%SCALE.length];
 function wake(){
@@ -302,84 +315,91 @@ function snick(t,f,vol,len){
   g.gain.exponentialRampToValueAtTime(1e-4,t+len);b.connect(q);q.connect(g);b.start(t,Math.random()*.3,len+.05);
 }
 function note(t,f,vol=.2){tone(t,f,vol,1.5);tone(t,f*2,vol*.32,.8);tone(t,f*5.4,vol*.1,.12);snick(t,3200,vol*.25,.03)}
-function clunk(t){snick(t,2600,.5,.018);snick(t+.035,1500,.7,.03);const o=ac.createOscillator(),g=voice(t+.035,.4,.2);o.frequency.setValueAtTime(230,t+.035);o.frequency.exponentialRampToValueAtTime(75,t+.1);g.gain.exponentialRampToValueAtTime(1e-4,t+.13);o.connect(g);o.start(t+.035);o.stop(t+.15)}
-/* the hum of an old lamp warming up, following the same flickers as the light */
-function hum(t,flick,vol){
-  const o=ac.createOscillator(),q=ac.createBiquadFilter(),g=voice(t,0,.2),on=flick.at(-1)[0];o.type='sawtooth';o.frequency.value=100;q.type='bandpass';q.frequency.value=1500;q.Q.value=.7;
-  for(const [s,v] of flick){g.gain.setTargetAtTime(v*vol,t+s,.004);if(v>.3)snick(t+s,4200,vol*.45*v,.02)}
-  g.gain.setTargetAtTime(0,t+on+.1,.16);o.connect(q);q.connect(g);o.start(t);o.stop(t+on+1.2);
+function clunk(t){snick(t,2600,.3,.018);snick(t+.035,1500,.42,.03);const o=ac.createOscillator(),g=voice(t+.035,.24,.2);o.frequency.setValueAtTime(230,t+.035);o.frequency.exponentialRampToValueAtTime(75,t+.1);g.gain.exponentialRampToValueAtTime(1e-4,t+.13);o.connect(g);o.start(t+.035);o.stop(t+.15)}
+/* tiny glass tinkles that follow the flickers of the light, then a little run of them as it stays on */
+const GLASS=[1760,1975.53,2349.32,2637.02,2959.96,3520,3951.07,4698.64];
+function ting(t,i,vol){const f=GLASS[Math.max(0,Math.min(7,i))]*(1+(Math.random()-.5)*.012);tone(t,f,vol,.28+Math.random()*.3,'sine',.002,.8);tone(t,f*2.76,vol*.22,.07,'sine',.001,.5)}
+function tinkle(t,flick,vol){
+  const last=flick.length-1;
+  flick.forEach(([s,v],k)=>{
+    if(v<.2)return;
+    if(k<last){for(let j=0,n=2+Math.random()*2|0;j<n;j++)ting(t+s+j*(.035+Math.random()*.03),2+Math.random()*6|0,vol*v*(1-j*.2));return}
+    for(let j=0,i=Math.random()*3|0;j<5;j++,i+=1+Math.random()*1.4|0)ting(t+s+.03+j*.075+Math.random()*.02,i,vol*(.95-j*.15));
+  });
 }
-function chord(t){[146.83,220,293.66,369.99,440].forEach((f,i)=>tone(t+i*.018,f,.075,3,'triangle',.05,.8));[587.33,880,1174.66,1318.51].forEach((f,i)=>note(t+.06+i*.085,f,.07))}
+function chord(t){[146.83,220,293.66,369.99,440].forEach((f,i)=>tone(t+i*.018,f,.075,3,'triangle',.05,.8));[587.33,880,1174.66,1318.51].forEach((f,i)=>note(t+.06+i*.12,f,.07));for(let j=0;j<9;j++)ting(t+.3+j*.1+Math.random()*.05,Math.random()*8|0,.035*(1-j*.09))}
 
-/* The opening: a dark street with only the door lamp lit. The switch goes on, the view climbs the building,
-   and each window flickers to life and shows its game. Phones only allow sound after a tap, which is why there is a switch;
-   if nobody taps it, the lights come on by themselves without sound. A tap while it plays skips to the end.
-   No window flashes more than three times in a second. People who ask their device for less motion don't get any of this. */
-const FLICK=[[[0,.5],[.07,0],[.2,.75],[.27,.12],[.4,1]],[[0,.3],[.1,0],[.26,.6],[.32,.08],[.46,1]],[[0,.65],[.05,.06],[.3,.4],[.36,1]]],SIGN=[[0,.7],[.06,0],[.22,.9],[.29,.15],[.46,1]];
-const root=document.documentElement,BEAT=.48,FIRST=.55,app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+/* The opening: a dark street with only the door lamp lit. Pull the rope and the view climbs the building
+   while each window flickers to life and shows its game. Phones only allow sound after a touch, which is why there is a rope to pull
+   (a tap works too). If nobody pulls it, the lights come on by themselves without sound. A tap while it plays skips to the end.
+   No window flashes more than three times in a second. With Reduce Motion on, none of this plays and a note says how to turn it off. */
+const FLICK=[[[0,.45],[.1,0],[.34,.7],[.47,.1],[.74,1]],[[0,.3],[.15,0],[.42,.55],[.53,.07],[.82,1]],[[0,.6],[.08,.05],[.46,.35],[.66,1]]],SIGN=[[0,.7],[.1,0],[.38,.9],[.5,.15],[.82,1]];
+const root=document.documentElement,BEAT=.82,FIRST=1,app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
 let opening=null,left=0;
 const steps=(f,frame)=>{const end=f.at(-1)[0];return[f.map(([t,v])=>({offset:t/end,easing:'steps(1,end)',...frame(v)})),{duration:end*1000,fill:'both'}]};
 function reveal(win,wait){
   const lamp=win.querySelector('.lamp'),img=win.querySelector('img');win.classList.remove('off');if(!lamp)return;
   lamp.style.opacity=1;
   /* the lamp stays on until the picture has loaded */
-  img.decode().then(()=>lamp.animate([{opacity:1},{opacity:0}],{duration:620,delay:wait,easing:'ease-in-out',fill:'both'}).finished).then(()=>lamp.remove()).catch(()=>{});
+  img.decode().then(()=>lamp.animate([{opacity:1},{opacity:0}],{duration:1000,delay:wait,easing:'ease-in-out',fill:'both'}).finished).then(()=>lamp.remove()).catch(()=>{});
 }
 function openUp(){
   shuffle();
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return draw();
+  remind();
+  if(calm.matches)return draw();
   draw(true);
-  const o=opening={timers:[],anims:[],live:false},dark=$('dark'),home=$('home'),house=document.querySelector('.house');
+  const o=opening={timers:[],anims:[],live:false,sung:false,tried:false},dark=$('dark'),home=$('home'),house=document.querySelector('.house');
   const later=(s,f)=>o.timers.push(setTimeout(()=>opening===o&&f(),s*1000));
   history.scrollRestoration='manual';scrollTo(0,0);
-  root.classList.add('opening','night');home.inert=true;dark.hidden=false;dark.className='';
+  root.classList.add('opening','night');home.inert=true;dark.hidden=false;dark.className='';root.classList.remove('pulled');
   document.querySelector('meta[name=theme-color]').content='#06191d';
-  const climb=()=>Math.max(0,house.offsetTop+house.offsetHeight-innerHeight),place=()=>{if(!o.live)home.style.transform=`translateY(${-climb()}px)`};
+  const climb=()=>Math.max(0,house.offsetTop+house.offsetHeight-innerHeight),place=()=>{if(o.live)return;home.style.transform=`translateY(${-climb()}px)`;placeRope(house)};
   place();o.place=place;addEventListener('resize',place);if(document.fonts)document.fonts.ready.then(()=>opening===o&&place());
-  o.go=()=>{
+  o.go=(from=0)=>{
     if(o.live)return;o.live=true;o.timers.forEach(clearTimeout);o.timers=[];
     const t0=o.t0=performance.now(),wins=[...$('wins').querySelectorAll('.win')],h=climb();
-    dark.classList.add('flip');later(.22,()=>dark.classList.remove('ask'));
+    root.classList.add('pulled');spring(from);later(from>14?.72:.86,()=>o.anims.push(hoist()));later(.1,()=>dark.classList.remove('ask'));
     /* bottom floor first, left or right at random */
     const rank=new Map(wins.map(w=>[w,-w.offsetTop*10+Math.random()]));wins.sort((a,b)=>rank.get(a)-rank.get(b));
     const plan=wins.map((w,i)=>({w,at:FIRST+i*BEAT,f:FLICK[Math.random()*FLICK.length|0],n:pitch(w.hash.slice(1))})),sign=FIRST+wins.length*BEAT;
     home.style.transform='';
     if(h){
       /* climb in step with the lights: each floor is near the top of the screen as it comes on, then the corners are smoothed off */
-      const path=[[.3,0]],top=home.getBoundingClientRect().top,end=sign+.3;
+      const path=[[.5,0]],top=home.getBoundingClientRect().top,end=sign+.48;
       for(const y of new Set(wins.map(w=>w.offsetTop))){
         const row=plan.filter(q=>q.w.offsetTop===y),g=row[0].w.firstElementChild.getBoundingClientRect();
         path.push([row.reduce((a,q)=>a+q.at,0)/row.length+.15,Math.min(1,Math.max(path.at(-1)[1],1-(g.top-top+g.height/2-innerHeight*.3)/h))]);
       }
       path.push([sign,1]);
       const at=t=>{let i=path.findIndex(q=>q[0]>t);if(i<0)return 1;if(!i)return 0;const [a,u]=path[i-1],[b,v]=path[i];return u+(v-u)*(t-a)/(b-a)};
-      const smooth=t=>{let n=0;for(let d=-6;d<7;d++)n+=at(t+d*.05);return n/13};
-      o.anims.push(home.animate(Array.from({length:61},(_,i)=>({transform:`translateY(${(h*(smooth(i/60*end)-1)).toFixed(2)}px)`})),{duration:end*1000,fill:'both'}));
+      const smooth=t=>{let n=0;for(let d=-6;d<7;d++)n+=at(t+d*.08);return n/13};
+      o.anims.push(home.animate(Array.from({length:91},(_,i)=>({transform:`translateY(${(h*(smooth(i/90*end)-1)).toFixed(2)}px)`})),{duration:end*1000,fill:'both'}));
     }
     for(const {w,at,f} of plan){
       const [k,opt]=steps(f,v=>({opacity:v}));
       later(at,()=>o.anims.push(w.querySelector('.lamp').animate(k,opt)));
-      later(at+f.at(-1)[0],()=>reveal(w,110));
+      later(at+f.at(-1)[0],()=>reveal(w,260));
     }
     later(sign,()=>{
       root.classList.remove('night');
       const h1=document.querySelector('h1'),[k,opt]=steps(SIGN,v=>v>.5?{color:'#ffe6ad',textShadow:'0 0 26px #ffcf6e88,0 3px 0 #a5492f,0 6px 0 #7c3322'}:{color:'#4a4438',textShadow:'0 0 0 #ffcf6e00,0 3px 0 #2b1a16,0 6px 0 #1d110f'});
       o.anims.push(h1.animate(k,opt));
     });
-    later(sign+.55,lightsUp);
-    const up=wake();
-    if(up)up.then(()=>{
-      if(opening!==o||ac.state!=='running')return;
+    later(sign+.95,lightsUp);
+    o.sing=()=>{
+      if(opening!==o||o.sung||ac.state!=='running')return;
+      o.sung=true;
       const now=ac.currentTime+.01,zero=now-(performance.now()-t0)/1000,due=(t,f)=>zero+t>=now-.02&&f(Math.max(now,zero+t));
-      if(now-zero<.4)clunk(now);
-      plan.forEach(({at,f,n},i)=>{due(at,t=>hum(t,f,.24));due(at+f.at(-1)[0],t=>note(t,n,.17+i*.008))});
-      due(sign,t=>hum(t,SIGN,.3));due(sign+.46,chord);
-    }).catch(()=>{});
+      if(now-zero<.5)clunk(Math.max(now,zero+(from>14?0:.17)));
+      plan.forEach(({at,f,n})=>{due(at,t=>tinkle(t,f,.105));due(at+f.at(-1)[0],t=>note(t,n,.115))});
+      due(sign,t=>tinkle(t,SIGN,.11));due(sign+.82,chord);
+    };
+    join(o);
   };
   /* If sound is off, or already allowed, there is nothing to wait for. */
-  const up=wake(),ask=()=>{if(opening!==o||o.live)return;dark.classList.add('ask');later(6,o.go)};
-  if(!up)later(.8,o.go);
-  else{up.then(()=>opening===o&&!o.live&&ac.state==='running'&&(o.timers.forEach(clearTimeout),o.timers=[],later(.6,o.go))).catch(()=>{});later(.35,ask)}
+  const up=wake(),alone=()=>grip?later(1,alone):o.go(),ask=()=>{if(opening!==o||o.live)return;dark.classList.add('ask');later(7,alone)};
+  if(!up)later(.9,alone);
+  else{up.then(()=>opening===o&&!o.live&&ac.state==='running'&&(o.timers.forEach(clearTimeout),o.timers=[],later(.8,alone))).catch(()=>{});later(.35,ask)}
 }
 function lightsUp(){
   const o=opening;if(!o)return;opening=null;
@@ -387,12 +407,57 @@ function lightsUp(){
   o.timers.forEach(clearTimeout);removeEventListener('resize',o.place);
   $('wins').querySelectorAll('.off').forEach(w=>reveal(w,0));
   o.anims.forEach(a=>a.cancel());$('home').style.transform='';$('home').inert=false;$('dark').hidden=true;
-  root.classList.remove('opening','night');document.querySelector('meta[name=theme-color]').content='#1f6470';history.scrollRestoration='auto';
+  root.classList.remove('opening','night','pulled');grip=null;document.querySelector('meta[name=theme-color]').content='#1f6470';history.scrollRestoration='auto';
   if(!ac)return;
   if(early)hush();
   doze(early?900:6000);
 }
-$('dark').addEventListener('click',()=>{const o=opening;if(!o)return;if(!o.live)o.go();else if(performance.now()-o.t0>500)lightsUp()});
+/* The rope: drag it down and let go. It stretches less the further you pull, then springs back. */
+let grip=null,handled=-1e4;
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),y0=y=>`translateY(${y.toFixed(1)}px)`;
+function placeRope(house){
+  const w=$('wins').querySelectorAll('.win'),a=w[0],b=w[1],z=w[w.length-1],sill=z.querySelector('.sill'),nav=$('wins');
+  const x=nav.offsetLeft+(b.offsetTop===a.offsetTop?(a.offsetLeft+a.offsetWidth+b.offsetLeft)/2:a.offsetLeft/2),y=nav.offsetTop+z.offsetTop+sill.offsetTop+sill.offsetHeight+88,h=house.getBoundingClientRect();
+  $('cord').style.setProperty('--x',x+'px');$('cord').style.setProperty('--y',y-26+'px');
+  $('dark').style.setProperty('--x',h.left+x+'px');$('dark').style.setProperty('--y',h.top+y+'px');
+}
+function spring(from){
+  $('rope').style.transform='';const down=from>14?[]:[{transform:y0(from),easing:'ease-in'}],p=from>14?from:44;
+  $('rope').animate([...down,{transform:y0(p),offset:down.length?.2:0,easing:'cubic-bezier(.3,0,.4,1)'},{transform:y0(-16),offset:.42,easing:'ease-in-out'},{transform:y0(9),offset:.62,easing:'ease-in-out'},{transform:y0(-4),offset:.8,easing:'ease-in-out'},{transform:y0(0)}],{duration:down.length?900:760});
+}
+/* then it whisks up out of sight, and the lights follow it */
+const hoist=()=>$('rope').animate([{transform:y0(0)},{transform:y0(-$('rope').offsetHeight)}],{duration:1700,easing:'cubic-bezier(.55,0,.8,.7)',fill:'forwards'});
+/* Try to start the sound. Safari can be fussy about which touch counts, so this is called again on later ones and joins in part way. */
+function join(o){const up=wake();if(up)up.then(()=>o.sing&&o.sing()).catch(()=>{})}
+function letGo(from){
+  const o=opening;if(!o)return;
+  if(!o.live)return o.go(from);
+  if(performance.now()-o.t0<500)return;
+  if(sound&&AC&&!o.sung&&!o.tried){o.tried=true;join(o)}else lightsUp();
+}
+const D=$('dark');
+D.addEventListener('pointerdown',e=>{
+  if(!opening||opening.live||!e.isPrimary||e.button)return;
+  grip={y:e.clientY,d:0};root.classList.add('pulled');try{D.setPointerCapture(e.pointerId)}catch{}
+});
+D.addEventListener('pointermove',e=>{if(grip&&e.isPrimary){grip.d=54*(1-Math.exp(-Math.max(0,e.clientY-grip.y)/50));$('rope').style.transform=y0(grip.d)}});
+D.addEventListener('pointerup',e=>{if(!e.isPrimary||e.button)return;handled=performance.now();const d=grip?grip.d:0;grip=null;letGo(d)});
+D.addEventListener('pointercancel',()=>{if(grip){const d=grip.d;grip=null;if(d>14)spring(d);else $('rope').style.transform='';root.classList.remove('pulled')}});
+D.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+D.addEventListener('touchend',()=>{const o=opening;if(o&&o.live&&!o.sung)join(o)});
+D.addEventListener('click',()=>{if(performance.now()-handled>600)letGo(0);else if(opening&&opening.live&&!opening.sung)join(opening)});
+
+/* Reduce Motion stops the opening, so say so and say where the setting is. */
+function remind(){
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
+  if(!calm.matches)put('sl-still','');
+  $('still').hidden=!calm.matches||get('sl-still')==='ok';
+  $('how').innerHTML='<b>The windows didn’t light up?</b> '+(ios?'Reduce Motion is on, and it stops the animation. To see it, open Settings, then Accessibility, then Motion, turn off <b>Reduce Motion</b> and open Small Lights again.'
+    :/Android/.test(ua)?'Your phone is set to remove animations. To see this one, open Settings, then Accessibility, turn off <b>Remove animations</b> and open Small Lights again.'
+    :'Your device is set to show less motion. To see the animation, turn that off in its accessibility settings and open Small Lights again.');
+}
+$('still').querySelector('button').addEventListener('click',()=>{put('sl-still','ok');$('still').hidden=true});
+calm.addEventListener('change',remind);
 /* a window plays its own note when you open it */
 $('wins').addEventListener('click',e=>{
   const w=e.target.closest('.win'),up=w&&wake();if(!up)return;
@@ -411,7 +476,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 route();addEventListener('hashchange',route);
-if(!now&&(!location.hash||location.hash==='#games'))openUp();else{shuffle();draw()}
+if(!now&&(!location.hash||location.hash==='#games'))openUp();else{shuffle();draw();remind()}
 }
 </script>
 </body>
