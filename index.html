@@ -113,7 +113,7 @@ html.opening{overflow:hidden;scrollbar-gutter:stable}
 .pulled .dangle{animation:none}
 #pull{position:absolute;left:var(--x);top:var(--y);width:max-content;height:112px;margin:-104px 0 0 -40px;padding:0 12px 0 74px;border:0;border-radius:14px;background:none;color:var(--lamp);max-width:calc(100% - var(--x) + 36px);font:400 16px/1.3 "Hanken Grotesk",system-ui,sans-serif;text-align:left;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
 #pull::before{content:"";position:absolute;left:-50px;top:-24px;width:180px;height:180px;background:radial-gradient(closest-side,#ffd68a52,#ffd68a00);pointer-events:none}
-#pull span{position:relative}#pull b{font-size:21px;font-weight:700}
+#pull span{position:relative;display:block;transform-origin:0 50%}#pull b{font-size:21px;font-weight:700}
 #dark.ask #pull{opacity:1;visibility:visible}
 .pulled #dark{cursor:grabbing}
 /* shown only when the device asks for less motion, because then the opening doesn't play */
@@ -384,7 +384,7 @@ function openUp(){
   o.go=(from=0)=>{
     if(o.live)return;o.live=true;o.timers.forEach(clearTimeout);o.timers=[];
     const t0=o.t0=performance.now(),wins=[...$('wins').querySelectorAll('.win')],h=climb();
-    root.classList.add('pulled');spring(from);later(from>14?.72:.86,()=>o.anims.push(hoist()));later(.1,()=>dark.classList.remove('ask'));
+    root.classList.add('pulled');if(from>=0)spring(from);later(from<0?.4:from>14?.72:.86,()=>o.anims.push(hoist()));later(.1,()=>dark.classList.remove('ask'));
     /* bottom floor first, left or right at random */
     const rank=new Map(wins.map(w=>[w,-w.offsetTop*10+Math.random()]));wins.sort((a,b)=>rank.get(a)-rank.get(b));
     const plan=wins.map((w,i)=>({w,at:FIRST+i*BEAT,f:FLICK[Math.random()*FLICK.length|0]})),sign=FIRST+wins.length*BEAT;
@@ -416,7 +416,7 @@ function openUp(){
       if(opening!==o||o.sung||ac.state!=='running')return;
       o.sung=true;
       const now=ac.currentTime+.01,zero=now-(performance.now()-t0)/1000,due=(t,f)=>zero+t>=now-.02&&f(Math.max(now,zero+t));
-      if(now-zero<.5)clunk(Math.max(now,zero+(from>14?0:.17)));
+      if(now-zero<.5)clunk(Math.max(now,zero+(from<0||from>14?0:.17)));
       plan.forEach(({at,f})=>due(at,t=>strikeUp(t,f,.34,2150+Math.random()*1000,400+Math.random()*180)));
       due(sign,signUp);
     };
@@ -424,6 +424,10 @@ function openUp(){
   };
   /* If sound is off, or already allowed, there is nothing to wait for. */
   const up=wake(),alone=()=>grip?later(1,alone):o.go(),ask=()=>{if(opening!==o||o.live)return;dark.classList.add('ask');later(7,alone)};
+  o.wait=()=>{
+    o.timers.forEach(clearTimeout);o.timers=[];ask();
+    later(.3,()=>{if(!o.live)$('pull').firstElementChild.animate([{transform:'none'},{transform:'scale(1.16)'},{transform:'none'}],{duration:480,iterations:2,easing:'ease-in-out'})});
+  };
   if(!up)later(.9,alone);
   else{up.then(()=>opening===o&&!o.live&&ac.state==='running'&&(o.timers.forEach(clearTimeout),o.timers=[],later(.8,alone))).catch(()=>{});later(.35,ask)}
 }
@@ -457,7 +461,15 @@ const hoist=()=>$('rope').animate([{transform:y0(0)},{transform:y0(-$('rope').of
 function join(o){const up=wake();if(up)up.then(()=>o.sing&&o.sing()).catch(()=>{})}
 function letGo(from){
   const o=opening;if(!o)return;
-  if(!o.live)return o.go(from);
+  if(!o.live){
+    /* iPhones don't count a drag as a tap, so a pull can't start the sound there. Rather than light up in silence,
+       the rope springs back and the words ask for a click. */
+    if(from<9||!sound||!AC||(ac&&ac.state==='running'))return o.go(from);
+    spring(from);root.classList.remove('pulled');
+    const up=wake();if(!up)return o.go(-1);
+    up.then(()=>{if(opening===o&&!o.live&&ac.state==='running')o.go(-1)}).catch(()=>{});
+    o.wait();return;
+  }
   if(performance.now()-o.t0<500)return;
   if(sound&&AC&&!o.sung&&!o.tried){o.tried=true;join(o)}else lightsUp();
 }
@@ -470,7 +482,7 @@ D.addEventListener('pointermove',e=>{if(grip&&e.isPrimary){grip.d=54*(1-Math.exp
 D.addEventListener('pointerup',e=>{if(!e.isPrimary||e.button)return;handled=performance.now();const d=grip?grip.d:0;grip=null;letGo(d)});
 D.addEventListener('pointercancel',()=>{if(grip){const d=grip.d;grip=null;if(d>14)spring(d);else $('rope').style.transform='';root.classList.remove('pulled')}});
 D.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
-D.addEventListener('touchend',()=>{const o=opening;if(o&&o.live&&!o.sung)join(o)});
+D.addEventListener('touchend',()=>{const o=opening;if(o&&!o.sung){if(o.live)join(o);else{const up=wake();if(up)up.catch(()=>{})}}});
 D.addEventListener('click',()=>{if(performance.now()-handled>600)letGo(0);else if(opening&&opening.live&&!opening.sung)join(opening)});
 
 /* Reduce Motion stops the opening, so say so and say where the setting is. */
