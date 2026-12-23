@@ -1,6 +1,6 @@
 # Small Lights
 
-Seven free little games to play in your browser, on a phone or a computer.
+Eight free little games to play in your browser, on a phone or a computer.
 
 **[Play them here](https://smalllightsgames.github.io/)**
 
@@ -14,3 +14,5 @@ Seven free little games to play in your browser, on a phone or a computer.
 ## Credits
 
 Dungeon Janitor uses characters and props from KayKit by Kay Lousberg (CC0). Weather data is from [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Dungeon Janitor and Weather Terrarium use three.js (MIT).
+
+Luft uses [Stockfish](https://github.com/nmrugg/stockfish.js) (GPL v3), chess.js (BSD 2-Clause), puzzles from the [Lichess open database](https://database.lichess.org/) (CC0) and chess pieces by several artists. `games/luft/LICENCES.txt` lists them all, with the licence texts.

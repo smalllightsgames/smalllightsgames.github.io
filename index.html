@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Small Lights</title>
-<meta name="claude:search" content="Small Lights is a home for a set of free browser games. Seven games sit behind the lit windows of a building at dusk: tap a window and the game opens on the same page, on a phone or a computer. Also: indie arcade, games portal, games hub.">
-<meta name="description" content="Seven free games you can play in your browser, on a phone or a computer. Nothing to install.">
+<meta name="claude:search" content="Small Lights is a home for a set of free browser games. Eight games, one of them a chess trainer, sit behind the lit windows of a building at dusk: tap a window and the game opens on the same page, on a phone or a computer. Also: indie arcade, games portal, games hub.">
+<meta name="description" content="Eight free games you can play in your browser, on a phone or a computer. Nothing to install.">
 <meta name="theme-color" content="#1f6470">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -47,7 +47,7 @@ h1{font-size:clamp(44px,13.4vw,124px);color:var(--lamp);line-height:.86;text-sha
     <path fill="#a75a60" d="M0 400v-62h70v-44h64v58h50v-28h76v40h110v36h200v-52h74v-30h60v46h56v-62h58v40h82v58z"/>
     <g fill="#ffd58c"><path d="M92 306h9v12h-9zM112 306h9v12h-9zM92 328h9v12h-9zM204 336h9v11h-9zM782 316h9v12h-9zM800 338h9v12h-9zM664 330h9v12h-9zM602 332h9v12h-9z"/></g>
   </svg>
-  <p>Seven little games, free to play right here<br><a class="add" href="#add">Add it to your Home Screen</a></p>
+  <p>Eight little games, free to play right here<br><a class="add" href="#add">Add it to your Home Screen</a></p>
   <div class="sign"><h1>Small Lights</h1>
     <svg preserveAspectRatio="none" viewBox="0 0 640 30" aria-hidden="true"><path fill="none" stroke="#4b2426" stroke-width="4" d="M0 2h640M0 30 40 2l40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28"/></svg>
   </div>
@@ -56,8 +56,8 @@ h1{font-size:clamp(44px,13.4vw,124px);color:var(--lamp);line-height:.86;text-sha
 <style>
 .house{max-width:1120px;margin:auto;background:var(--wall);position:relative;box-shadow:inset 26px 0 0 #174a54,inset -26px 0 0 var(--wall2)}
 .house::before{content:"";display:block;height:26px;margin:0 -10px;background:linear-gradient(#e9b48c 0 8px,#b96a55 8px 20px,#0a2a31 20px)}
-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 34px;padding:40px 56px 0}
-.win:nth-last-child(-n+4){padding-bottom:44px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 44px;padding:44px 72px 0}
+.win:nth-last-child(-n+3){padding-bottom:44px}
 .win{text-decoration:none;display:block;position:relative}
 .glass{display:block;aspect-ratio:1/1.08;overflow:hidden;border:7px solid var(--ink);border-bottom-width:9px;border-radius:6px 6px 0 0;background:#06191d;box-shadow:0 0 44px #ffd68a40}
 .arch .glass{border-radius:46% 46% 0 0/34% 34% 0 0}
@@ -70,9 +70,10 @@ nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 34px;pad
 .win:hover .glass,.win:focus-visible .glass{box-shadow:0 0 60px #ffd68aa0}
 @media(max-width:1150px){.house{box-shadow:none}.house::before{margin:0}}
 @media(max-width:700px){nav{gap:28px 20px;padding:28px 20px 0}.glass{border-width:5px;border-bottom-width:7px}.sill{margin:0 -5px;height:9px}}
-@media(max-width:640px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}.win:nth-last-child(-n+4){padding-bottom:0}.win:nth-last-child(2){padding-bottom:36px}}
+@media(max-width:640px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}.win:nth-last-child(-n+3){padding-bottom:0}}
 .door{position:relative;min-height:300px}
 .door svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:640px){.door{grid-column:1/-1}}
 </style>
 <main class="house">
   <nav id="wins" aria-label="Games"></nav>
@@ -120,9 +121,11 @@ details p{max-width:62ch;margin-bottom:12px}
     <p>It counts plays, so we can see which games people enjoy. When you open a game, the site notes which game it was, when you opened it and how long you played. It doesn’t note who you are, and it doesn’t use cookies. The counts are stored with Google Firebase.</p>
     <p>Deep Lantern lets you make an account to save scores and add friends. If you do, your email address and scores are stored with Google Firebase. You can play as a guest instead.</p>
     <p>Weather Terrarium sends the place you choose to Open-Meteo to fetch the forecast. Fonts load from Google Fonts.</p>
+    <p>Luft sends nothing about your chess anywhere. Your rating, games and mistakes stay in your browser, and you can save a backup in its settings.</p>
   </details>
   <details><summary>Credits</summary>
     <p>Dungeon Janitor uses characters and props from KayKit by Kay Lousberg. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Dungeon Janitor and Weather Terrarium are drawn with three.js.</p>
+    <p>Luft uses the Stockfish chess engine (GPL v3), puzzles from the Lichess open database (CC0), and chess pieces by several artists. The <a href="games/luft/LICENCES.txt">full list with licences</a> has them all.</p>
   </details>
 </div></footer>
 </div>
@@ -147,7 +150,8 @@ const GAMES=[
  ['dungeon-janitor','Dungeon Janitor','Heroes make the mess. You mop it up and teach the traps to think.'],
  ['stonesong','Stonesong','Buy singing stones and line up their beats. When they ring together, chords multiply everything.'],
  ['weather-terrarium','Weather Terrarium','A garden in a jar that shares your sky. When it rains on you, it rains in there too.'],
- ['deep-lantern','Deep Lantern','Your light is your life. Eat plankton to keep glowing, and stay clear of the jellyfish.']];
+ ['deep-lantern','Deep Lantern','Your light is your life. Eat plankton to keep glowing, and stay clear of the jellyfish.'],
+ ['luft','Luft','Chess with a coach who shows you why. Puzzles, lessons and bots that start gentle and grow with you.']];
 const DOOR=`<div class="door" aria-hidden="true"><svg viewBox="0 0 200 330" preserveAspectRatio="xMidYMax meet"><circle cx="100" cy="58" r="34" fill="#ffd68a" opacity=".12"/><circle cx="100" cy="58" r="23" fill="#ffd68a" opacity=".2"/><path d="M100 92V72" stroke="#e9b48c" stroke-width="5"/><path d="M88 70h24v6H88z" fill="#e9b48c"/><circle cx="100" cy="57" r="14" fill="#ffe6ad"/><path d="M26 330V118h148v212z" fill="#e9b48c"/><path d="M38 330V130h124v200z" fill="#8f2f35"/><path d="M38 130h124v34H38z" fill="#ffd98a"/><path d="M79 130v34M121 130v34M38 164h124" stroke="#e9b48c" stroke-width="5"/><path d="M52 182h40v52H52zM108 182h40v52h-40zM52 250h40v56H52zM108 250h40v56h-40z" fill="#752429"/><path d="M52 182h40v5H52zM108 182h40v5h-40zM52 250h40v5H52zM108 250h40v5h-40z" fill="#5b1a20"/><circle cx="150" cy="243" r="5.5" fill="#ffcf5c"/><path d="M84 239h32v7H84z" fill="#ffcf5c"/><path d="M20 92h160l12 34H8z" fill="#ff7657"/><path d="M52 92h32l-5 34H42zM116 92h32l10 34h-37z" fill="#fff0d2"/><path d="M8 126a17 17 0 0 0 34 0zM79 126a21 17 0 0 0 42 0zM158 126a17 17 0 0 0 34 0z" fill="#ff7657"/><path d="M42 126a18.500 17 0 0 0 37 0zM121 126a18.500 17 0 0 0 37 0z" fill="#fff0d2"/><path d="M14 316h172v14H14z" fill="#355a60"/><path d="M14 316h172v4H14z" fill="#54797d"/></svg></div>`;
 const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let now='',frame=null,y=0;
@@ -185,7 +189,7 @@ addEventListener('pagehide',save);
 
 function draw(){
   const last=get('sl-last');
-  $('wins').innerHTML=GAMES.map(([id,n,d],i)=>`<a class="win${[1,3,5].includes(i)?' arch':''}" style="--i:${i}" href="#${id}"><span class="glass"><img src="art/${id}.jpg" alt="" width="600" height="648"></span><span class="sill"></span>${id===last?'<i>Last played</i>':''}<b>${n}</b><span class="t">${d}</span></a>`).join('')+DOOR;
+  $('wins').innerHTML=GAMES.map(([id,n,d],i)=>`<a class="win${i%2?' arch':''}" style="--i:${i}" href="#${id}"><span class="glass"><img src="art/${id}.jpg" alt="" width="600" height="648"></span><span class="sill"></span>${id===last?'<i>Last played</i>':''}<b>${n}</b><span class="t">${d}</span></a>`).join('')+DOOR;
 }
 function route(){
   const id=location.hash.slice(1),g=GAMES.find(g=>g[0]===id);
