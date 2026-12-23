@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Small Lights</title>
+<meta name="claude:search" content="Small Lights is a home for a set of free browser games. Seven games sit behind the lit windows of a building at dusk: tap a window and the game opens on the same page, on a phone or a computer. Also: indie arcade, games portal, games hub.">
+<meta name="description" content="Seven free games you can play in your browser, on a phone or a computer. Nothing to install.">
+<meta name="theme-color" content="#1f6470">
+<link rel="icon" href="art/last-ember.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Shrikhand&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#123e47;--wall2:#0d3039;--deep:#092329;--lamp:#ffe6ad;--ink:#fdf3dd;--soft:#bfd6d2;--coral:#ff7657;--sign:Shrikhand,"Cooper Black",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(#1f6470 0,#5d8d8c 150px,#f0a287 380px,#ffc99b 560px,#e58f78 100%);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2{font-family:var(--sign);font-weight:400;line-height:1.05}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="home">
+
+<style>
+.sky{position:relative;height:clamp(270px,42vw,400px);overflow:hidden}
+.sky>svg{position:absolute;inset:0;width:100%;height:100%}
+.sign{position:absolute;left:0;right:0;bottom:0;text-align:center}
+h1{font-size:clamp(44px,13.4vw,124px);color:var(--lamp);line-height:.86;text-shadow:0 0 26px #ffcf6e88,0 3px 0 #a5492f,0 6px 0 #7c3322}
+.sign svg{display:block;width:min(78vw,640px);height:30px;margin:6px auto 0}
+.sky p{position:absolute;left:0;right:0;top:20px;text-align:center;font-weight:600;padding:0 20px}
+</style>
+<header class="sky">
+  <svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true" fill="#fff0cc"><path d="M668 92a36 36 0 1 0 34 52 30 30 0 1 1-34-52z"/><circle cx="250" cy="112" r="2"/><circle cx="352" cy="140" r="1.6"/><circle cx="560" cy="106" r="2"/><circle cx="452" cy="112" r="1.5"/><circle cx="760" cy="120" r="1.8"/><circle cx="110" cy="130" r="1.8"/><circle cx="205" cy="168" r="1.5"/></svg>
+  <svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path fill="#dd8273" d="M0 400V292h54v-26h40v44h62v-70h34l8-22 8 22h30v84h60v-48h72v60h70v-92h58v66h64v-40h42v-26h36v50h60v-74h22v-24h8v24h26v96h60v-46h48v36h38v108z"/>
+    <path fill="#a75a60" d="M0 400v-62h70v-44h64v58h50v-28h76v40h110v36h200v-52h74v-30h60v46h56v-62h58v40h82v58z"/>
+    <g fill="#ffd58c"><path d="M92 306h9v12h-9zM112 306h9v12h-9zM92 328h9v12h-9zM204 336h9v11h-9zM782 316h9v12h-9zM800 338h9v12h-9zM664 330h9v12h-9zM602 332h9v12h-9z"/></g>
+  </svg>
+  <p>Seven little games, free to play right here</p>
+  <div class="sign"><h1>Small Lights</h1>
+    <svg preserveAspectRatio="none" viewBox="0 0 640 30" aria-hidden="true"><path fill="none" stroke="#4b2426" stroke-width="4" d="M0 2h640M0 30 40 2l40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28"/></svg>
+  </div>
+</header>
+
+<style>
+.house{max-width:1120px;margin:auto;background:var(--wall);position:relative;box-shadow:inset 26px 0 0 #174a54,inset -26px 0 0 var(--wall2)}
+.house::before{content:"";display:block;height:26px;margin:0 -10px;background:linear-gradient(#e9b48c 0 8px,#b96a55 8px 20px,#0a2a31 20px)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 34px;padding:40px 56px 0}
+.win:nth-last-child(-n+4){padding-bottom:44px}
+.win{text-decoration:none;display:block;position:relative}
+.glass{display:block;aspect-ratio:1/1.08;overflow:hidden;border:7px solid var(--ink);border-bottom-width:9px;border-radius:6px 6px 0 0;background:#06191d;box-shadow:0 0 44px #ffd68a40}
+.arch .glass{border-radius:46% 46% 0 0/34% 34% 0 0}
+.glass img{width:100%;height:100%;object-fit:cover;display:block;animation:on .7s steps(3) both;animation-delay:calc(var(--i)*.13s)}
+@keyframes on{0%{filter:brightness(.15)}60%{filter:brightness(1.25)}100%{filter:none}}
+.sill{display:block;margin:0 -7px;height:11px;background:#e9b48c;border-bottom:4px solid #a65b49}
+.win b{display:block;font:400 clamp(20px,2.2vw,25px)/1.1 var(--sign);margin-top:14px;color:var(--lamp)}
+.win span.t{display:block;margin-top:6px;color:var(--soft);font-size:15px;line-height:1.42;text-wrap:pretty}
+.win i{position:absolute;left:0;top:14px;background:var(--coral);color:#2b0d06;font:700 13px/1 "Hanken Grotesk",sans-serif;padding:7px 10px;border-radius:0 6px 6px 0}
+.win:hover .glass,.win:focus-visible .glass{box-shadow:0 0 60px #ffd68aa0}
+@media(max-width:1150px){.house{box-shadow:none}.house::before{margin:0}}
+@media(max-width:700px){nav{gap:28px 20px;padding:28px 20px 0}.glass{border-width:5px;border-bottom-width:7px}.sill{margin:0 -5px;height:9px}}
+@media(max-width:640px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}.win:nth-last-child(-n+4){padding-bottom:0}.win:nth-last-child(2){padding-bottom:36px}}
+.door{position:relative;min-height:300px}
+.door svg{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<main class="house">
+  <nav id="wins" aria-label="Games"></nav>
+</main>
+
+<style>
+footer{background:var(--deep);color:var(--soft);font-size:15px}
+footer>div{max-width:1120px;margin:auto;padding:26px 64px 40px;border-top:10px solid #355a60}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+details p{max-width:62ch;margin-bottom:12px}
+@media(max-width:700px){footer>div{padding:18px 20px 36px}}
+</style>
+<footer><div>
+  <details><summary>Privacy</summary>
+    <p>This site has no adverts and no tracking. Your progress in each game is saved in your own browser, so clearing your browser data clears it.</p>
+    <p>Deep Lantern lets you make an account to save scores and add friends. If you do, your email address and scores are stored with Google Firebase. You can play as a guest instead.</p>
+    <p>Weather Terrarium sends the place you choose to Open-Meteo to fetch the forecast. Fonts load from Google Fonts.</p>
+  </details>
+  <details><summary>Credits</summary>
+    <p>Dungeon Janitor uses characters and props from KayKit by Kay Lousberg. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Dungeon Janitor and Weather Terrarium are drawn with three.js.</p>
+  </details>
+</div></footer>
+</div>
+
+<style>
+#play{position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;background:var(--deep)}
+#play header{display:flex;align-items:center;gap:8px;height:52px;flex:none;padding:0 8px;background:var(--wall)}
+#play header a,#play header span{display:flex;align-items:center;gap:6px;min-height:44px;width:96px;padding:0 10px;font-weight:600;text-decoration:none;white-space:nowrap}
+#play h2{flex:1;text-align:center;font-size:20px;color:var(--lamp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+#play iframe{flex:1;width:100%;border:0;display:block;background:#06191d}
+</style>
+<div id="play" hidden>
+  <header><a href="#games"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>Games</a><h2 id="name"></h2><span></span></header>
+</div>
+
+<script>
+{
+const GAMES=[
+ ['worldling','Worldling','Fling rocks, comets and moons until a drifting ember becomes a living planet.'],
+ ['shy-things','Shy Things','Teacups, forks and keys that only move while your thumb hides them. Grant each one its wish.'],
+ ['last-ember','Last Ember','Keep one small flame alive in the snow until dawn. It fights by itself, so you do the dodging.'],
+ ['dungeon-janitor','Dungeon Janitor','Heroes make the mess. You mop it up and teach the traps to think.'],
+ ['stonesong','Stonesong','Buy singing stones and line up their beats. When they ring together, chords multiply everything.'],
+ ['weather-terrarium','Weather Terrarium','A garden in a jar that shares your sky. When it rains on you, it rains in there too.'],
+ ['deep-lantern','Deep Lantern','Your light is your life. Eat plankton to keep glowing, and stay clear of the jellyfish.']];
+const DOOR=`<div class="door" aria-hidden="true"><svg viewBox="0 0 200 330" preserveAspectRatio="xMidYMax meet"><circle cx="100" cy="58" r="34" fill="#ffd68a" opacity=".12"/><circle cx="100" cy="58" r="23" fill="#ffd68a" opacity=".2"/><path d="M100 92V72" stroke="#e9b48c" stroke-width="5"/><path d="M88 70h24v6H88z" fill="#e9b48c"/><circle cx="100" cy="57" r="14" fill="#ffe6ad"/><path d="M26 330V118h148v212z" fill="#e9b48c"/><path d="M38 330V130h124v200z" fill="#8f2f35"/><path d="M38 130h124v34H38z" fill="#ffd98a"/><path d="M79 130v34M121 130v34M38 164h124" stroke="#e9b48c" stroke-width="5"/><path d="M52 182h40v52H52zM108 182h40v52h-40zM52 250h40v56H52zM108 250h40v56h-40z" fill="#752429"/><path d="M52 182h40v5H52zM108 182h40v5h-40zM52 250h40v5H52zM108 250h40v5h-40z" fill="#5b1a20"/><circle cx="150" cy="243" r="5.5" fill="#ffcf5c"/><path d="M84 239h32v7H84z" fill="#ffcf5c"/><path d="M20 92h160l12 34H8z" fill="#ff7657"/><path d="M52 92h32l-5 34H42zM116 92h32l10 34h-37z" fill="#fff0d2"/><path d="M8 126a17 17 0 0 0 34 0zM79 126a21 17 0 0 0 42 0zM158 126a17 17 0 0 0 34 0z" fill="#ff7657"/><path d="M42 126a18.500 17 0 0 0 37 0zM121 126a18.500 17 0 0 0 37 0z" fill="#fff0d2"/><path d="M14 316h172v14H14z" fill="#355a60"/><path d="M14 316h172v4H14z" fill="#54797d"/></svg></div>`;
+const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let now='',frame=null,y=0;
+
+function draw(){
+  const last=get('sl-last');
+  $('wins').innerHTML=GAMES.map(([id,n,d],i)=>`<a class="win${[1,3,5].includes(i)?' arch':''}" style="--i:${i}" href="#${id}"><span class="glass"><img src="art/${id}.jpg" alt="" width="600" height="648"></span><span class="sill"></span>${id===last?'<i>Last played</i>':''}<b>${n}</b><span class="t">${d}</span></a>`).join('')+DOOR;
+}
+function route(){
+  const id=location.hash.slice(1),g=GAMES.find(g=>g[0]===id);
+  if((g?id:'')===now)return;
+  if(frame){frame.remove();frame=null}
+  if(g){
+    if(!now)y=scrollY;
+    now=id;put('sl-last',id);
+    $('home').hidden=true;$('play').hidden=false;
+    $('name').textContent=g[1];document.title=g[1]+' | Small Lights';
+    frame=document.createElement('iframe');frame.src=`games/${id}/index.html`;frame.title=g[1];frame.allow='autoplay; fullscreen; geolocation';
+    frame.onload=()=>frame&&frame.focus();$('play').append(frame);
+  }else{
+    now='';$('play').hidden=true;$('home').hidden=false;document.title='Small Lights';draw();scrollTo(0,y);
+  }
+}
+draw();route();addEventListener('hashchange',route);
+}
+</script>
+</body>
+</html>

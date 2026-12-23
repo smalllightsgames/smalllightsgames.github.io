@@ -1,0 +1,68 @@
+/* Dungeon Janitor: turns a generated map into a drawn dungeon: plain thick walls, a few bold props. Decoration never blocks a tile the rules call open. */
+(function () {
+  const DJ = globalThis.DJ, T = globalThis.THREE; if (!T || !DJ.kit) return;
+  const K = DJ.kit, md = DJ.models, { P, B, geo: { SPH, SPHL, CYL, CONE, TOR } } = md, H = (DJ.WALL = 1.15), LOW = 0.3, S = 0.5, DEEP = -0.8, pi = Math.PI, IRON = ['grey', null, -0.7];
+  DJ.buildScene = (m, f, seed) => {
+    const r = DJ.rng(seed), out = { chunks: new Map(), lights: [], flames: [], glints: [] }, geos = {}, mat = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), sc = new T.Vector3();
+    const wall = (x, z) => x < 0 || z < 0 || x >= m.W || z >= m.H || m.t[z * m.W + x] === 0, solid = (x, z) => m.solid[z * m.W + x], fl = m.floorId;
+    const push = (g, x, y, z, ry = 0, s = 1, rx = 0, rz = 0, sx = s) => { const c = g.clone(); c.applyMatrix4(mat.compose(v.set(x, y, z), q.setFromEuler(e.set(rx, ry, rz, 'YXZ')), sc.set(sx, s, s))); const k = ((x / 6) | 0) + '_' + ((z / 6) | 0); if (!out.chunks.has(k)) out.chunks.set(k, []); out.chunks.get(k).push(c); };
+    const CL = [['cloth', f.cloth], ['pink', f.cloth], IRON], NAT = [IRON];
+    const geo = (name, rules = NAT, keep) => geos[name + (keep || '') + rules.map((a) => a.join()).join('|')] || (geos[name + (keep || '') + rules.map((a) => a.join()).join('|')] = K.prop(name, rules, keep));
+    const put = (name, x, z, ry = 0, s = S, y = 0, rules = NAT) => push(geo(name, rules), x, y, z, ry, s);
+    const flame = (x, y, z, s) => out.flames.push([x, y, z, s, r() * 9]), lamp = (x, z, i, c = '#ffb066', R = 2.6) => out.lights.push([x, z, i, c, R]);
+
+    /* ---------- walls ---------- */
+    // drawn on a half-tile grid: 1 floor, 2 full wall, 3 the low wall nearest the camera
+    const cut = (pts) => { const g = new T.ShapeGeometry(new T.Shape(pts.map(([a, b]) => new T.Vector2(a, b)))); return g; };
+    const banner = (x, z, big) => { const w = big ? 0.24 : 0.19, h = big ? 0.66 : 0.52, y = 0.86; push(md.merge([P(CYL, '#c98b52', 0, y, 0.05, 0.026, w * 2 + 0.16, 0.026, 0, 0, pi / 2), P(cut([[-w, y], [w, y], [w, y - h], [0, y - h + 0.13], [-w, y - h]]), f.cloth, 0, 0, 0.05), P(new T.CircleGeometry(w * 0.52, 20), '#fff3dc', 0, y - h * 0.4, 0.06), K.solid([P(cut([[-0.02, 0.07], [0.02, 0.07], [0.02, -0.03], [-0.02, -0.03]]), f.cloth, 0, y - h * 0.4, 0.066), P(cut([[-0.05, -0.02], [0.05, -0.02], [0.065, -0.075], [-0.065, -0.075]]), f.cloth, 0, y - h * 0.4, 0.066)])]), x, 0, z); };
+    const GW = m.W * 2, GH = m.H * 2, cover = new Uint8Array(GW * GH), at = (X, Z) => (X < 0 || Z < 0 || X >= GW || Z >= GH ? 0 : cover[Z * GW + X]), cv = (X, Z, k) => { if (X >= 0 && Z >= 0 && X < GW && Z < GH) cover[Z * GW + X] = Math.max(at(X, Z), k); };
+    for (let z = 0; z < m.H; z++) for (let x = 0; x < m.W; x++) { const X = x * 2, Z = z * 2; if (!wall(x, z)) { for (const i of [0, 1]) for (const j of [0, 1]) cv(X + i, Z + j, 1); continue; }
+      if (!wall(x, z - 1)) { cv(X, Z, 3); cv(X + 1, Z, 3); } if (!wall(x, z + 1)) { cv(X, Z + 1, 2); cv(X + 1, Z + 1, 2); } if (!wall(x + 1, z)) { cv(X + 1, Z, 2); cv(X + 1, Z + 1, 2); } if (!wall(x - 1, z)) { cv(X, Z, 2); cv(X, Z + 1, 2); }
+      for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) if (wall(x + dx, z) && wall(x, z + dz) && !wall(x + dx, z + dz)) cv(X + (dx > 0 ? 1 : 0), Z + (dz > 0 ? 1 : 0), dz > 0 ? 2 : 3); }
+    // a side wall never pokes up in front of a doorway: where it meets the low wall it steps down
+    const pos = [], nor = [], tin = [], oid = [], C = (h, k = 1) => { const c = new T.Color(h); return [c.r * k, c.g * k, c.b * k]; }, FACE = C(f.kw), DARK = C(f.kw, 0.72), CAP = C(f.kc), RIM = C(f.kc, 0.62), VOID = C(f.kc, 0.5), PIT = C(f.fog, 0.55);
+    const quad = (a, b, c, d, n, col, id) => { for (const p of [a, b, c, a, c, d]) { pos.push(...p); nor.push(...n); tin.push(...col, 0); oid.push(id); } }, side = (x0, z0, x1, z1, n, y0, y1, col, id) => quad([x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0], n, col, id);
+    const T0 = 0.17, high = (k) => (k === 2 ? H : k === 3 ? LOW : k === 1 ? 0 : DEEP);
+    for (let Z = 0; Z < GH; Z++) for (let X = 0; X < GW; X++) { const k = at(X, Z); if (k < 2) continue; const h = high(k), x0 = X / 2, x1 = x0 + 0.5, z0 = Z / 2, z1 = z0 + 0.5, cap = k === 2 ? 12 : 13; quad([x0, h, z1], [x1, h, z1], [x1, h, z0], [x0, h, z0], [0, 1, 0], CAP, cap);
+      for (const [dx, dz, a, b, c, d] of [[0, 1, x0, z1, x1, z1], [1, 0, x1, z1, x1, z0], [-1, 0, x0, z0, x0, z1], [0, -1, x1, z0, x0, z0]]) { const nk = at(X + dx, Z + dz), y = high(nk); if (y >= h) continue; const n = [dx, 0, dz]; let lo = y; if (nk === 0) { side(a, b, c, d, n, DEEP, h - T0, VOID, 14); lo = h - T0; } else if (h - T0 > y) { const base = nk === 1 ? 0.12 : 0; if (base) side(a, b, c, d, n, y, y + base, DARK, 11); side(a, b, c, d, n, y + base, h - T0, FACE, 11); lo = h - T0; } side(a, b, c, d, n, lo, h, RIM, cap); } }
+    // a few raised bricks, same id as the wall so they stay soft
+    const brick = (x, y, z, w, face) => { const lite = r() < 0.5 ? 1.16 : 0.86, c = C(f.kw, lite), o = 0.008, h = 0.075, hw = w / 2, b = 0.03; const P2 = (u, v) => (face === 0 ? [x + u, y + v, z + o] : [x + o * face, y + v, z - u * face]), n = face === 0 ? [0, 0, 1] : [face, 0, 0], pts = [[-hw + b, -h], [hw - b, -h], [hw, -h + b], [hw, h - b], [hw - b, h], [-hw + b, h], [-hw, h - b], [-hw, -h + b]].map(([u, v]) => P2(u, v)); for (let i = 1; i < 7; i += 2) quad(pts[0], pts[i], pts[i + 1], pts[Math.min(7, i + 2)], n, c, 11); };
+    for (let z = 0; z < m.H; z++) for (let x = 0; x < m.W; x++) { if (!wall(x, z)) continue; if (!wall(x, z + 1) && r() < 0.62) { const y = r.pick([0.3, 0.52, 0.74]), u = 0.3 + r() * 0.4; brick(x + u, y, z + 1, 0.3, 0); if (r() < 0.5) brick(x + u + (u < 0.5 ? 0.2 : -0.2), y + 0.19 > 0.8 ? y - 0.19 : y + 0.19, z + 1, 0.22, 0); } for (const d of [1, -1]) if (!wall(x + d, z) && r() < 0.3) brick(d > 0 ? x + 1 : x, r.pick([0.35, 0.6]), z + 0.5, 0.28, d); }
+    for (const [x, z] of m.pits) { const x0 = x, x1 = x + 1, z0 = z, z1 = z + 1, D = -1.1; side(x0, z0, x1, z0, [0, 0, 1], D, 0, VOID, 14); side(x0, z1, x0, z0, [1, 0, 0], D, 0, VOID, 14); side(x1, z0, x1, z1, [-1, 0, 0], D, 0, VOID, 14); quad([x0, D, z1], [x1, D, z1], [x1, D, z0], [x0, D, z0], [0, 1, 0], PIT, 14); push(md.merge([B(1.12, 0.09, 0.16, 0.03, f.kw, 0, 0.02, -0.5), B(1.12, 0.09, 0.16, 0.03, f.kw, 0, 0.02, 0.5), B(0.16, 0.09, 0.86, 0.03, f.kw, -0.5, 0.02, 0), B(0.16, 0.09, 0.86, 0.03, f.kw, 0.5, 0.02, 0)]), x + 0.5, 0, z + 0.5); }
+    { const g = new T.BufferGeometry(); for (const [n, a, k] of [['position', pos, 3], ['normal', nor, 3], ['tint', tin, 4], ['oid', oid, 1]]) g.setAttribute(n, new T.Float32BufferAttribute(a, k)); out.walls = g; }
+
+    /* ---------- torches, doors, drains ---------- */
+    for (const t of m.torches) push(geo('torch_mounted'), t.x, 0.5, t.z - 0.06, 0, 0.68);
+    for (const [x, z] of m.drains) { const l = [P(CYL, '#1f2a3c', 0, 0.01, 0, 0.38, 0.02, 0.38), P(TOR, '#e6eef2', 0, 0.02, 0, 0.38, 0.38, 0.2, pi / 2)]; for (let i = -1; i <= 1; i++) l.push(B(0.7 - Math.abs(i) * 0.1, 0.04, 0.085, 0.015, '#b9c7d2', 0, 0.03, i * 0.2)); push(md.merge(l), x + 0.5, 0, z + 0.5); }
+
+    /* ---------- solid props ---------- */
+    const turn = () => (r.int(4) * pi) / 2, jig = () => (r() - 0.5) * 0.24, top = (name, s) => K.size(name).max.y * s;
+    const pick = { // each entry fills one blocked tile
+      crypt: [(x, z) => { put('coffin_decorated', x, z, 0.04 * (r() - 0.5), 0.34, 0, [['wood', '#7a5747'], IRON]); push(geo('coffin:lid', [['wood', '#8a6450'], IRON]), x + 0.33, 0.02, z + 0.02, 0.12, 0.33, 0, 1.12); }, (x, z) => { put('gravestone', x, z - 0.12, jig(), 0.55, 0, [['stone', '#a9b2c6'], ['cap', '#6d7690']]); }, (x, z) => { put('shrine_candles', x, z, 0, 0.62, 0, [['pale', '#fff3dc']]); for (const [a, b, c] of [[-0.12, 1.02, 0], [0.13, 0.9, 0.06]]) flame(x + a, b, z + c, 0.17); lamp(x, z + 0.3, 0.6); }],
+      larder: [(x, z) => { put('crate_ham', x, z, jig(), 0.43); }, (x, z) => { put(r.pick(['crate_cheese', 'crate_carrots']), x, z, jig(), 0.43); put(r.pick(['crate_steak', 'crate_tomatoes']), x + 0.03, z - 0.02, jig(), 0.4, 0.39); }, (x, z) => { const k = r() < 0.5 ? 'fridge_A' : 'fridge_B', y = 0.42; put(k, x, z - 0.05, 0, y); for (const d of k === 'fridge_A' ? ['door_bottom', 'door_top'] : ['door']) { const pv = K.pivot(k + ':' + d) || [0, 0, 0]; push(geo(k + ':' + d), x + pv[0] * y, pv[1] * y, z - 0.05 + pv[2] * y, d === 'door_top' ? 0.0 : 0, y); } }, (x, z) => put('barrel_large', x, z, turn(), 0.44)],
+      furnace: [(x, z) => put('crates_stacked', x, z, jig(), 0.42), (x, z) => { put('stove_multi_decorated', x, z, 0, 0.41); lamp(x, z + 0.4, 0.5, '#ff7a3a', 2); }, (x, z) => put('keg', x, z, r() < 0.5 ? 0 : 0.5, 0.45), (x, z) => { put('oven', x, z, 0, 0.41); const pv = K.pivot('oven:door') || [0, 0, 0]; push(geo('oven:door'), x + pv[0] * 0.41, pv[1] * 0.41, z + pv[2] * 0.41, 0, 0.41); lamp(x, z + 0.6, 0.6, '#ff7a3a', 2.2); }],
+      cistern: [(x, z) => push(md.prop('pipe', 0), x, 0, z), (x, z) => put('barrel_large', x, z, turn(), 0.45), (x, z) => put('trunk_large_A', x, z, jig(), 0.56), (x, z) => push(md.prop('pipe', 1), x, 0, z)],
+    }[fl], cluttered = [(x, z) => { put('table_medium_decorated_A', x, z, turn(), 0.43); }, (x, z) => put('barrel_large_decorated', x, z, turn(), 0.45), (x, z) => put('barrel_small_stack', x, z, jig(), 0.48), (x, z) => put('box_small_decorated', x, z, jig(), 0.56), (x, z) => { put('box_large', x, z, jig(), 0.52); put('trunk_small_C', x, z, jig(), 0.5, 0.78); }, (x, z) => { put('table_small_decorated_A', x, z, jig(), 0.56); flame(x + 0.17, 0.97, z + 0.1, 0.09); lamp(x, z + 0.3, 0.35); }];
+    const oct = (a, b) => new T.CylinderGeometry(a, b, 1, 8, 1).rotateY(pi / 8), pillar = md.merge([P(oct(1, 1.06), f.kc, 0, 0.08, 0, 0.42, 0.16, 0.42), P(oct(0.94, 1), f.kw, 0, 0.48, 0, 0.33, 0.66, 0.33), P(oct(1.08, 0.96), f.kc, 0, 0.88, 0, 0.42, 0.18, 0.42)]), sash = md.merge([P(cut([[-0.15, 0.78], [0.15, 0.78], [0.15, 0.3], [0, 0.4], [-0.15, 0.3]]), f.cloth, 0, 0, 0.33)]);
+    let ci = r.int(9), cj = r.int(9), lk = 0;
+    for (const p of m.props) { const { x, z } = p, w = p.type;
+      if (w === 'pillar') { push(pillar, x, 0, z); if (r() < 0.45) push(sash, x, 0, z); }
+      else if (w === 'chest') { put('chest_gold', x, z, 0, 0.54, 0, [IRON, ['gold', null, 0.12]]); const pv = K.pivot('chest_gold:lid'); push(geo('chest_gold:lid'), x, pv[1] * 0.54, z + pv[2] * 0.54, 0, 0.54, -1.9); out.glints.push([x, 0.55, z + 0.1]); lamp(x, z + 0.5, 0.45, '#ffd36a', 2); }
+      else if (w === 'fountain') push(md.prop('fountain', 0, f), x, 0, z);
+      else if (w === 'locker') { if (lk++) push(md.prop('locker', 0), x, 0, z); else { put('kitchencounter_sink_backsplash', x, z + 0.02, 0, 0.47, 0, [['orange', '#e0315f'], ['cloth', '#e0315f'], IRON]); } }
+      else if (w === 'desk' || w === 'bell') push(md.prop(w, 0), x, 0, z);
+      else if (w === 'shelf') cluttered[cj++ % cluttered.length](x, z); else pick[ci++ % pick.length](x, z);
+    }
+
+    /* ---------- room dressing ---------- */
+    const bits = { crypt: [['bone_A', 0.4, 0.05], ['bone_C', 0.36, 0.05], ['skull', 0.34], ['ribcage', 0.4, 0.14], ['candle_triple', 0.42, 0, 1], ['skull_candle', 0.32, -0.02], ['bone_B', 0.4, 0.05]], cistern: [['bottle_A_green', 0.36], ['bottle_C_green', 0.34], ['plate_stack', 0.32], ['barrel_small', 0.4], ['candle_melted', 0.42, 0, 1]], furnace: [['bottle_B_brown', 0.36], ['candle_triple', 0.42, 0, 1], ['stool', 0.42], ['pot_large', 0.24], ['bone_A', 0.38, 0.05]], larder: [['food_ingredient_ham', 0.26, 0.1], ['jar_A_large', 0.46], ['jar_B_medium', 0.46], ['plate_dirty', 0.34, 0.02], ['jar_C_small', 0.44], ['food_ingredient_steak', 0.26, 0.02], ['pot_large', 0.24]] }[fl];
+    for (const R of m.rooms) { const X = R.x0, Z = R.z0, north = (i) => wall(X + i, Z - 1) && !solid(X + i, Z), open = !wall(X + 2, Z - 1);
+      if (open || R.kind === 'entrance' || R.kind === 'vault') for (const i of [0, 4]) { if (!wall(X + i, Z - 1)) continue; const big = R.kind === 'entrance' || R.kind === 'vault'; if (big || r() < 0.62) banner(X + i + 0.5, Z, big); else if (fl !== 'furnace') { push(geo('shelf_small_candles', [['earth', '#8a5a3c']]), X + i + 0.5, 0.62, Z - 0.03, 0, 0.5); flame(X + i + 0.44, 1.0, Z + 0.1, 0.1); lamp(X + i + 0.5, Z + 0.3, 0.4); } }
+      if (R.kind === 'closet') { push(geo('shelf_papertowel_decorated'), X + 0.98, 1.02, Z - 0.04, 0, 0.44); push(geo('keyring_hanging'), X + 3.95, 1.0, Z + 0.0, 0, 0.36); if (north(2)) put('menu', X + 2.5, Z + 0.22, 0, 0.55); }
+      if (R.kind === 'vault') { for (const [a, b, n, s] of [[1.28, 0.42, 'chest_gold', 0.42], [3.72, 0.42, 'chest_gold', 0.42]]) if (wall(X + (a | 0), Z - 1)) { put(n, X + a, Z + b, a < 2 ? 0.25 : -0.25, s, 0, [IRON, ['gold', null, 0.12]]); out.glints.push([X + a, 0.4, Z + b]); } put('coin_stack_medium', X + 0.32, Z + 4.6, 1, 0.42, 0, [['gold', null, 0.12]]); put('coin_stack_small', X + 4.66, Z + 4.62, 2, 0.42, 0, [['gold', null, 0.12]]); }
+      const spots = [[0, 0, 0.36, 0.42], [4, 0, 0.64, 0.42], [0, 4, 0.36, 0.62], [4, 4, 0.64, 0.62]]; let n = 0;
+      for (const [a, b, dx, dz] of r.shuffle(spots)) { if (n > 1 || solid(X + a, Z + b) || (a === 0 && !wall(X - 1, Z + b)) || (a === 4 && !wall(X + 5, Z + b)) || r() < 0.4) continue; n++; const [k, s0, y = 0, fire] = r.pick(bits), s = s0 * 1.5, x = X + a + dx, z = Z + b + dz; put(k, x, z, r() * 6.28, s, y * 1.5, /bone|skull|rib/.test(k) ? [['bone', '#fff1d6']] : NAT); if (fire) { const t = top(k, s); flame(x, t + 0.05, z, 0.17); lamp(x, z, 0.6); } }
+    }
+    return out;
+  };
+})();

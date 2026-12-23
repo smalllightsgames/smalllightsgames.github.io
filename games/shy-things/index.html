@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Shy Things</title>
+<meta name="claude:search" content="A touch puzzle game about household objects that only move while your thumb hides them. You follow them by sound to grant their wishes, across eight rooms and 48 tables, with a daily table, an overnight puzzle, a notebook, a sandbox and a short story. Painted still-life look, with a tall house at dusk as the map. Also: hidden movement puzzle, thumb game.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--soot:#23252b;--bone:#ece4d3;--must:#d9a429;--ox:#7a2e2a;--title:"Young Serif",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--soot);color:var(--bone);font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:700 16px/1.15 "Atkinson Hyperlegible",system-ui,sans-serif;color:inherit;min-height:44px;border:0;border-radius:8px;cursor:pointer;touch-action:manipulation;background:#3a3e47}
+button:focus-visible,.win:focus-visible{outline:3px solid var(--must);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+h1,h2{font-family:var(--title);font-weight:400;line-height:1.08;margin:0}
+[hidden]{display:none!important}
+.big{display:block;width:100%;min-height:52px;background:var(--must);color:var(--soot);font-size:18px;margin-top:10px}
+.big.quiet{background:#3a3e47;color:var(--bone)}
+.seal{display:block;flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#b5483e 0 18%,#8f332d 19% 52%,#6d2320 53%);box-shadow:0 0 0 2px #6d2320,inset 0 0 0 5px rgba(255,220,200,.14)}
+.seal.large{width:52px;height:52px;float:right;margin:0 0 6px 12px;animation:stamp .25s ease-out}
+.tick{display:block;flex:none;width:13px;height:22px;margin:0 9px 6px 8px;border:solid currentColor;border-width:0 4px 4px 0;transform:rotate(42deg);opacity:.6}
+@keyframes stamp{from{transform:scale(1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#screen{height:100%;overflow:hidden auto;-webkit-overflow-scrolling:touch;background:var(--soot)}
+#screen>*{max-width:620px;margin-inline:auto}
+#screen.home{display:flex;flex-direction:column;background:#27345c;overflow:hidden auto}
+#screen.home>*{width:100%}
+.home header{padding:14px 20px 0;position:relative;z-index:1}
+.home h1{font-size:clamp(34px,10vw,46px);color:#f6ecd2}
+.house{flex:1 1 300px;min-height:300px;display:flex;align-items:flex-end;justify-content:center;margin-top:-34px!important}
+.house svg{width:100%;height:100%;overflow:visible;display:block}
+.house text{font:700 12.5px "Atkinson Hyperlegible",system-ui,sans-serif;fill:#fff6df;paint-order:stroke;stroke:#2a1c26;stroke-width:3px;stroke-linejoin:round}
+.win{cursor:pointer;outline:none}
+.low{background:var(--soot);max-width:none!important;padding:10px max(16px,calc(50% - 294px)) 16px;position:relative;z-index:1}
+#tell{margin:0 0 4px;min-height:1.45em}
+.low .big{margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.grid button{padding:4px 6px;font-size:15px}
+.grid small{display:block;font-weight:400;font-size:13px}
+.bar{display:flex;align-items:center;gap:8px;padding:12px 14px 6px 8px;position:sticky;top:0;background:inherit;z-index:2}
+.bar h1{font-size:32px}
+.back,#leave{flex:none;width:44px;background:transparent;font:400 38px/1 var(--title);padding:0 0 6px;color:inherit}
+.lead{padding:0 20px;margin-block:4px 12px;max-width:560px}
+</style>
+<div id="screen"></div>
+<style>
+.room{color:var(--ink)}
+.room .bar{background:inherit}
+.pin{position:relative;background:#f1e8d2;color:#2b2724;margin:6px 16px 14px!important;padding:20px 18px 14px;transform:rotate(-.7deg);box-shadow:3px 5px 0 rgba(20,16,20,.28)}
+@media(min-width:652px){.pin{margin-inline:auto!important}}
+.pin::before{content:"";position:absolute;left:50%;top:7px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e98a78,#a33a30 60%)}
+.pin p{margin:0;font:400 18px/1.35 var(--title)}.pin .sig{text-align:right;font-size:16px;color:#7a2e2a}
+.icons{display:flex;gap:6px;margin-top:-22px}.icons canvas{width:52px;height:52px}
+.room ol,.book ol,.set ul{list-style:none;padding:0 16px 28px;margin-block:0;display:grid;gap:10px}
+.room li button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--soot);color:var(--bone);padding:8px 14px 8px 8px;font-weight:400;font-size:16px}
+.thumb{flex:none;width:66px;height:84px;border-radius:4px;display:block}
+.room li span{flex:1}.room li b{display:block;font:400 15px/1.2 var(--title);color:var(--must);margin-bottom:2px}.room small{display:block;font-size:14px;opacity:.75;margin-top:3px}
+.book li{display:flex;gap:12px;align-items:center;background:#2f333c;border-radius:8px;padding:10px 14px 10px 8px}
+.book li canvas{flex:none;width:72px;height:72px;background:#8a9aa0;border-radius:6px}.book li.no{opacity:.5}
+.book li div{flex:1;position:relative}.book b{font:400 20px/1.1 var(--title)}.book p{margin:3px 0 8px;font-size:15px}.book .lead{font-size:16px}
+.book li button{padding:0 16px;background:#4a505c}.book .seal{position:absolute;right:0;top:-2px}
+.list h2{font-size:23px;padding:14px 20px 4px;color:var(--must)}.list ol{margin-block:0;padding:0 20px 6px 48px}.list li{padding:5px 0 5px 4px}.list li::marker{color:var(--must);font-weight:700}.gap{opacity:.45}.list .big{width:calc(100% - 40px);margin:16px 20px 28px}
+.set h2{font-size:23px;padding:16px 20px 6px}.set .grid{padding:0 16px;grid-template-columns:repeat(2,minmax(0,1fr))}.set .grid button[aria-pressed=true]{background:var(--must);color:var(--soot)}
+.set ul{padding-bottom:4px}.sw{width:100%;display:flex;gap:14px;align-items:center;text-align:left;padding:12px 14px;font-weight:400;background:#2f333c}.sw span{flex:1;font-size:15px}.sw b{display:block;font-size:17px}
+.sw i{flex:none;width:52px;height:30px;border-radius:15px;background:#555c69;position:relative}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--bone);transition:transform .15s}.sw[aria-checked=true] i{background:var(--must)}.sw[aria-checked=true] i::after{transform:translateX(22px)}
+.plain{margin:4px 20px 20px!important;padding:0 18px;display:block}.share{padding:0 20px 28px}
+.letter{display:grid;align-items:center;background:var(--ox)!important}
+.letter article{background:#f1e8d2;color:#2b2724;margin:18px 14px;padding:26px 22px 22px;max-width:520px;justify-self:center;box-shadow:5px 8px 0 rgba(20,10,10,.35);font-size:18px;line-height:1.5}
+.letter p{margin:0 0 14px}.from{font:400 22px/1.2 var(--title);color:var(--ox);border-bottom:2px solid var(--ox);padding-bottom:10px}
+.dark{display:grid;place-items:center}#shh{color:#8d8a94;font-size:18px}
+</style>
+<style>
+#play{height:100%;display:flex;flex-direction:column;background:var(--soot)}
+#play>header{background:var(--wall);color:var(--on);display:flex;align-items:center;height:66px;padding:0 16px 0 4px;gap:2px;flex:none}
+#play.lit>header{background:color-mix(in srgb,var(--wall) 38%,#17130f);color:#f6e6c4}
+#wish,#guide{flex:1;margin:0;text-wrap:balance}
+#wish{font:400 clamp(19px,5.4vw,25px)/1.12 var(--title)}
+#wish.long{font-size:clamp(17px,4.6vw,21px)}
+#guide{font-weight:700;font-size:19px;line-height:1.18}
+#play main{flex:1;position:relative;min-height:0;background:#777}
+canvas#table{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#play>footer{flex:none;padding:8px 12px max(12px,env(safe-area-inset-bottom,0px));background:var(--soot)}
+#say{margin:0 4px 8px;height:2.7em;line-height:1.35;display:flex;align-items:center;max-width:620px}
+#play nav{display:flex;gap:8px;max-width:620px}#play nav button{flex:1;padding:0 6px}#act{background:var(--must)!important;color:var(--soot)}
+#hint[aria-pressed=true]{background:var(--must);color:var(--soot)}
+#count{flex:1;text-align:center;line-height:1.15;align-self:center;font-size:15px}#count small{display:block;font-size:13px;opacity:.7}
+#tray{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}#tray button{flex:none;width:50px;height:50px;padding:0;background:#8a9aa0}#tray canvas{width:50px;height:50px;display:block}#tray .word{width:auto;padding:0 14px;background:#3a3e47}
+@media(min-width:700px){#say,#play nav,#tray{margin-inline:auto}}
+#sheet{position:fixed;inset:auto 0 0;background:var(--soot);padding:20px 20px max(20px,env(safe-area-inset-bottom,0px));box-shadow:0 -8px 0 rgba(35,37,43,.35);z-index:5;max-height:92%;overflow:auto}
+#sheet>div{max-width:520px;margin:auto}#sheet h2{font-size:29px;margin-bottom:8px}#sheet p{margin:0 0 9px;font-size:17px}
+.lot{font:400 19px/1.35 var(--title)!important;background:#f1e8d2;color:#2b2724;padding:14px 16px;border-radius:3px}.lot b{display:block;font-weight:400;color:var(--ox);font-size:16px}
+</style>
+<section id="play" hidden>
+  <header><button id="leave" aria-label="Leave this table">‹</button><h1 id="wish"></h1><p id="guide" aria-live="polite" hidden></p></header>
+  <main><canvas id="table" role="img" aria-label="The table. Press and hold an object to hide it."></canvas></main>
+  <footer><p id="say" aria-live="polite"></p><div id="tray" hidden></div>
+    <nav><button id="act2" hidden></button><button id="act" hidden></button><button id="undo">Undo</button><button id="redo">Restart</button><button id="hint" aria-pressed="false">Hint</button><div id="count"></div></nav></footer>
+</section>
+<div id="sheet" hidden></div>
+<script src="engine.js"></script>
+<script src="tables.js"></script>
+<script src="audio.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

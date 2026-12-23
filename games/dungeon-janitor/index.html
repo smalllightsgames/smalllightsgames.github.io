@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dungeon Janitor</title>
+<meta name="description" content="Clean up after heroes, throw their mess back down, and feed their loot to your traps.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#0b2320">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Janitor">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="cv" tabindex="0" aria-label="Dungeon view"></canvas>
+<div id="float" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div class="plate" id="hNight"><b id="hN"></b><span id="hF"></span><strong id="hT"></strong></div>
+  <div id="hMid">
+    <div class="gauge" id="gClean"><i></i><span><b id="cPct"></b> clean</span><em id="cMood"></em></div>
+    <div class="gauge" id="gSus"><i></i><span>Suspicion</span><em id="sMood"></em></div>
+  </div>
+  <div id="party"></div>
+  <div id="hRight"><div class="chip" id="cVault" title="Bags left in the vault"></div><div class="chip" id="cScrap" title="Scrap"></div><button class="icon" id="bPause" aria-label="Pause"></button></div>
+  <ul id="orders"></ul>
+  <div id="pail" title="Your bucket"><div id="pailIn"></div><span id="pailT"></span></div>
+  <button class="chip" id="cSack" title="Loot you are carrying"></button>
+  <div id="btns"><button id="bBell" class="big jam"></button><button id="bPlans" class="big"></button><button id="bDash" class="round s"></button><button id="bUse" class="round s"></button><button id="bSlop" class="round m"></button><button id="bMop" class="round l jam"></button></div>
+  <div id="stick"><i></i></div>
+  <div id="prompt"></div>
+</div>
+
+<div id="plan" hidden>
+  <div id="pTop"><h2>Plans</h2><p id="pHint"></p><button class="btn jam" id="pDone">Back to work</button></div>
+  <aside id="pCard" hidden></aside>
+  <div id="pTray"></div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<div id="banner" aria-live="polite"></div>
+<div id="screen"></div>
+<div id="load"><p>Unlocking the supply cupboard</p></div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/bot.js"></script>
+<script src="assets/kit-cast.js"></script>
+<script src="assets/kit-props.js"></script>
+<script src="js/toon.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/models.js"></script>
+<script src="js/cast.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/view.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/ui.js"></script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body>
+</html>
