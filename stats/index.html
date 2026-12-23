@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Play counts | Small Lights</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b2a33">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Play counts">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Shrikhand&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#123e47;--wall2:#0d3039;--deep:#092329;--lamp:#ffe6ad;--ink:#fdf3dd;--soft:#bfd6d2;--line:#2a565f;--bar:#d08a1e;--coral:#ff7657;--clay:#e9b48c;--sign:Shrikhand,"Cooper Black",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--deep)}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:linear-gradient(#0b2a33 0,#24505c 130px,#7d5a63 250px,var(--wall) 250px);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ol{margin:0}
+h2{font-size:18px;line-height:1.3;font-weight:700}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.in{width:100%;max-width:1040px;margin:auto;padding:0 32px}
+.note{color:var(--soft);font-size:15px;max-width:62ch;text-wrap:pretty}
+
+header{position:relative;padding-top:env(safe-area-inset-top)}
+header .in{height:130px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:14px}
+h1{font:400 clamp(34px,8vw,52px)/1 var(--sign);color:var(--lamp);text-shadow:0 0 22px #ffcf6e66,0 2px 0 #a5492f,0 4px 0 #7c3322}
+header a{font-weight:600;color:var(--ink);text-underline-offset:4px;padding:10px 0;white-space:nowrap}
+header svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.roof{height:26px;background:linear-gradient(#e9b48c 0 8px,#b96a55 8px 20px,#0a2a31 20px)}
+main{flex:1;background:var(--wall);padding:26px 0 48px}
+
+.big{min-height:48px;border:0;border-radius:6px;background:var(--lamp);color:#3b1c22;font-weight:700;padding:0 20px}
+.big:hover{background:#fff1cc}
+.plain{min-height:44px;border:0;background:none;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-align:left}
+.card{max-width:400px;margin:18px auto 0;display:grid;gap:16px}
+.card.wide{max-width:640px}
+.card h2{font:400 30px/1.1 var(--sign);color:var(--lamp)}
+.card label{display:grid;gap:6px;font-weight:600}
+.card input{min-height:48px;padding:0 14px;border:2px solid var(--clay);border-radius:6px;background:var(--deep);font-size:17px}
+.card .say{min-height:24px;color:var(--lamp);font-weight:600}
+.card ol{padding-left:1.3em;display:grid;gap:10px}.card li::marker{font-weight:700;color:var(--clay)}
+.card a{color:var(--lamp)}
+pre{margin:0;padding:14px;max-height:230px;overflow:auto;background:var(--deep);border-radius:6px;font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+
+.when{display:flex;gap:4px;padding:4px;background:var(--deep);border-radius:8px;width:max-content;max-width:100%}
+.when button{min-height:44px;padding:0 16px;border:0;border-radius:5px;background:none;font-weight:600;color:var(--soft);white-space:nowrap}
+.when button:hover{color:var(--ink)}
+.when button[aria-pressed=true]{background:#2a5f6a;color:var(--ink)}
+.one{display:flex;align-items:center;gap:12px;margin-top:16px;font-weight:700;font-size:20px}
+.one img{width:44px;height:44px;object-fit:cover;border-radius:4px;border:2px solid var(--clay)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0 34px}
+.tile{position:relative;text-align:left;border:6px solid var(--ink);border-bottom:0;border-radius:6px 6px 0 0;background:#0a272e;padding:18px 20px 20px;transition:background-color .18s,color .18s,box-shadow .18s}
+.tile::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-12px;height:12px;background:var(--clay);border-bottom:4px solid #a65b49}
+.tile span{display:block;font-weight:600;color:var(--soft)}
+.tile b{display:block;font-size:clamp(30px,5.4vw,50px);line-height:1.1;font-weight:700;margin-top:4px;white-space:nowrap}
+.tile:hover{background:#12363f}
+.tile[aria-pressed=true]{background:var(--lamp);color:#3b1c22;box-shadow:0 0 44px #ffd68a59}
+.tile[aria-pressed=true] span{color:#6b3a35}
+
+.cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:40px 48px}
+section{display:flex;flex-direction:column;gap:14px}
+.plot{position:relative;height:210px;margin-left:44px;padding-bottom:26px;touch-action:pan-y}
+.grid{position:absolute;left:0;right:0;height:1px;background:var(--line)}
+.grid i{position:absolute;right:calc(100% + 8px);top:-9px;font:13px/18px "Hanken Grotesk",sans-serif;font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+.bars{position:absolute;inset:0 0 26px;display:flex;gap:2px}
+.bars div{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center}
+.bars u{display:block;width:100%;max-width:24px;background:var(--bar);border-radius:4px 4px 0 0}
+.bars .on u{background:#f0b04a}
+.bars em{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);font:13px/18px "Hanken Grotesk",sans-serif;color:var(--soft);white-space:nowrap}
+.bars div:first-child em.edge{left:0;transform:none}.bars div:last-child em.edge{left:auto;right:0;transform:none}
+.tip{position:absolute;z-index:2;pointer-events:none;background:var(--ink);color:#2b1a1d;border-radius:5px;padding:7px 11px;font-size:14px;line-height:1.3;white-space:nowrap;box-shadow:0 4px 14px #0006}
+.tip b{display:block;font-size:17px}
+details summary{min-height:44px;display:flex;align-items:center;width:max-content;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.scroll{max-height:320px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th{font-weight:600;color:var(--soft);text-align:right;padding:8px 0 8px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--wall)}
+td{text-align:right;padding:8px 0 8px 12px;border-bottom:1px solid #1d4a54}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+
+.meter{display:grid;grid-template-columns:7.2em minmax(0,1fr) 2.6em;gap:10px;align-items:center;min-height:30px}
+.meter u,.game u{display:block;height:14px;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.meter b{text-align:right;font-variant-numeric:tabular-nums}
+
+.games{margin-top:40px}
+.list{display:grid;gap:4px;margin:0 -12px}
+.game{display:grid;grid-template-columns:60px 14em minmax(0,1fr) auto;grid-template-areas:"pic name bar val" "pic info info info";gap:2px 16px;align-items:center;width:100%;border:0;border-radius:8px;background:none;text-align:left;padding:10px 12px}
+.game:hover{background:#174a54}
+.game[aria-pressed=true]{background:#1b525d}
+.game img{grid-area:pic;width:60px;height:60px;object-fit:cover;display:block;border:3px solid var(--ink);border-bottom:5px solid var(--clay);border-radius:4px 4px 0 0;background:#06191d}
+.game.none u{display:none}
+.game.none img{filter:brightness(.45) saturate(.6)}
+.game strong{grid-area:name;font:400 20px/1.2 var(--sign);color:var(--lamp)}
+.game u{grid-area:bar}.game b{grid-area:val;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.game small{grid-area:info;font-size:15px;color:var(--soft)}
+.busy{opacity:.55;transition:opacity .2s}
+footer{background:var(--deep);padding:26px 0 calc(34px + env(safe-area-inset-bottom))}
+footer .in{display:grid;gap:14px}
+.check{display:flex;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--coral);flex:none}
+
+@media(max-width:760px){
+  .in{padding:0 18px}
+  header .in{height:104px}
+  .when{width:100%}.when button{flex:1;padding:0 4px}
+  .tiles{gap:14px;margin:20px 0 32px}
+  .tile{border-width:4px;border-bottom:0;padding:11px 9px 14px 10px}
+  .tile::after{left:-8px;right:-8px;bottom:-10px;height:10px}
+  .tile span{font-size:14px;line-height:1.25;white-space:nowrap;letter-spacing:-.01em}
+  .tile b{font-size:clamp(21px,6.4vw,30px)}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .game{grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"pic name val" "pic bar bar" "pic info info";gap:4px 14px}
+  .game img{width:56px;height:66px}
+  .game u{height:10px}
+}
+@media(max-width:350px){
+  h1{font-size:28px}
+  .in{padding:0 14px}
+  .tiles{gap:12px}.tile{padding:9px 5px 12px 6px}.tile span{font-size:12.5px}.tile b{font-size:19px}
+  .when button{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 900 130" preserveAspectRatio="xMidYMin slice" aria-hidden="true" fill="#fff0cc"><path d="M748 26a22 22 0 1 0 21 32 18 18 0 1 1-21-32z"/><circle cx="250" cy="30" r="1.8"/><circle cx="352" cy="52" r="1.3"/><circle cx="560" cy="26" r="1.7"/><circle cx="452" cy="18" r="1.2"/><circle cx="650" cy="62" r="1.4"/><circle cx="110" cy="22" r="1.5"/></svg>
+  <div class="in"><h1>Play counts</h1><a href="../">Small Lights</a></div>
+</header>
+<div class="roof"></div>
+
+<main><div class="in">
+  <p class="note" id="wait">Opening…</p>
+
+  <form class="card" id="signin" hidden>
+    <h2>Owner sign-in</h2>
+    <p class="note">Sign in with the account you use for Deep Lantern.</p>
+    <label>Email<input id="email" type="email" name="email" autocomplete="username" required></label>
+    <label>Password<input id="pass" type="password" name="password" autocomplete="current-password" minlength="6" required></label>
+    <p class="say" id="say" role="status"></p>
+    <button class="big">Sign in</button>
+    <div class="row"><button class="plain" type="button" id="forgot">Forgotten your password?</button><button class="plain" type="button" id="make" hidden>Create an account</button></div>
+  </form>
+
+  <div class="card" id="denied" hidden>
+    <h2>This page is private</h2>
+    <p id="who"></p>
+    <button class="big" data-out>Sign in with another account</button>
+  </div>
+
+  <div class="card wide" id="setup" hidden>
+    <h2>Turn on counting</h2>
+    <p>This tells your database to save plays, and to show them only to <b id="mail"></b>.</p>
+    <ol>
+      <li><button class="plain" id="copy">Copy the new rules</button> <span id="copied" role="status"></span></li>
+      <li>Open <a target="_blank" rel="noopener" href="https://console.firebase.google.com/project/deep-lantern-c6208/firestore/rules">your database rules</a>.</li>
+      <li>Find the line that starts <b>match /databases/</b>. Paste on a new line straight below it, and change nothing else.</li>
+      <li>Press <b>Publish</b>, wait a minute, then come back here.</li>
+    </ol>
+    <pre id="rules" tabindex="0" aria-label="The new rules"></pre>
+    <div class="row"><button class="big" id="try">Check it works</button><button class="plain" data-out>Use another account</button></div>
+    <p class="say" id="trysay" role="status"></p>
+  </div>
+
+  <div id="board" hidden>
+    <div class="when" id="when" role="group" aria-label="Dates"></div>
+    <div class="one" id="one" hidden><img alt=""><span></span><button class="plain">Show all games</button></div>
+    <div class="tiles" id="tiles" role="group" aria-label="What to show"></div>
+    <div class="cols">
+      <section aria-labelledby="ct"><h2 id="ct"></h2><div class="plot" id="plot" tabindex="0" role="group"></div>
+        <details><summary>See this as a table</summary><div class="scroll"><table id="table"></table></div></details></section>
+      <section aria-labelledby="lt"><h2 id="lt">How long each play lasted</h2><div id="lengths"></div></section>
+    </div>
+    <section class="games" aria-labelledby="gt"><h2 id="gt">Games</h2><p class="note">Tap a game to see it on its own.</p><div class="list" id="list"></div></section>
+  </div>
+</div></main>
+
+<footer id="foot" hidden><div class="in">
+  <label class="check"><input type="checkbox" id="mine"><span>Don’t count my own plays in this browser</span></label>
+  <p class="note">A play counts once a game has been open for 5 seconds. Time stops when the game is off the screen or hasn’t been touched for 5 minutes. A typical play is the middle one: half were longer, half were shorter.</p>
+  <button class="plain" data-out>Sign out</button>
+</div></footer>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,collection,query,where,orderBy,getDocs,Timestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-lite.js';
+
+/* Its own app name, so signing in or out here leaves Deep Lantern's sign-in alone. */
+const app=initializeApp({apiKey:'AIzaSyCTCYNad41IZctMSl3_Ml9fMxhliJ3s3fM',authDomain:'deep-lantern-c6208.firebaseapp.com',projectId:'deep-lantern-c6208',appId:'1:1093839049407:web:843d72a7f1901510bbac0a'},'stats');
+const auth=getAuth(app),db=getFirestore(app);
+const RULES=uid=>`    // Small Lights play counts: anyone can add a play, only the owner can read them
+    match /plays/{id} {
+      allow read: if request.auth != null && request.auth.uid == '${uid}';
+      allow create: if id.matches('[a-z0-9]{20}')
+        && request.resource.data.keys().hasOnly(['game', 'at', 'secs'])
+        && request.resource.data.game is string
+        && request.resource.data.game.matches('[a-z0-9-]{1,40}')
+        && request.resource.data.at == request.time
+        && request.resource.data.secs is int
+        && request.resource.data.secs >= 5 && request.resource.data.secs <= 60;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['secs'])
+        && request.resource.data.secs is int
+        && request.resource.data.secs > resource.data.secs
+        && request.resource.data.secs * 1000 <= request.time.toMillis() - resource.data.at.toMillis() + 60000;
+    }
+`;
+
+const $=i=>document.getElementById(i),DAY=864e5;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+const show=id=>{for(const i of ['wait','signin','denied','setup','board'])$(i).hidden=i!==id;$('foot').hidden=id!=='board'};
+const wantSetup=()=>location.hash==='#setup';
+
+/* ---- signing in ---- */
+let user=null;
+const WRONG={'auth/invalid-email':'That email doesn’t look right.','auth/too-many-requests':'Too many tries. Wait a few minutes, then try again.','auth/network-request-failed':'You seem to be offline. Check your connection and try again.','auth/email-already-in-use':'That email already has an account. Tap Sign in.','auth/weak-password':'The password needs at least 6 characters.'};
+const wrong=e=>{$('say').textContent=WRONG[e.code]||'That email and password don’t match. Try again.'};
+$('signin').onsubmit=e=>{e.preventDefault();$('say').textContent='Signing in…';signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value).catch(wrong)};
+$('make').onclick=()=>{if($('signin').reportValidity()){$('say').textContent='Creating your account…';createUserWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value).catch(wrong)}};
+$('forgot').onclick=()=>{
+  if(!$('email').reportValidity())return;
+  sendPasswordResetEmail(auth,$('email').value.trim()).then(()=>{$('say').textContent='If that email has an account, a reset link is on its way.'},wrong);
+};
+for(const b of document.querySelectorAll('[data-out]'))b.onclick=()=>{if(user)put('sl-stats-'+user.uid,null);signOut(auth)};
+onAuthStateChanged(auth,u=>{
+  user=u;plays=[];$('pass').value='';$('say').textContent='';
+  if(!u){$('make').hidden=!wantSetup();show('signin');return}
+  if(wantSetup()){setup();return}
+  plays=cached();if(plays.length){show('board');draw()}else show('wait');
+  load();
+});
+addEventListener('hashchange',()=>location.reload());
+
+function setup(){
+  $('mail').textContent=user.email;$('rules').textContent=RULES(user.uid);$('trysay').textContent=$('copied').textContent='';show('setup');
+}
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(RULES(user.uid));$('copied').textContent='Copied.'}
+  catch{getSelection().selectAllChildren($('rules'));$('copied').textContent='Selected below. Copy it from there.'}
+};
+$('try').onclick=async()=>{
+  $('trysay').textContent='Checking…';
+  try{await read(Date.now());$('trysay').textContent='It works. Opening your play counts…';history.replaceState(null,'',location.pathname);setTimeout(()=>{show('wait');load()},900)}
+  catch(e){$('trysay').textContent=e.code==='permission-denied'?'Not switched on yet. Check that you pressed Publish, wait a minute, then try again.':'Couldn’t reach the database. Check your connection and try again.'}
+};
+
+/* ---- the plays: [game, start in ms, seconds]. Anything over two days old is final, so it is kept here and not fetched again. ---- */
+let plays=[],names={},busy=false;
+const cached=()=>{try{return JSON.parse(get('sl-stats-'+user.uid))||[]}catch{return []}};
+async function read(from){
+  const r=await getDocs(query(collection(db,'plays'),where('at','>=',Timestamp.fromMillis(from)),orderBy('at')));
+  return r.docs.map(d=>{const v=d.data();return [v.game,v.at.toMillis(),v.secs]});
+}
+async function load(){
+  if(busy||!user)return;
+  busy=true;$('board').classList.add('busy');const who=user;
+  try{
+    const old=cached(),from=old.length?old[old.length-1][1]+1:0,fresh=await read(from);
+    if(user!==who)return;
+    plays=old.concat(fresh);
+    put('sl-stats-'+who.uid,JSON.stringify(plays.filter(p=>p[1]<Date.now()-2*DAY)));
+    show('board');draw();
+  }catch(e){
+    if(user!==who)return;
+    if(e.code==='permission-denied'){put('sl-stats-'+who.uid,null);$('who').textContent=`You’re signed in as ${who.email}, but only the owner can see the play counts.`;show('denied')}
+    else if($('board').hidden){$('wait').textContent='Couldn’t reach the play counts. Check your connection, then open this page again.';show('wait')}
+  }finally{busy=false;$('board').classList.remove('busy')}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('board').hidden)load()});
+/* The game names come from the front page, so a new game shows up here by itself. */
+fetch('../index.html').then(r=>r.text()).then(t=>{for(const m of t.matchAll(/^ \['([a-z0-9-]+)','([^']+)',/gm))names[m[1]]=m[2];if(!$('board').hidden)draw()}).catch(()=>{});
+const nameOf=id=>names[id]||id.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+
+$('mine').checked=!!get('sl-mine');
+$('mine').onchange=e=>put('sl-mine',e.target.checked?'1':null);
+
+/* ---- the board ---- */
+const RANGES=[['Today',1],['7 days',7],['30 days',30],['All time',0]];
+const MEASURES=[
+  {id:'plays',tile:'Plays',title:'Plays',of:a=>a.length,fmt:n=>n.toLocaleString('en-GB')},
+  {id:'time',tile:'Time played',title:'Time played',of:a=>a.reduce((s,p)=>s+p[2],0),fmt:dur},
+  {id:'typical',tile:'Typical play',title:'Typical play',of:median,fmt:dur}];
+const LENGTHS=[['Under 1 min',0],['1 to 5 min',60],['5 to 15 min',300],['15 to 30 min',900],['Over 30 min',1800]];
+let range=7,measure=MEASURES[0],only=null;
+function median(a){if(!a.length)return 0;const s=a.map(p=>p[2]).sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:Math.round((s[m-1]+s[m])/2)}
+function dur(s){
+  if(s<60)return Math.round(s)+'s';
+  if(s<600){const r=Math.round(s);return Math.floor(r/60)+'m'+(r%60?' '+r%60+'s':'')}
+  const m=Math.round(s/60);
+  if(m<60)return m+'m';
+  return m<600?Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':''):Math.round(m/60).toLocaleString('en-GB')+'h';
+}
+const plural=(n,w)=>n.toLocaleString('en-GB')+' '+w+(n===1?'':'s');
+const midnight=(d,add=0)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+add);
+const say=(d,o)=>d.toLocaleDateString('en-GB',o);
+
+/* Splits the chosen dates into hours, days, weeks or months, whichever reads best. */
+function slots(list){
+  const now=new Date(),out=[],add=(from,to,short,long)=>out.push({from:+from,to:+to,short,long,plays:[]});
+  let unit='day',n=range;
+  if(range===1){
+    unit='hour';const d=midnight(now);
+    for(let h=0;h<24;h++){const f=new Date(d);f.setHours(h);const t=new Date(d);t.setHours(h+1);const s=String(h).padStart(2,'0')+':00';add(f,t,s,`${s} to ${String((h+1)%24).padStart(2,'0')}:00`)}
+  }else{
+    if(!range){n=list.length?Math.round((midnight(now)-midnight(new Date(list[0][1])))/DAY)+1:7;n=Math.max(n,7);unit=n<=62?'day':n<=400?'week':'month'}
+    if(unit==='day')for(let i=n-1;i>=0;i--){const f=midnight(now,-i);add(f,midnight(now,1-i),n<=7?say(f,{weekday:'short'}):say(f,{day:'numeric',month:'short'}),say(f,{weekday:'long',day:'numeric',month:'long'}))}
+    if(unit==='week')for(let i=Math.ceil(n/7)-1;i>=0;i--){const f=midnight(now,-7*i-6);add(f,midnight(now,1-7*i),say(f,{day:'numeric',month:'short'}),'Week from '+say(f,{day:'numeric',month:'long'}))}
+    if(unit==='month'){const a=new Date(list[0][1]);for(let f=new Date(a.getFullYear(),a.getMonth(),1);f<=now;){const t=new Date(f.getFullYear(),f.getMonth()+1,1);add(f,t,say(f,{month:'short',year:'2-digit'}),say(f,{month:'long',year:'numeric'}));f=t}}
+  }
+  let i=0;for(const p of list){while(i<out.length&&p[1]>=out[i].to)i++;if(i<out.length&&p[1]>=out[i].from)out[i].plays.push(p)}
+  return {unit,out};
+}
+/* Three or four clean steps up the side of the chart. */
+function steps(max,time){
+  const nice=time?[5,10,15,30,60,120,300,600,900,1800,3600,7200,10800,18000,36000,72000,180000,360000]:[1,2,5,10,20,50,100,200,500,1e3,2e3,5e3,1e4,2e4,5e4,1e5];
+  const s=nice.find(s=>max/s<=4)||Math.ceil(max/4),top=Math.max(1,Math.ceil(max/s));
+  return Array.from({length:top+1},(_,i)=>i*s);
+}
+
+function draw(){
+  const start=range?+midnight(new Date(),1-range):0,all=plays.filter(p=>p[1]>=start),mine=only?all.filter(p=>p[0]===only):all;
+  $('when').replaceChildren(...RANGES.map(([t,n])=>{const b=el('button','',t);b.setAttribute('aria-pressed',n===range);b.onclick=()=>{range=n;draw();$('when').children[RANGES.findIndex(r=>r[1]===n)].focus()};return b}));
+  $('one').hidden=!only;
+  if(only){$('one').querySelector('img').src=`../art/${only}.jpg`;$('one').querySelector('span').textContent=nameOf(only)}
+  $('tiles').replaceChildren(...MEASURES.map((m,i)=>{const b=el('button','tile');b.setAttribute('aria-pressed',m===measure);b.append(el('span','',m.tile),el('b','',mine.length||m.id==='plays'?m.fmt(m.of(mine)):'–'));b.onclick=()=>{measure=m;draw();$('tiles').children[i].focus()};return b}));
+  chart(mine);lengths(mine);games(all);
+}
+
+let chosen=-1,cols=[];
+function chart(list){
+  const {unit,out}=slots(list),vals=out.map(s=>measure.of(s.plays)),ticks=steps(Math.max(...vals,measure.id==='plays'?4:60),measure.id!=='plays'),top=ticks[ticks.length-1];
+  cols=out;chosen=-1;
+  $('ct').textContent=`${measure.title} each ${unit}`;
+  const plot=$('plot'),bars=el('div','bars'),every=Math.ceil(out.length/Math.max(3,Math.floor(plot.clientWidth/68)));
+  out.forEach((s,i)=>{
+    const c=el('div'),u=el('u');u.style.height=vals[i]?`max(2px,${vals[i]/top*100}%)`:'0';c.append(u);
+    const last=out.length-1;
+    if((last-i)%every===0)c.append(el('em',(i===last||i===0)&&out.length>12?'edge':'',s.short));
+    bars.append(c);
+  });
+  plot.replaceChildren(...ticks.map(t=>{const g=el('div','grid');g.style.bottom=`calc(26px + (100% - 26px) * ${t/top})`;g.append(el('i','',t||measure.id==='plays'?measure.fmt(t):'0'));return g}),bars);
+  const best=vals.indexOf(Math.max(...vals));
+  plot.setAttribute('aria-label',`${$('ct').textContent}. `+(list.length?`Highest: ${measure.fmt(vals[best])}, ${out[best].long}. Use the arrow keys to read each ${unit}.`:'No plays yet.'));
+  const t=$('table'),head=el('tr');for(const h of [unit.charAt(0).toUpperCase()+unit.slice(1),'Plays','Time','Typical']){const c=el('th','',h);c.scope='col';head.append(c)}
+  t.replaceChildren(head,...out.slice().reverse().map(s=>{const r=el('tr');r.append(el('td','',s.long),...MEASURES.map(m=>el('td','',s.plays.length?m.fmt(m.of(s.plays)):m.id==='plays'?'0':'–')));return r}));
+}
+function point(i){
+  const plot=$('plot'),bars=plot.querySelector('.bars');plot.querySelector('.tip')?.remove();
+  if(cols[chosen])bars.children[chosen]?.classList.remove('on');
+  chosen=i;if(i<0||!cols[i])return;
+  const c=bars.children[i],s=cols[i],tip=el('div','tip');c.classList.add('on');
+  tip.append(el('b','',s.plays.length?measure.id==='plays'?plural(s.plays.length,'play'):measure.fmt(measure.of(s.plays)):'No plays'),el('span','',s.long));
+  tip.setAttribute('role','status');plot.append(tip);
+  const x=c.offsetLeft+c.offsetWidth/2,w=tip.offsetWidth;
+  tip.style.left=Math.max(-40,Math.min(plot.clientWidth-w,x-w/2))+'px';
+  tip.style.bottom=Math.min(plot.clientHeight-tip.offsetHeight,26+c.firstChild.offsetHeight+8)+'px';
+}
+const at=e=>{const b=$('plot').querySelector('.bars').getBoundingClientRect();return Math.max(0,Math.min(cols.length-1,Math.floor((e.clientX-b.left)/b.width*cols.length)))};
+$('plot').addEventListener('pointermove',e=>{const i=at(e);if(i!==chosen)point(i)});
+$('plot').addEventListener('pointerdown',e=>point(at(e)));
+$('plot').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')point(-1)});
+$('plot').addEventListener('blur',()=>point(-1));
+$('plot').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();point(chosen<0?cols.length-1:Math.max(0,Math.min(cols.length-1,chosen+d)))}});
+
+function meter(u,share){u.style.width=share*100+'%';u.style.visibility=share?'':'hidden';return u}
+function lengths(list){
+  const n=LENGTHS.map(([,from],i)=>list.filter(p=>p[2]>=from&&(i===4||p[2]<LENGTHS[i+1][1])).length),top=Math.max(...n,1);
+  $('lengths').replaceChildren(...LENGTHS.map(([t],i)=>{const r=el('div','meter'),b=el('div');b.append(meter(el('u'),n[i]/top));r.append(el('span','',t),b,el('b','',n[i].toLocaleString('en-GB')));return r}));
+}
+function games(list){
+  const by={};for(const id of Object.keys(names))by[id]=[];for(const p of list)(by[p[0]]??=[]).push(p);
+  const rows=Object.entries(by).map(([id,a])=>({id,a,v:measure.of(a)})).sort((x,y)=>y.v-x.v||y.a.length-x.a.length),top=Math.max(...rows.map(r=>r.v),1);
+  $('list').replaceChildren(...rows.map(({id,a,v})=>{
+    const b=el('button','game'+(a.length?'':' none')),img=el('img');img.alt='';img.src=`../art/${id}.jpg`;
+    b.setAttribute('aria-pressed',id===only);
+    const info=a.length?[plural(a.length,'play'),dur(MEASURES[1].of(a))+' in all','typically '+dur(median(a)),'longest '+dur(a.reduce((m,p)=>Math.max(m,p[2]),0))].filter((_,i)=>i!==MEASURES.indexOf(measure)).map(t=>t.replaceAll(' ','\u00a0')).join(' · '):'No plays '+(range===1?'today':range?'in these '+range+' days':'yet');
+    b.append(img,el('strong','',nameOf(id)),meter(el('u'),v/top),el('b','',a.length?measure.fmt(v):''),el('small','',info));
+    b.onclick=()=>{only=only===id?null:id;draw();$('board').scrollIntoView({block:'start'})};
+    return b;
+  }));
+}
+$('one').querySelector('button').onclick=()=>{only=null;draw()};
+let width=innerWidth;addEventListener('resize',()=>{if(innerWidth!==width){width=innerWidth;if(!$('board').hidden)draw()}});
+</script>
+</body>
+</html>

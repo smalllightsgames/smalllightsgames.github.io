@@ -116,7 +116,8 @@ details p{max-width:62ch;margin-bottom:12px}
 </style>
 <footer><div>
   <details><summary>Privacy</summary>
-    <p>This site has no adverts and no tracking. Your progress in each game is saved in your own browser, so clearing your browser data clears it.</p>
+    <p>This site has no adverts. Your progress in each game is saved in your own browser, so clearing your browser data clears it.</p>
+    <p>It counts plays, so we can see which games people enjoy. When you open a game, the site notes which game it was, when you opened it and how long you played. It doesn’t note who you are, and it doesn’t use cookies. The counts are stored with Google Firebase.</p>
     <p>Deep Lantern lets you make an account to save scores and add friends. If you do, your email address and scores are stored with Google Firebase. You can play as a guest instead.</p>
     <p>Weather Terrarium sends the place you choose to Open-Meteo to fetch the forecast. Fonts load from Google Fonts.</p>
   </details>
@@ -151,6 +152,37 @@ const DOOR=`<div class="door" aria-hidden="true"><svg viewBox="0 0 200 330" pres
 const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let now='',frame=null,y=0;
 
+/* Play counts for the owner's page in stats/. A play is saved after 5 seconds, then its length is topped up as it goes on.
+   Time only runs while the game is on screen and has been touched in the last 5 minutes. Nothing about the player is sent. */
+const DB='projects/deep-lantern-c6208/databases/(default)/documents';
+let play=null,tick=0,touched=0,away=0;
+function begin(game){
+  play=location.hostname==='smalllightsgames.github.io'&&!navigator.webdriver&&!get('sl-mine')
+    ?{game,id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>(b%36).toString(36)).join(''),ms:0,sent:0,next:5}:null;
+  tick=touched=Date.now();
+}
+function save(){
+  const secs=play?Math.floor(play.ms/1000):0;
+  if(secs<5||secs<=play.sent)return;
+  const w={update:{name:`${DB}/plays/${play.id}`,fields:{secs:{integerValue:String(secs)}}},currentDocument:{exists:!!play.sent}};
+  if(play.sent)w.updateMask={fieldPaths:['secs']};
+  else{w.update.fields.game={stringValue:play.game};w.updateTransforms=[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}
+  play.sent=secs;play.next=Math.max(30,secs*2);
+  fetch(`https://firestore.googleapis.com/v1/${DB}:commit`,{method:'POST',body:JSON.stringify({writes:[w]}),keepalive:true,credentials:'omit'}).catch(()=>{});
+}
+function end(){save();play=null}
+setInterval(()=>{
+  const t=Date.now(),d=Math.min(t-tick,5000);tick=t;
+  if(!play||document.hidden||t-touched>3e5)return;
+  play.ms+=d;if(play.ms>=play.next*1000)save();
+},1000);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){away=Date.now();save();return}
+  if(play&&Date.now()-away>18e5)begin(play.game);
+  tick=touched=Date.now();
+});
+addEventListener('pagehide',save);
+
 function draw(){
   const last=get('sl-last');
   $('wins').innerHTML=GAMES.map(([id,n,d],i)=>`<a class="win${[1,3,5].includes(i)?' arch':''}" style="--i:${i}" href="#${id}"><span class="glass"><img src="art/${id}.jpg" alt="" width="600" height="648"></span><span class="sill"></span>${id===last?'<i>Last played</i>':''}<b>${n}</b><span class="t">${d}</span></a>`).join('')+DOOR;
@@ -158,6 +190,7 @@ function draw(){
 function route(){
   const id=location.hash.slice(1),g=GAMES.find(g=>g[0]===id);
   if((g?id:'')===now)return;
+  end();
   if(frame){frame.remove();frame=null}
   if(g){
     if(!now)y=scrollY;
@@ -165,7 +198,12 @@ function route(){
     $('home').hidden=true;$('play').hidden=false;
     $('name').textContent=g[1];document.title=g[1]+' | Small Lights';
     frame=document.createElement('iframe');frame.src=`games/${id}/index.html`;frame.title=g[1];frame.allow='autoplay; fullscreen; geolocation';
-    frame.onload=()=>frame&&frame.focus();$('play').append(frame);
+    frame.onload=()=>{
+      if(!frame)return;
+      frame.focus();
+      for(const e of ['pointerdown','pointermove','touchstart','keydown','wheel'])frame.contentWindow.addEventListener(e,()=>touched=Date.now(),{capture:true,passive:true});
+    };
+    $('play').append(frame);begin(id);
   }else{
     now='';$('play').hidden=true;$('home').hidden=false;document.title='Small Lights';draw();scrollTo(0,y);
   }

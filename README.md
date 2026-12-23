@@ -9,6 +9,7 @@ Seven free little games to play in your browser, on a phone or a computer.
 - `index.html` is the front page.
 - `art/` has the pictures in the windows.
 - `games/` has one folder for each game.
+- `stats/` is the owner's page of play counts. It needs the owner's sign-in.
 
 ## Credits
 
