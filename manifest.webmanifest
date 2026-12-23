@@ -1,0 +1,16 @@
+{
+  "name": "Small Lights",
+  "short_name": "Small Lights",
+  "description": "Seven free little games to play in your browser.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1f6470",
+  "theme_color": "#1f6470",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-android-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

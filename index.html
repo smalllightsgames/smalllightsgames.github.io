@@ -7,7 +7,12 @@
 <meta name="claude:search" content="Small Lights is a home for a set of free browser games. Seven games sit behind the lit windows of a building at dusk: tap a window and the game opens on the same page, on a phone or a computer. Also: indie arcade, games portal, games hub.">
 <meta name="description" content="Seven free games you can play in your browser, on a phone or a computer. Nothing to install.">
 <meta name="theme-color" content="#1f6470">
-<link rel="icon" href="art/last-ember.jpg">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Small Lights">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Shrikhand&display=swap">
@@ -33,15 +38,16 @@ a{color:inherit}
 h1{font-size:clamp(44px,13.4vw,124px);color:var(--lamp);line-height:.86;text-shadow:0 0 26px #ffcf6e88,0 3px 0 #a5492f,0 6px 0 #7c3322}
 .sign svg{display:block;width:min(78vw,640px);height:30px;margin:6px auto 0}
 .sky p{position:absolute;left:0;right:0;top:20px;text-align:center;font-weight:600;padding:0 20px}
+.sky p a{display:inline-block;padding:9px 12px;font-weight:400;font-size:15px;text-underline-offset:4px}
 </style>
 <header class="sky">
-  <svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true" fill="#fff0cc"><path d="M668 92a36 36 0 1 0 34 52 30 30 0 1 1-34-52z"/><circle cx="250" cy="112" r="2"/><circle cx="352" cy="140" r="1.6"/><circle cx="560" cy="106" r="2"/><circle cx="452" cy="112" r="1.5"/><circle cx="760" cy="120" r="1.8"/><circle cx="110" cy="130" r="1.8"/><circle cx="205" cy="168" r="1.5"/></svg>
+  <svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true" fill="#fff0cc"><path d="M668 92a36 36 0 1 0 34 52 30 30 0 1 1-34-52z"/><circle cx="250" cy="112" r="2"/><circle cx="352" cy="140" r="1.6"/><circle cx="560" cy="150" r="2"/><circle cx="452" cy="138" r="1.5"/><circle cx="760" cy="120" r="1.8"/><circle cx="110" cy="130" r="1.8"/><circle cx="205" cy="168" r="1.5"/></svg>
   <svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <path fill="#dd8273" d="M0 400V292h54v-26h40v44h62v-70h34l8-22 8 22h30v84h60v-48h72v60h70v-92h58v66h64v-40h42v-26h36v50h60v-74h22v-24h8v24h26v96h60v-46h48v36h38v108z"/>
     <path fill="#a75a60" d="M0 400v-62h70v-44h64v58h50v-28h76v40h110v36h200v-52h74v-30h60v46h56v-62h58v40h82v58z"/>
     <g fill="#ffd58c"><path d="M92 306h9v12h-9zM112 306h9v12h-9zM92 328h9v12h-9zM204 336h9v11h-9zM782 316h9v12h-9zM800 338h9v12h-9zM664 330h9v12h-9zM602 332h9v12h-9z"/></g>
   </svg>
-  <p>Seven little games, free to play right here</p>
+  <p>Seven little games, free to play right here<br><a class="add" href="#add">Add it to your Home Screen</a></p>
   <div class="sign"><h1>Small Lights</h1>
     <svg preserveAspectRatio="none" viewBox="0 0 640 30" aria-hidden="true"><path fill="none" stroke="#4b2426" stroke-width="4" d="M0 2h640M0 30 40 2l40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28"/></svg>
   </div>
@@ -73,8 +79,37 @@ nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 34px;pad
 </main>
 
 <style>
+.keep{background:#ffc99b;color:#3b1c22;border-top:10px solid #355a60}
+.keep>div{max-width:1120px;margin:auto;padding:44px 64px 48px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+.keep figure{margin:0;width:112px;grid-row:span 2;text-align:center;font-weight:600;font-size:15px}
+.keep img{display:block;width:112px;height:112px;border-radius:25px;margin-bottom:8px}
+.top{grid-column:2/-1}
+.keep h2{font-size:clamp(30px,4vw,42px);color:#8f2f35}
+.keep p{margin-top:10px;max-width:36em;text-wrap:pretty}
+.keep h3{margin:0 0 8px;font-size:18px}
+.keep ol{margin:0;padding-left:1.3em}.keep li{margin-bottom:10px;padding-left:4px}.keep li::marker{font-weight:700;color:#8f2f35}
+.keep svg{display:inline-block;width:19px;height:22px;vertical-align:-4px;margin:0 2px}
+@media(max-width:700px){.keep>div{grid-template-columns:92px minmax(0,1fr);gap:22px 18px;padding:32px 20px 30px}.keep figure{width:92px;grid-row:auto;font-size:14px}.keep img{width:92px;height:92px;border-radius:21px}.top{grid-column:auto}.top p{display:none}.keep .full{display:block;grid-column:1/-1;margin:0}.keep section{grid-column:1/-1}}
+@media(min-width:701px){.full{display:none}}
+@media(display-mode:standalone){.add,.keep{display:none!important}}
+</style>
+<section class="keep add" id="add" aria-label="Add to Home Screen"><div>
+  <figure><img src="icons/icon-192.png" alt="" width="112" height="112">Small Lights</figure>
+  <div class="top"><h2>Keep it on your phone</h2><p>Put Small Lights on your Home Screen and it opens like an app. Add it before you start playing, because progress in your browser doesn’t move across.</p></div>
+  <p class="full">Put Small Lights on your Home Screen and it opens like an app. Add it before you start playing, because progress in your browser doesn’t move across.</p>
+  <section><h3>iPhone or iPad, in Safari</h3><ol>
+    <li>Tap the Share button <svg viewBox="0 0 19 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8H2.500v12.500h14V8H13M9.500 14V1.500M5.500 5l4-3.500 4 3.500"/></svg>. If you can’t see it, tap the three dots first.</li>
+    <li>Tap <b>Add to Home Screen</b>. You may need to scroll down or tap View More.</li>
+    <li>If you see <b>Open as Web App</b>, leave it on. Then tap <b>Add</b>.</li></ol></section>
+  <section><h3>Android, in Chrome</h3><ol>
+    <li>Tap the three dots in the top corner.</li>
+    <li>Tap <b>Add to Home screen</b>.</li>
+    <li>Tap <b>Install</b> or <b>Add</b>.</li></ol></section>
+</div></section>
+
+<style>
 footer{background:var(--deep);color:var(--soft);font-size:15px}
-footer>div{max-width:1120px;margin:auto;padding:26px 64px 40px;border-top:10px solid #355a60}
+footer>div{max-width:1120px;margin:auto;padding:26px 64px 40px}
 summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 details p{max-width:62ch;margin-bottom:12px}
 @media(max-width:700px){footer>div{padding:18px 20px 36px}}
@@ -135,6 +170,7 @@ function route(){
     now='';$('play').hidden=true;$('home').hidden=false;document.title='Small Lights';draw();scrollTo(0,y);
   }
 }
+if(navigator.standalone)document.querySelectorAll('.add').forEach(e=>e.hidden=true);
 draw();route();addEventListener('hashchange',route);
 }
 </script>
