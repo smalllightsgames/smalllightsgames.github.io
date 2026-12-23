@@ -26,6 +26,8 @@ a{color:inherit}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>/* start in the dark straight away, so the lit page doesn't flash up first */
+if(/^(#games|)$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('opening','night')</script>
 </head>
 <body>
 
@@ -38,16 +40,20 @@ a{color:inherit}
 h1{font-size:clamp(44px,13.4vw,124px);color:var(--lamp);line-height:.86;text-shadow:0 0 26px #ffcf6e88,0 3px 0 #a5492f,0 6px 0 #7c3322}
 .sign svg{display:block;width:min(78vw,640px);height:30px;margin:6px auto 0}
 .sky p{position:absolute;left:0;right:0;top:20px;text-align:center;font-weight:600;padding:0 20px}
+.snd{position:absolute;left:8px;top:46px;width:44px;height:44px;padding:10px;border:0;background:none;color:inherit;cursor:pointer}
+.snd svg{display:block}.snd[aria-pressed=true] .no,.snd[aria-pressed=false] .on{display:none}
+@media(min-width:701px){.snd{left:20px;top:14px}}
 .sky p a{display:inline-block;padding:9px 12px;font-weight:400;font-size:15px;text-underline-offset:4px}
 </style>
 <header class="sky">
   <svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true" fill="#fff0cc"><path d="M668 92a36 36 0 1 0 34 52 30 30 0 1 1-34-52z"/><circle cx="250" cy="112" r="2"/><circle cx="352" cy="140" r="1.6"/><circle cx="560" cy="150" r="2"/><circle cx="452" cy="138" r="1.5"/><circle cx="760" cy="120" r="1.8"/><circle cx="110" cy="130" r="1.8"/><circle cx="205" cy="168" r="1.5"/></svg>
-  <svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <svg class="town" viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <path fill="#dd8273" d="M0 400V292h54v-26h40v44h62v-70h34l8-22 8 22h30v84h60v-48h72v60h70v-92h58v66h64v-40h42v-26h36v50h60v-74h22v-24h8v24h26v96h60v-46h48v36h38v108z"/>
     <path fill="#a75a60" d="M0 400v-62h70v-44h64v58h50v-28h76v40h110v36h200v-52h74v-30h60v46h56v-62h58v40h82v58z"/>
     <g fill="#ffd58c"><path d="M92 306h9v12h-9zM112 306h9v12h-9zM92 328h9v12h-9zM204 336h9v11h-9zM782 316h9v12h-9zM800 338h9v12h-9zM664 330h9v12h-9zM602 332h9v12h-9z"/></g>
   </svg>
   <p>Eight little games, free to play right here<br><a class="add" href="#add">Add it to your Home Screen</a></p>
+  <button class="snd" id="snd" type="button" aria-label="Sound"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400"/><path class="no" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></button>
   <div class="sign"><h1>Small Lights</h1>
     <svg preserveAspectRatio="none" viewBox="0 0 640 30" aria-hidden="true"><path fill="none" stroke="#4b2426" stroke-width="4" d="M0 2h640M0 30 40 2l40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28"/></svg>
   </div>
@@ -59,10 +65,9 @@ h1{font-size:clamp(44px,13.4vw,124px);color:var(--lamp);line-height:.86;text-sha
 nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 44px;padding:44px 72px 0}
 .win:nth-last-child(-n+3){padding-bottom:44px}
 .win{text-decoration:none;display:block;position:relative}
-.glass{display:block;aspect-ratio:1/1.08;overflow:hidden;border:7px solid var(--ink);border-bottom-width:9px;border-radius:6px 6px 0 0;background:#06191d;box-shadow:0 0 44px #ffd68a40}
+.glass{display:block;position:relative;aspect-ratio:1/1.08;overflow:hidden;border:7px solid var(--ink);border-bottom-width:9px;border-radius:6px 6px 0 0;background:#06191d;box-shadow:0 0 44px #ffd68a40}
 .arch .glass{border-radius:46% 46% 0 0/34% 34% 0 0}
-.glass img{width:100%;height:100%;object-fit:cover;display:block;animation:on .7s steps(3) both;animation-delay:calc(var(--i)*.13s)}
-@keyframes on{0%{filter:brightness(.15)}60%{filter:brightness(1.25)}100%{filter:none}}
+.glass img{width:100%;height:100%;object-fit:cover;display:block}
 .sill{display:block;margin:0 -7px;height:11px;background:#e9b48c;border-bottom:4px solid #a65b49}
 .win b{display:block;font:400 clamp(20px,2.2vw,25px)/1.1 var(--sign);margin-top:14px;color:var(--lamp)}
 .win span.t{display:block;margin-top:6px;color:var(--soft);font-size:15px;line-height:1.42;text-wrap:pretty}
@@ -74,6 +79,35 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 44px;pad
 .door{position:relative;min-height:300px}
 .door svg{position:absolute;inset:0;width:100%;height:100%}
 @media(max-width:640px){.door{grid-column:1/-1}}
+
+/* The opening. "off" is a window that hasn't come on yet, "night" is the whole street before the sign lights up. */
+nav{position:relative;z-index:1}
+.lamp{position:absolute;inset:0;opacity:0;background:radial-gradient(130% 95% at 50% 12%,#fff6d8 0,#ffdf9a 42%,#f0a651 100%)}
+.glass{transition:border-color .2s,box-shadow .9s}.sill{transition:background-color .2s,border-color .2s}
+.win b,.win .t,.win i{transition:opacity .6s .1s}
+.off .glass{border-color:#3d504d;box-shadow:none;background:linear-gradient(115deg,#0a242c 0 36%,#113640 36% 50%,#0a242c 50% 58%,#0f3039 58% 64%,#0a242c 64%)}
+.off .sill{background-color:#34433f;border-color:#1c2a2b}
+.off img,.off b,.off .t,.off i{opacity:0}
+.house::after{content:"";position:absolute;inset:0 -10px;background:#03141a;opacity:0;transition:opacity 1.8s;pointer-events:none}
+.night .house::after{opacity:.66}
+@media(max-width:1150px){.house::after{left:0;right:0}}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#04131a,#0c2b37 40%,#363a4c 78%,#574452);opacity:0;transition:opacity 2.4s;pointer-events:none}
+.night body::before{opacity:1}
+.town>path{transition:fill 2.4s}.town g{transition:opacity 1.2s .5s}.sky p,.snd{transition:opacity .8s .5s}
+.night .town>path{fill:#2b3a44}.night .town>path+path{fill:#1a2b34}.night .town g,.night .sky p,.night .snd{opacity:0}
+.night h1{color:#4a4438;text-shadow:0 3px 0 #2b1a16,0 6px 0 #1d110f}
+.night body::before,.night body *,.night .house::after{transition:none}
+.night .glass{transition:border-color .2s,box-shadow .9s}.night .sill{transition:background-color .2s,border-color .2s}
+.night .win b,.night .win .t,.night .win i{transition:opacity .6s .1s}
+html.opening{overflow:hidden;scrollbar-gutter:stable}
+#dark{position:fixed;inset:0;z-index:5;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#switch{position:absolute;left:50%;bottom:296px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;width:max-content;padding:8px 14px;border:0;background:none;color:var(--lamp);font:600 17px/1.2 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+#dark.ask #switch{opacity:1;visibility:visible}
+#switch svg{display:block;overflow:visible}
+#switch .down,#dark.flip #switch .up{display:block}#switch .up,#dark.flip #switch .down{display:none}
+#switch .halo{animation:halo 2.2s ease-in-out infinite}
+@keyframes halo{50%{opacity:.45}}
+@media(min-width:641px){#switch{bottom:34px;flex-direction:row;gap:18px;font-size:19px}}
 </style>
 <main class="house">
   <nav id="wins" aria-label="Games"></nav>
@@ -137,6 +171,13 @@ details p{max-width:62ch;margin-bottom:12px}
 #play h2{flex:1;text-align:center;font-size:20px;color:var(--lamp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 #play iframe{flex:1;width:100%;border:0;display:block;background:#06191d}
 </style>
+<div id="dark" hidden><button id="switch" type="button"><svg width="58" height="84" viewBox="0 0 58 84" aria-hidden="true">
+  <radialGradient id="glow"><stop stop-color="#ffd68a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd68a" stop-opacity="0"/></radialGradient><circle class="halo" cx="29" cy="42" r="92" fill="url(#glow)"/>
+  <rect y="3" width="58" height="84" rx="9" fill="#04161b" opacity=".5"/><rect width="58" height="84" rx="9" fill="#fdf3dd"/><rect x="14" y="15" width="30" height="54" rx="5" fill="#c9b48e"/>
+  <g class="down"><path fill="#e9d6b0" d="M16 20a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v22H16z"/><path fill="#fffaf0" d="M16 42h26v18a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3z"/><path fill="#bfa77c" d="M16 60h26v4a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3z"/></g>
+  <g class="up"><path fill="#bfa77c" d="M16 20a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v4H16z"/><path fill="#fffaf0" d="M16 22h26v20H16z"/><path fill="#e9d6b0" d="M16 42h26v22a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3z"/></g>
+  <circle class="down" cx="29" cy="28" r="3.200" fill="#ff7657"/><path fill="#bfa77c" d="M26.500 7h5v2h-5zM26.500 75h5v2h-5z"/></svg>Turn on the lights</button></div>
+
 <div id="play" hidden>
   <header><a href="#games"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>Games</a><h2 id="name"></h2><span></span></header>
 </div>
@@ -187,14 +228,22 @@ document.addEventListener('visibilitychange',()=>{
 });
 addEventListener('pagehide',save);
 
-function draw(){
+/* Every opening gets a new order, and no game stays in the window it had last time. */
+let order=GAMES;
+function shuffle(){
+  const old=(get('sl-order')||'').split(',');let a,n=0;
+  do{a=GAMES.slice();for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}}
+  while(n++<200&&a.some((g,i)=>g[0]===old[i]));
+  put('sl-order',a.map(g=>g[0]).join());order=a;
+}
+function draw(dark){
   const last=get('sl-last');
-  $('wins').innerHTML=GAMES.map(([id,n,d],i)=>`<a class="win${i%2?' arch':''}" style="--i:${i}" href="#${id}"><span class="glass"><img src="art/${id}.jpg" alt="" width="600" height="648"></span><span class="sill"></span>${id===last?'<i>Last played</i>':''}<b>${n}</b><span class="t">${d}</span></a>`).join('')+DOOR;
+  $('wins').innerHTML=order.map(([id,n,d],i)=>`<a class="win${i%2?' arch':''}${dark?' off':''}" href="#${id}"><span class="glass"><img src="art/${id}.jpg" alt="" width="600" height="648">${dark?'<span class="lamp"></span>':''}</span><span class="sill"></span>${id===last?'<i>Last played</i>':''}<b>${n}</b><span class="t">${d}</span></a>`).join('')+DOOR;
 }
 function route(){
   const id=location.hash.slice(1),g=GAMES.find(g=>g[0]===id);
   if((g?id:'')===now)return;
-  end();
+  end();if(opening)lightsUp();
   if(frame){frame.remove();frame=null}
   if(g){
     if(!now)y=scrollY;
@@ -213,7 +262,156 @@ function route(){
   }
 }
 if(navigator.standalone)document.querySelectorAll('.add').forEach(e=>e.hidden=true);
-draw();route();addEventListener('hashchange',route);
+
+/* Sound. It is all made here with Web Audio, so there are no sound files. Each game has its own note,
+   so a new order of windows plays a new little tune. */
+const AC=window.AudioContext||window.webkitAudioContext,SCALE=[293.66,369.99,440,329.63,587.33,493.88,659.26,739.99];
+let ac=null,bus=null,room,noise,rest=0,sound=get('sl-sound')!=='off';
+const pitch=id=>SCALE[GAMES.findIndex(g=>g[0]===id)%SCALE.length];
+function wake(){
+  if(!sound||!AC)return null;
+  try{
+    if(!ac){
+      ac=new AC();
+      const sq=ac.createDynamicsCompressor(),rv=ac.createConvolver(),len=ac.sampleRate*2|0,ir=ac.createBuffer(2,len,ac.sampleRate);
+      for(let c=0;c<2;c++){const d=ir.getChannelData(c);let v=0;for(let i=0;i<len;i++){v+=((Math.random()*2-1)-v)*.35;d[i]=v*(1-i/len)**3.5}}
+      noise=ac.createBuffer(1,ac.sampleRate>>1,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      rv.buffer=ir;rv.connect(sq);sq.connect(ac.destination);ac.dry=sq;ac.wet=rv;
+    }
+    if(!bus){bus=ac.createGain();bus.gain.value=.9;bus.connect(ac.dry);room=ac.createGain();room.gain.value=.5;room.connect(ac.wet)}
+    clearTimeout(rest);
+    try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}
+    return ac.state==='running'?Promise.resolve():ac.resume();
+  }catch{return null}
+}
+/* fade out and drop anything still waiting to play */
+function hush(){
+  if(!bus)return;
+  const old=[bus,room];bus=null;for(const g of old)g.gain.setTargetAtTime(0,ac.currentTime,.05);
+  setTimeout(()=>old.forEach(g=>g.disconnect()),300);
+}
+function doze(ms){clearTimeout(rest);rest=setTimeout(()=>{if(ac)ac.suspend();try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch{}},ms)}
+function voice(t,vol,wet){const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.connect(bus);if(wet){const w=ac.createGain();w.gain.value=wet;g.connect(w);w.connect(room)}return g}
+function tone(t,f,vol,len,type='sine',rise=.004,wet=.6){
+  const o=ac.createOscillator(),g=voice(t,0,wet);o.type=type;o.frequency.value=f;
+  g.gain.linearRampToValueAtTime(vol,t+rise);g.gain.exponentialRampToValueAtTime(1e-4,t+rise+len);
+  o.connect(g);o.start(t);o.stop(t+rise+len+.05);
+}
+function snick(t,f,vol,len){
+  const b=ac.createBufferSource(),q=ac.createBiquadFilter(),g=voice(t,vol,.15);b.buffer=noise;q.type='bandpass';q.frequency.value=f;q.Q.value=1.2;
+  g.gain.exponentialRampToValueAtTime(1e-4,t+len);b.connect(q);q.connect(g);b.start(t,Math.random()*.3,len+.05);
+}
+function note(t,f,vol=.2){tone(t,f,vol,1.5);tone(t,f*2,vol*.32,.8);tone(t,f*5.4,vol*.1,.12);snick(t,3200,vol*.25,.03)}
+function clunk(t){snick(t,2600,.5,.018);snick(t+.035,1500,.7,.03);const o=ac.createOscillator(),g=voice(t+.035,.4,.2);o.frequency.setValueAtTime(230,t+.035);o.frequency.exponentialRampToValueAtTime(75,t+.1);g.gain.exponentialRampToValueAtTime(1e-4,t+.13);o.connect(g);o.start(t+.035);o.stop(t+.15)}
+/* the hum of an old lamp warming up, following the same flickers as the light */
+function hum(t,flick,vol){
+  const o=ac.createOscillator(),q=ac.createBiquadFilter(),g=voice(t,0,.2),on=flick.at(-1)[0];o.type='sawtooth';o.frequency.value=100;q.type='bandpass';q.frequency.value=1500;q.Q.value=.7;
+  for(const [s,v] of flick){g.gain.setTargetAtTime(v*vol,t+s,.004);if(v>.3)snick(t+s,4200,vol*.45*v,.02)}
+  g.gain.setTargetAtTime(0,t+on+.1,.16);o.connect(q);q.connect(g);o.start(t);o.stop(t+on+1.2);
+}
+function chord(t){[146.83,220,293.66,369.99,440].forEach((f,i)=>tone(t+i*.018,f,.075,3,'triangle',.05,.8));[587.33,880,1174.66,1318.51].forEach((f,i)=>note(t+.06+i*.085,f,.07))}
+
+/* The opening: a dark street with only the door lamp lit. The switch goes on, the view climbs the building,
+   and each window flickers to life and shows its game. Phones only allow sound after a tap, which is why there is a switch;
+   if nobody taps it, the lights come on by themselves without sound. A tap while it plays skips to the end.
+   No window flashes more than three times in a second. People who ask their device for less motion don't get any of this. */
+const FLICK=[[[0,.5],[.07,0],[.2,.75],[.27,.12],[.4,1]],[[0,.3],[.1,0],[.26,.6],[.32,.08],[.46,1]],[[0,.65],[.05,.06],[.3,.4],[.36,1]]],SIGN=[[0,.7],[.06,0],[.22,.9],[.29,.15],[.46,1]];
+const root=document.documentElement,BEAT=.48,FIRST=.55,app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+let opening=null,left=0;
+const steps=(f,frame)=>{const end=f.at(-1)[0];return[f.map(([t,v])=>({offset:t/end,easing:'steps(1,end)',...frame(v)})),{duration:end*1000,fill:'both'}]};
+function reveal(win,wait){
+  const lamp=win.querySelector('.lamp'),img=win.querySelector('img');win.classList.remove('off');if(!lamp)return;
+  lamp.style.opacity=1;
+  /* the lamp stays on until the picture has loaded */
+  img.decode().then(()=>lamp.animate([{opacity:1},{opacity:0}],{duration:620,delay:wait,easing:'ease-in-out',fill:'both'}).finished).then(()=>lamp.remove()).catch(()=>{});
+}
+function openUp(){
+  shuffle();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return draw();
+  draw(true);
+  const o=opening={timers:[],anims:[],live:false},dark=$('dark'),home=$('home'),house=document.querySelector('.house');
+  const later=(s,f)=>o.timers.push(setTimeout(()=>opening===o&&f(),s*1000));
+  history.scrollRestoration='manual';scrollTo(0,0);
+  root.classList.add('opening','night');home.inert=true;dark.hidden=false;dark.className='';
+  document.querySelector('meta[name=theme-color]').content='#06191d';
+  const climb=()=>Math.max(0,house.offsetTop+house.offsetHeight-innerHeight),place=()=>{if(!o.live)home.style.transform=`translateY(${-climb()}px)`};
+  place();o.place=place;addEventListener('resize',place);if(document.fonts)document.fonts.ready.then(()=>opening===o&&place());
+  o.go=()=>{
+    if(o.live)return;o.live=true;o.timers.forEach(clearTimeout);o.timers=[];
+    const t0=o.t0=performance.now(),wins=[...$('wins').querySelectorAll('.win')],h=climb();
+    dark.classList.add('flip');later(.22,()=>dark.classList.remove('ask'));
+    /* bottom floor first, left or right at random */
+    const rank=new Map(wins.map(w=>[w,-w.offsetTop*10+Math.random()]));wins.sort((a,b)=>rank.get(a)-rank.get(b));
+    const plan=wins.map((w,i)=>({w,at:FIRST+i*BEAT,f:FLICK[Math.random()*FLICK.length|0],n:pitch(w.hash.slice(1))})),sign=FIRST+wins.length*BEAT;
+    home.style.transform='';
+    if(h){
+      /* climb in step with the lights: each floor is near the top of the screen as it comes on, then the corners are smoothed off */
+      const path=[[.3,0]],top=home.getBoundingClientRect().top,end=sign+.3;
+      for(const y of new Set(wins.map(w=>w.offsetTop))){
+        const row=plan.filter(q=>q.w.offsetTop===y),g=row[0].w.firstElementChild.getBoundingClientRect();
+        path.push([row.reduce((a,q)=>a+q.at,0)/row.length+.15,Math.min(1,Math.max(path.at(-1)[1],1-(g.top-top+g.height/2-innerHeight*.3)/h))]);
+      }
+      path.push([sign,1]);
+      const at=t=>{let i=path.findIndex(q=>q[0]>t);if(i<0)return 1;if(!i)return 0;const [a,u]=path[i-1],[b,v]=path[i];return u+(v-u)*(t-a)/(b-a)};
+      const smooth=t=>{let n=0;for(let d=-6;d<7;d++)n+=at(t+d*.05);return n/13};
+      o.anims.push(home.animate(Array.from({length:61},(_,i)=>({transform:`translateY(${(h*(smooth(i/60*end)-1)).toFixed(2)}px)`})),{duration:end*1000,fill:'both'}));
+    }
+    for(const {w,at,f} of plan){
+      const [k,opt]=steps(f,v=>({opacity:v}));
+      later(at,()=>o.anims.push(w.querySelector('.lamp').animate(k,opt)));
+      later(at+f.at(-1)[0],()=>reveal(w,110));
+    }
+    later(sign,()=>{
+      root.classList.remove('night');
+      const h1=document.querySelector('h1'),[k,opt]=steps(SIGN,v=>v>.5?{color:'#ffe6ad',textShadow:'0 0 26px #ffcf6e88,0 3px 0 #a5492f,0 6px 0 #7c3322'}:{color:'#4a4438',textShadow:'0 0 0 #ffcf6e00,0 3px 0 #2b1a16,0 6px 0 #1d110f'});
+      o.anims.push(h1.animate(k,opt));
+    });
+    later(sign+.55,lightsUp);
+    const up=wake();
+    if(up)up.then(()=>{
+      if(opening!==o||ac.state!=='running')return;
+      const now=ac.currentTime+.01,zero=now-(performance.now()-t0)/1000,due=(t,f)=>zero+t>=now-.02&&f(Math.max(now,zero+t));
+      if(now-zero<.4)clunk(now);
+      plan.forEach(({at,f,n},i)=>{due(at,t=>hum(t,f,.24));due(at+f.at(-1)[0],t=>note(t,n,.17+i*.008))});
+      due(sign,t=>hum(t,SIGN,.3));due(sign+.46,chord);
+    }).catch(()=>{});
+  };
+  /* If sound is off, or already allowed, there is nothing to wait for. */
+  const up=wake(),ask=()=>{if(opening!==o||o.live)return;dark.classList.add('ask');later(6,o.go)};
+  if(!up)later(.8,o.go);
+  else{up.then(()=>opening===o&&!o.live&&ac.state==='running'&&(o.timers.forEach(clearTimeout),o.timers=[],later(.6,o.go))).catch(()=>{});later(.35,ask)}
+}
+function lightsUp(){
+  const o=opening;if(!o)return;opening=null;
+  const early=!!document.querySelector('.off')||root.classList.contains('night');
+  o.timers.forEach(clearTimeout);removeEventListener('resize',o.place);
+  $('wins').querySelectorAll('.off').forEach(w=>reveal(w,0));
+  o.anims.forEach(a=>a.cancel());$('home').style.transform='';$('home').inert=false;$('dark').hidden=true;
+  root.classList.remove('opening','night');document.querySelector('meta[name=theme-color]').content='#1f6470';history.scrollRestoration='auto';
+  if(!ac)return;
+  if(early)hush();
+  doze(early?900:6000);
+}
+$('dark').addEventListener('click',()=>{const o=opening;if(!o)return;if(!o.live)o.go();else if(performance.now()-o.t0>500)lightsUp()});
+/* a window plays its own note when you open it */
+$('wins').addEventListener('click',e=>{
+  const w=e.target.closest('.win'),up=w&&wake();if(!up)return;
+  up.then(()=>{const t=ac.currentTime+.005;note(t,pitch(w.hash.slice(1)),.16);doze(1100)}).catch(()=>{});
+});
+const showSound=()=>$('snd').setAttribute('aria-pressed',sound);showSound();
+$('snd').addEventListener('click',()=>{
+  sound=!sound;put('sl-sound',sound?'on':'off');showSound();
+  if(!sound){hush();if(ac)doze(400);return}
+  const up=wake();if(up)up.then(()=>{const t=ac.currentTime+.005;note(t,587.33,.16);note(t+.11,880,.14);doze(2500)}).catch(()=>{});
+});
+/* Phones keep the app in memory, so coming back to it counts as opening it again. */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){left=Date.now();if(opening&&opening.live)lightsUp();if(ac){hush();doze(0)}return}
+  if(!now&&!opening&&left&&Date.now()-left>(app?4e3:3e5))openUp();
+});
+
+route();addEventListener('hashchange',route);
+if(!now&&(!location.hash||location.hash==='#games'))openUp();else{shuffle();draw()}
 }
 </script>
 </body>
