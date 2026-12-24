@@ -316,50 +316,51 @@ function snick(t,f,vol,len){
 }
 function note(t,f,vol=.2){tone(t,f,vol,1.5);tone(t,f*2,vol*.32,.8);tone(t,f*5.4,vol*.1,.12);snick(t,3200,vol*.25,.03)}
 function clunk(t){snick(t,2600,.3,.018);snick(t+.035,1500,.42,.03);const o=ac.createOscillator(),g=voice(t+.035,.24,.2);o.frequency.setValueAtTime(230,t+.035);o.frequency.exponentialRampToValueAtTime(75,t+.1);g.gain.exponentialRampToValueAtTime(1e-4,t+.13);o.connect(g);o.start(t+.035);o.stop(t+.15)}
-/* An old light tinkling to life. One lamp is one bit of glass and metal, so every strike of it has the same few clashing pitches
-   and stops almost at once, with next to no echo. (Lots of different notes ringing on is what makes wind chimes.) */
-function lamp(f,body){
-  const rate=ac.sampleRate,b=ac.createBuffer(1,rate*.3|0,rate),d=b.getChannelData(0),w=()=>.97+Math.random()*.06;
-  const modes=[[f,1,.034],[f*1.008,.6,.03],[f*1.47*w(),.7,.024],[f*2.13*w(),.5,.016],[f*2.79*w(),.32,.011],[body,.75,.026],[body*1.83*w(),.5,.02]];
-  let top=0;
-  for(let i=0;i<d.length;i++){
-    const t=i/rate;let v=(Math.random()*2-1)*.8*Math.exp(-t/.0012);
-    for(const [hz,a,len] of modes)if(hz<rate/2.2)v+=a*Math.sin(6.28318*hz*t)*Math.exp(-t/len);
-    d[i]=v;top=Math.max(top,Math.abs(v));
-  }
-  for(let i=0;i<d.length;i++)d[i]/=top;
-  return b;
-}
-function tink(t,b,vol,speed=1){const o=ac.createBufferSource();o.buffer=b;o.playbackRate.value=speed*(.985+Math.random()*.03);o.connect(voice(t,vol*(.85+Math.random()*.3),.05));o.start(t)}
-/* the soft breath of warm light as it catches */
-function glow(t,vol,len){
-  const o=ac.createBufferSource(),q=ac.createBiquadFilter(),g=voice(t,0,.1);o.buffer=noise;o.loop=true;q.type='bandpass';q.frequency.value=480;q.Q.value=.7;
-  g.gain.linearRampToValueAtTime(vol,t+.05);g.gain.exponentialRampToValueAtTime(1e-4,t+len);o.connect(q);q.connect(g);o.start(t);o.stop(t+len+.05);
-}
-function strikeUp(t,flick,vol,f,body){
-  const b=lamp(f,body),last=flick.length-1,R=Math.random;
-  flick.forEach(([s,v],k)=>{
-    const at=t+s;
-    if(k===last){
-      /* it catches: ti-tink, then it ticks slower and slower as the metal warms */
-      tink(at,b,vol*.6);tink(at+.045+R()*.02,b,vol,.93);glow(at+.03,vol*.45,.5);
-      let gap=.15+R()*.05,x=at+.05;for(let j=0;j<4;j++){x+=gap;gap*=1.45+R()*.3;tink(x,b,vol*.34*.66**j,1.12+R()*.1)}
-    }else if(v>.2){tink(at,b,vol*(.45+v*.45));if(R()<.6)tink(at+.03+R()*.03,b,vol*.4,1.05)}
-    else tink(at,b,vol*.22,.82);
+/* A failing light, made from scratch: snaps where the light jumps, a crunchy electrical crackle, the loose bulb rattling,
+   short stutters at mains speed, and a little hum that is only there while the light is. S sets how much of each. */
+function pattern(main){
+  /* main is [seconds, brightness]. In between, the light shivers by a few percent: fast enough to look broken, too small to count as flashing. */
+  const f=[],R=Math.random;
+  main.forEach(([t,v],i)=>{
+    f.push([t,v]);const end=i+1<main.length?main[i+1][0]:t;
+    if(v>.2)for(let x=t+.03+R()*.025;x<end-.02;x+=.028+R()*.03)f.push([x,Math.max(0,Math.min(1,v+(R()-.5)*.09))]);
   });
+  return{main,f};
 }
-/* the sign is a bigger, older light: a few tubes at once, a clunk, then a low warm swell */
-function signUp(t){
-  strikeUp(t,SIGN,.2,1850,330);strikeUp(t+.027,SIGN,.13,2540,410);strikeUp(t+.061,SIGN,.1,3120,520);
-  const on=t+SIGN.at(-1)[0];clunk(on);glow(on,.12,1.4);
-  [146.83,220,293.66,369.99].forEach(f=>tone(on+.05,f,.05,2.6,'triangle',.5,.5));
+function crackle({main,f},S,rate){
+  const R=Math.random,on=main.at(-1)[0],n=(on+S.tail+.5)*rate|0,d=new Float32Array(n);
+  const spit=(t,a,dec)=>{let p=0,e=a;const q=Math.exp(-1/(dec*rate));for(let i=Math.max(0,t*rate|0),m=i+dec*6*rate;i<m&&i<n;i++){const x=(R()*2-1)*e;d[i]+=x-p*.55;p=x;e*=q}};
+  const bulb=[0,1,2,3].map(()=>{const b=S.pitch*(.8+R()*.55);return[[b,1,.010],[b*1.53,.7,.007],[b*2.31,.4,.0045],[b*.37,.45,.008]]});
+  const tick=(t,a)=>{for(const[hz,v,len]of bulb[R()*4|0]){const q=Math.exp(-1/(len*rate)),w=6.28318*hz/rate,c=2*q*Math.cos(w);let y1=a*v*.5*q*Math.sin(w),y2=0;for(let i=Math.max(0,t*rate|0),m=Math.min(n,i+len*5*rate);i<m;i++){d[i]+=y1;const y=c*y1-q*q*y2;y2=y1;y1=y}}spit(t,a*.35,.0006)};
+  const thump=(t,a)=>{for(let i=t*rate|0,k=0;k<.05*rate&&i<n;k++,i++)d[i]+=a*Math.sin(6.28318*(150+120*Math.exp(-k/(.006*rate)))*k/rate)*Math.exp(-k/(.011*rate))};
+  const level=t=>{let v=0;for(const[s,l]of main)if(s<=t)v=l;return v};
+  main.forEach(([t,v],i)=>{
+    const last=i===main.length-1;
+    if(v<.2){spit(t,S.snap*.45,.0016);tick(t+.004,S.rattle*.5);return}
+    spit(t,S.snap*(.6+v*.4),.0028);spit(t+.005+R()*.006,S.snap*.6,.0014);tick(t+.002,S.rattle);thump(t,S.snap*(last?.8:.4));
+    const long=last?.09+R()*.05:Math.min(.09,(main[i+1][0]-t)*.8);
+    for(let x=0;x<long;x+=.01)spit(t+x+R()*.0012,S.zap*(.45+R()*.55)*(1-x/long*.5),.0011);
+  });
+  for(let t=0;t<on+S.tail;){t+=-Math.log(R())/(S.rate*(level(t)>.2?1:.22));const a=t>on?Math.exp(-(t-on)/(S.tail*.32)):level(t)>.2?1:.35;spit(t,S.spit*a*(.08+R()**3),.0003+R()*R()*.0028)}
+  const heads=new Set(main.map(m=>m[0]));
+  for(const[t]of f)if(!heads.has(t)&&R()<.85){tick(t,S.rattle*(.25+R()*.6));if(R()<.4)tick(t+.007+R()*.009,S.rattle*.35)}
+  for(let j=0,x=on+.03,gap=.02;j<9&&x<on+S.tail;j++,x+=gap,gap*=1.28+R()*.25)tick(x,S.rattle*.75*.8**j);
+  const wave=Array.from({length:Math.round(rate/100)},(_,i)=>{const w=6.28318*100*i/rate;return S.hum*(Math.sin(w)+.7*Math.sin(2*w)+.55*Math.sin(3*w+.4)+.35*Math.sin(5*w+1)+.2*Math.sin(7*w))});
+  for(let i=0,h=0,to=0;i<n;i++){if(i%64===0){const t=i/rate;to=t>on?Math.exp(-(t-on)/(S.tail*.4)):level(t)}h+=(to-h)*.004;d[i]+=h*wave[i%wave.length]}
+  let top=0;for(let i=0;i<n;i++){d[i]=Math.tanh(d[i]*S.drive);top=Math.max(top,Math.abs(d[i]))}
+  for(let i=0;i<n;i++)d[i]*=.9/top*Math.min(1,(n-i)/(.03*rate));
+  return d;
 }
+const BULB={spit:.85,rate:75,rattle:.62,zap:.32,hum:.016,snap:.95,pitch:3400,drive:1.9,tail:.5},BIG={...BULB,pitch:2100,rate:110,snap:1.2,tail:.9};
+function ring(t,b,vol){const o=ac.createBufferSource();o.buffer=b;o.connect(voice(t,vol,.06));o.start(t)}
+/* when the sign catches: a clunk, then a low warm swell */
+function signOn(t){clunk(t);[146.83,220,293.66,369.99].forEach(f=>tone(t+.05,f,.045,2.6,'triangle',.5,.5))}
 
 /* The opening: a dark street with only the door lamp lit. Pull the rope and the view climbs the building
    while each window flickers to life and shows its game. Phones only allow sound after a touch, which is why there is a rope to pull
    (a tap works too). If nobody pulls it, the lights come on by themselves without sound. A tap while it plays skips to the end.
    No window flashes more than three times in a second. With Reduce Motion on, none of this plays and a note says how to turn it off. */
-const FLICK=[[[0,.45],[.1,0],[.34,.7],[.47,.1],[.74,1]],[[0,.3],[.15,0],[.42,.55],[.53,.07],[.82,1]],[[0,.6],[.08,.05],[.46,.35],[.66,1]]],SIGN=[[0,.7],[.1,0],[.38,.9],[.5,.15],[.82,1]];
+const FLICK=[[[0,.55],[.13,0],[.31,.8],[.47,.08],[.7,1]],[[0,.4],[.1,0],[.36,.7],[.55,.06],[.78,1]],[[0,.7],[.17,.04],[.45,.5],[.54,.05],[.72,1]]],SIGN=[[0,.7],[.12,0],[.38,.9],[.52,.12],[.82,1]];
 const root=document.documentElement,BEAT=.82,FIRST=1,app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
 let opening=null,left=0;
 const steps=(f,frame)=>{const end=f.at(-1)[0];return[f.map(([t,v])=>({offset:t/end,easing:'steps(1,end)',...frame(v)})),{duration:end*1000,fill:'both'}]};
@@ -374,7 +375,7 @@ function openUp(){
   remind();
   if(calm.matches)return draw();
   draw(true);
-  const o=opening={timers:[],anims:[],live:false,sung:false,tried:false},dark=$('dark'),home=$('home'),house=document.querySelector('.house');
+  const o=opening={timers:[],anims:[],live:false,sung:false,tried:false,made:[],pats:[...GAMES.map(()=>pattern(FLICK[Math.random()*FLICK.length|0])),pattern(SIGN)]},dark=$('dark'),home=$('home'),house=document.querySelector('.house');
   const later=(s,f)=>o.timers.push(setTimeout(()=>opening===o&&f(),s*1000));
   history.scrollRestoration='manual';scrollTo(0,0);
   root.classList.add('opening','night');home.inert=true;dark.hidden=false;dark.className='';root.classList.remove('pulled');
@@ -387,7 +388,7 @@ function openUp(){
     root.classList.add('pulled');if(from>=0)spring(from);later(from<0?.4:from>14?.72:.86,()=>o.anims.push(hoist()));later(.1,()=>dark.classList.remove('ask'));
     /* bottom floor first, left or right at random */
     const rank=new Map(wins.map(w=>[w,-w.offsetTop*10+Math.random()]));wins.sort((a,b)=>rank.get(a)-rank.get(b));
-    const plan=wins.map((w,i)=>({w,at:FIRST+i*BEAT,f:FLICK[Math.random()*FLICK.length|0]})),sign=FIRST+wins.length*BEAT;
+    const plan=wins.map((w,i)=>({w,at:FIRST+i*BEAT,f:o.pats[i].f})),sign=FIRST+wins.length*BEAT;
     home.style.transform='';
     if(h){
       /* climb in step with the lights: each floor is near the top of the screen as it comes on, then the corners are smoothed off */
@@ -417,13 +418,18 @@ function openUp(){
       o.sung=true;
       const now=ac.currentTime+.01,zero=now-(performance.now()-t0)/1000,due=(t,f)=>zero+t>=now-.02&&f(Math.max(now,zero+t));
       if(now-zero<.5)clunk(Math.max(now,zero+(from<0||from>14?0:.17)));
-      plan.forEach(({at,f})=>due(at,t=>strikeUp(t,f,.34,2150+Math.random()*1000,400+Math.random()*180)));
-      due(sign,signUp);
+      [...plan.map(q=>q.at),sign].forEach((at,i)=>setTimeout(()=>opening===o&&bus&&due(at,t=>ring(t,o.sound(i),i<plan.length?.5:.62)),i<2?0:i*30));
+      due(sign+.82,signOn);
     };
     join(o);
   };
   /* If sound is off, or already allowed, there is nothing to wait for. */
   const up=wake(),alone=()=>grip?later(1,alone):o.go(),ask=()=>{if(opening!==o||o.live)return;dark.classList.add('ask');later(7,alone)};
+  o.sound=i=>{
+    if(!o.made[i]){const d=crackle(o.pats[i],i<GAMES.length?{...BULB,pitch:BULB.pitch*(.88+Math.random()*.24)}:BIG,ac.sampleRate);o.made[i]=ac.createBuffer(1,d.length,ac.sampleRate);o.made[i].getChannelData(0).set(d)}
+    return o.made[i];
+  };
+  if(up)o.pats.forEach((_,i)=>setTimeout(()=>opening===o&&o.sound(i),150+i*50));
   o.wait=()=>{
     o.timers.forEach(clearTimeout);o.timers=[];ask();
     later(.3,()=>{if(!o.live)$('pull').firstElementChild.animate([{transform:'none'},{transform:'scale(1.16)'},{transform:'none'}],{duration:480,iterations:2,easing:'ease-in-out'})});
