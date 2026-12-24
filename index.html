@@ -82,7 +82,11 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 44px;pad
 
 /* The opening. "off" is a window that hasn't come on yet, "night" is the whole street before the sign lights up. */
 nav{position:relative;z-index:1}
-.lamp{position:absolute;inset:0;opacity:0;background:radial-gradient(130% 95% at 50% 12%,#fff6d8 0,#ffdf9a 42%,#f0a651 100%)}
+.lamp{position:absolute;inset:0;opacity:0;background:radial-gradient(115% 90% at 50% 38%,#fff3cf 0,#ffdc92 40%,#ee9f4a 100%)}
+/* the bulb on a wire. It sways a little, each one in its own time. */
+.bulb{position:absolute;left:50%;top:-2%;width:38%;max-width:104px;margin-left:max(-19%,-52px);transform-origin:50% 0;animation:sway var(--s,3s) ease-in-out var(--d,0s) infinite alternate}
+.bulb svg{display:block;width:100%;height:auto;overflow:visible}.bulb .lit{opacity:0}
+@keyframes sway{from{transform:rotate(-3.6deg)}to{transform:rotate(3.6deg)}}
 .glass{transition:border-color .2s,box-shadow .9s}.sill{transition:background-color .2s,border-color .2s}
 .win b,.win .t,.win i{transition:opacity .6s .1s}
 .off .glass{border-color:#3d504d;box-shadow:none;background:linear-gradient(115deg,#0a242c 0 36%,#113640 36% 50%,#0a242c 50% 58%,#0f3039 58% 64%,#0a242c 64%)}
@@ -189,6 +193,7 @@ details p{max-width:62ch;margin-bottom:12px}
 #play h2{flex:1;text-align:center;font-size:20px;color:var(--lamp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 #play iframe{flex:1;width:100%;border:0;display:block;background:#06191d}
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><radialGradient id="bulbglow"><stop stop-color="#fff6d8" stop-opacity=".95"/><stop offset=".4" stop-color="#ffe3a0" stop-opacity=".5"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></svg>
 <div id="dark" hidden><button id="pull" type="button"><span><b>Click the rope</b><br>to turn on the lights</span></button></div>
 
 <div id="play" hidden>
@@ -206,6 +211,8 @@ const GAMES=[
  ['weather-terrarium','Weather Terrarium','A garden in a jar that shares your sky. When it rains on you, it rains in there too.'],
  ['deep-lantern','Deep Lantern','Your light is your life. Eat plankton to keep glowing, and stay clear of the jellyfish.'],
  ['luft','Luft','Chess with a coach who shows you why. Puzzles, lessons and bots that start gentle and grow with you.']];
+const WIRE=`<svg viewBox="0 0 60 118" aria-hidden="true"><path d="M30 0v62" stroke="#6b7d74" stroke-width="2.6"/><path d="M24 60h12v13H24z" fill="#a5793f"/><path d="M24 64h12M24 68.500h12" stroke="#7a5526" stroke-width="1.800"/><path d="M25 73h10c0 5 8 9 8 19a13 13 0 0 1-26 0c0-10 8-14 8-19z" fill="#31474a"/><path d="M26 90l2-9 2 7 2-7 2 9" fill="none" stroke="#7d8f86" stroke-width="1.500" stroke-linejoin="round"/><path d="M21 88c0-4 2-6 4-8" fill="none" stroke="#6f8a88" stroke-width="2" stroke-linecap="round"/>
+  <g class="lit"><circle cx="30" cy="91" r="40" fill="url(#bulbglow)"/><path d="M25 73h10c0 5 8 9 8 19a13 13 0 0 1-26 0c0-10 8-14 8-19z" fill="#fff8df" stroke="#ffc861" stroke-width="1.500"/><path d="M26 90l2-9 2 7 2-7 2 9" fill="none" stroke="#f08a2c" stroke-width="2" stroke-linejoin="round"/></g></svg>`;
 const DOOR=`<div class="door" aria-hidden="true"><svg viewBox="0 0 200 330" preserveAspectRatio="xMidYMax meet"><circle cx="100" cy="58" r="34" fill="#ffd68a" opacity=".12"/><circle cx="100" cy="58" r="23" fill="#ffd68a" opacity=".2"/><path d="M100 92V72" stroke="#e9b48c" stroke-width="5"/><path d="M88 70h24v6H88z" fill="#e9b48c"/><circle cx="100" cy="57" r="14" fill="#ffe6ad"/><path d="M26 330V118h148v212z" fill="#e9b48c"/><path d="M38 330V130h124v200z" fill="#8f2f35"/><path d="M38 130h124v34H38z" fill="#ffd98a"/><path d="M79 130v34M121 130v34M38 164h124" stroke="#e9b48c" stroke-width="5"/><path d="M52 182h40v52H52zM108 182h40v52h-40zM52 250h40v56H52zM108 250h40v56h-40z" fill="#752429"/><path d="M52 182h40v5H52zM108 182h40v5h-40zM52 250h40v5H52zM108 250h40v5h-40z" fill="#5b1a20"/><circle cx="150" cy="243" r="5.5" fill="#ffcf5c"/><path d="M84 239h32v7H84z" fill="#ffcf5c"/><path d="M20 92h160l12 34H8z" fill="#ff7657"/><path d="M52 92h32l-5 34H42zM116 92h32l10 34h-37z" fill="#fff0d2"/><path d="M8 126a17 17 0 0 0 34 0zM79 126a21 17 0 0 0 42 0zM158 126a17 17 0 0 0 34 0z" fill="#ff7657"/><path d="M42 126a18.500 17 0 0 0 37 0zM121 126a18.500 17 0 0 0 37 0z" fill="#fff0d2"/><path d="M14 316h172v14H14z" fill="#355a60"/><path d="M14 316h172v4H14z" fill="#54797d"/></svg></div>`;
 const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let now='',frame=null,y=0;
@@ -251,7 +258,7 @@ function shuffle(){
 }
 function draw(dark){
   const last=get('sl-last');
-  $('wins').innerHTML=order.map(([id,n,d],i)=>`<a class="win${i%2?' arch':''}${dark?' off':''}" href="#${id}"><span class="glass"><img src="art/${id}.jpg" alt="" width="600" height="648">${dark?'<span class="lamp"></span>':''}</span><span class="sill"></span>${id===last?'<i>Last played</i>':''}<b>${n}</b><span class="t">${d}</span></a>`).join('')+DOOR;
+  $('wins').innerHTML=order.map(([id,n,d],i)=>`<a class="win${i%2?' arch':''}${dark?' off':''}" href="#${id}"><span class="glass"><img src="art/${id}.jpg" alt="" width="600" height="648">${dark?`<span class="lamp"></span><span class="bulb" style="--s:${(2.2+Math.random()*1.3).toFixed(2)}s;--d:-${(Math.random()*5).toFixed(2)}s">${WIRE}</span>`:''}</span><span class="sill"></span>${id===last?'<i>Last played</i>':''}<b>${n}</b><span class="t">${d}</span></a>`).join('')+DOOR;
 }
 function route(){
   const id=location.hash.slice(1),g=GAMES.find(g=>g[0]===id);
@@ -326,11 +333,28 @@ function pattern(main){
   });
   return{main,f};
 }
-/* the hum of an old lamp warming up, following the same flickers as the light */
-function hum(t,flick,vol){
-  const o=ac.createOscillator(),q=ac.createBiquadFilter(),g=voice(t,0,.2),on=flick.at(-1)[0];o.type='sawtooth';o.frequency.value=100;q.type='bandpass';q.frequency.value=1500;q.Q.value=.7;
-  for(const [s,v] of flick){g.gain.setTargetAtTime(v*vol,t+s,.004);if(v>.3)snick(t+s,4200,vol*.45*v,.02)}
-  g.gain.setTargetAtTime(0,t+on+.1,.16);o.connect(q);q.connect(g);o.start(t);o.stop(t+on+1.2);
+/* The buzz of an old lamp striking. It is mains hum (100 Hz, with a little 50 under it) through a low, warm filter.
+   Each time the light jumps on, it ticks, buzzes harder and brighter for a moment, then settles. It shivers whenever the light does,
+   and dies away slowly into the background hum. tone is where the buzz sits, in Hz: every lamp's is slightly different. */
+function hum(t,{main,f},vol,tone=880){
+  const q=ac.createBiquadFilter(),g=voice(t,0,.16),on=main.at(-1)[0],end=t+on+2.6;
+  q.type='bandpass';q.frequency.value=tone;q.Q.value=.65;q.connect(g);
+  const part=(node,v)=>{const a=ac.createGain();a.gain.value=v;node.connect(a);a.connect(q);node.start(t);node.stop(end);return a};
+  for(const [hz,v] of [[100,1],[50,.34]]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=hz;part(o,v)}
+  /* a breath of hiss that pulses with the mains */
+  const air=ac.createBufferSource();air.buffer=noise;air.loop=true;const a=part(air,.1),beat=ac.createOscillator(),deep=ac.createGain();beat.frequency.value=100;deep.gain.value=.09;beat.connect(deep);deep.connect(a.gain);beat.start(t);beat.stop(end);
+  let k=-1,base=0;
+  for(const [s,v] of f){
+    if(k+1<main.length&&s>=main[k+1][0]){
+      k++;base=v;
+      if(v>.2){
+        snick(t+s,2300,vol*.34*v,.014);
+        g.gain.setTargetAtTime(v*vol*1.45,t+s,.007);g.gain.setTargetAtTime(v*vol,t+s+.04,.05);
+        q.frequency.setTargetAtTime(tone*1.55,t+s,.004);q.frequency.setTargetAtTime(tone,t+s+.03,.06);
+      }else g.gain.setTargetAtTime(v*vol,t+s,.022);
+    }else if(s-main[k][0]>.05)g.gain.setTargetAtTime(Math.max(0,base+(v-base)*5)*vol,t+s,.012);
+  }
+  g.gain.setTargetAtTime(vol*.3,t+on+.1,.12);g.gain.setTargetAtTime(0,t+on+.4,.36);
 }
 function chord(t){[146.83,220,293.66,369.99,440].forEach((f,i)=>tone(t+i*.018,f,.075,3,'triangle',.05,.8));[587.33,880,1174.66,1318.51].forEach((f,i)=>note(t+.06+i*.085,f,.07))}
 /* The quiet hum of the lights. It grows as the windows come on and stays until a game is opened.
@@ -342,7 +366,7 @@ function hang(){
   const out=ac.createGain(),mix=ac.createGain(),low=ac.createBiquadFilter(),all=[];out.gain.value=0;low.type='highpass';low.frequency.value=190;mix.connect(low);low.connect(out);out.connect(ac.destination);
   const osc=(type,f,to)=>{const o=ac.createOscillator();o.type=type;o.frequency.value=f;o.connect(to);o.start();all.push(o)};
   const via=(type,f,q,vol)=>{const b=ac.createBiquadFilter(),g=ac.createGain();b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.value=vol;b.connect(g);g.connect(mix);return b};
-  osc('sawtooth',100,via('lowpass',900,.4,.85));osc('sawtooth',100,via('bandpass',1500,.7,1.5));
+  osc('sawtooth',100,via('lowpass',900,.4,.85));osc('sawtooth',100,via('bandpass',1100,.7,1.25));
   const soft=ac.createGain();soft.gain.value=.3;soft.connect(mix);osc('sine',200,soft);osc('sine',300,soft);
   /* it wavers a little, like real old lights */
   for(const [f,depth] of [[.13,.13],[.37,.07]]){const g=ac.createGain();g.gain.value=depth;g.connect(mix.gain);osc('sine',f,g)}
@@ -363,10 +387,11 @@ const root=document.documentElement,BEAT=.82,FIRST=1,app=navigator.standalone||m
 let opening=null,left=0;
 const steps=(f,frame)=>{const end=f.at(-1)[0];return[f.map(([t,v])=>({offset:t/end,easing:'steps(1,end)',...frame(v)})),{duration:end*1000,fill:'both'}]};
 function reveal(win,wait){
-  const lamp=win.querySelector('.lamp'),img=win.querySelector('img');win.classList.remove('off');if(!lamp)return;
-  lamp.style.opacity=1;
-  /* the lamp stays on until the picture has loaded */
-  img.decode().then(()=>lamp.animate([{opacity:1},{opacity:0}],{duration:1000,delay:wait,easing:'ease-in-out',fill:'both'}).finished).then(()=>lamp.remove()).catch(()=>{});
+  const lamp=win.querySelector('.lamp'),bulb=win.querySelector('.bulb'),img=win.querySelector('img');win.classList.remove('off');if(!lamp)return;
+  lamp.style.opacity=bulb.querySelector('.lit').style.opacity=1;
+  /* the lamp stays on until the picture has loaded, and the bulb hangs there until the game has appeared */
+  const fade=(el,delay,duration)=>el.animate([{opacity:1},{opacity:0}],{duration,delay,easing:'ease-in-out',fill:'both'}).finished.then(()=>el.remove()).catch(()=>{});
+  img.decode().then(()=>{fade(lamp,wait,1000);fade(bulb,wait+950,900)}).catch(()=>{});
 }
 function openUp(){
   shuffle();humOff(.03);
@@ -386,7 +411,7 @@ function openUp(){
     root.classList.add('pulled');if(from>=0)spring(from);later(from<0?.4:from>14?.72:.86,()=>o.anims.push(hoist()));later(.1,()=>dark.classList.remove('ask'));
     /* bottom floor first, left or right at random */
     const rank=new Map(wins.map(w=>[w,-w.offsetTop*10+Math.random()]));wins.sort((a,b)=>rank.get(a)-rank.get(b));
-    const plan=wins.map((w,i)=>({w,at:FIRST+i*BEAT,f:o.pats[i].f,buzz:o.pats[i].main,n:pitch(w.hash.slice(1))})),sign=FIRST+wins.length*BEAT;
+    const plan=wins.map((w,i)=>({w,at:FIRST+i*BEAT,f:o.pats[i].f,buzz:o.pats[i],n:pitch(w.hash.slice(1))})),sign=FIRST+wins.length*BEAT;
     home.style.transform='';
     if(h){
       /* climb in step with the lights: each floor is near the top of the screen as it comes on, then the corners are smoothed off */
@@ -402,7 +427,7 @@ function openUp(){
     }
     for(const {w,at,f} of plan){
       const [k,opt]=steps(f,v=>({opacity:v}));
-      later(at,()=>o.anims.push(w.querySelector('.lamp').animate(k,opt)));
+      later(at,()=>o.anims.push(...['.lamp','.lit'].map(q=>w.querySelector(q).animate(k,opt))));
       later(at+f.at(-1)[0],()=>reveal(w,260));
     }
     later(sign,()=>{
@@ -418,11 +443,11 @@ function openUp(){
       if(now-zero<.5)clunk(Math.max(now,zero+(from<0||from>14?0:.17)));
       const glow=hang();
       plan.forEach(({at,buzz,n},i)=>{
-        const on=at+buzz.at(-1)[0];
-        due(at,t=>hum(t,buzz,.24));due(on,t=>note(t,n,.17+i*.008));
+        const on=at+buzz.main.at(-1)[0];
+        due(at,t=>hum(t,buzz,.165,740+Math.random()*130));due(on,t=>note(t,n,.17+i*.008));
         glow.level((i+1)/plan.length*.85,Math.max(now,zero+on),.3);
       });
-      due(sign,t=>hum(t,SIGN,.3));due(sign+.82,chord);glow.level(1,Math.max(now,zero+sign+.82),.5);
+      due(sign,t=>hum(t,o.pats.at(-1),.21,640));due(sign+.82,chord);glow.level(1,Math.max(now,zero+sign+.82),.5);
     };
     join(o);
   };
