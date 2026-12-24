@@ -60,22 +60,49 @@ h1{font-size:clamp(44px,13.4vw,124px);color:var(--lamp);line-height:.86;text-sha
 </header>
 
 <style>
-.house{max-width:1120px;margin:auto;background:var(--wall);position:relative;box-shadow:inset 26px 0 0 #174a54,inset -26px 0 0 var(--wall2)}
-.house::before{content:"";display:block;height:26px;margin:0 -10px;background:linear-gradient(#e9b48c 0 8px,#b96a55 8px 20px,#0a2a31 20px)}
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 44px;padding:44px 72px 0}
-.win:nth-last-child(-n+3){padding-bottom:44px}
-.win{text-decoration:none;display:block;position:relative}
-.glass{display:block;position:relative;aspect-ratio:1/1.08;overflow:hidden;border:7px solid var(--ink);border-bottom-width:9px;border-radius:6px 6px 0 0;background:#06191d;box-shadow:0 0 44px #ffd68a40}
+:root{--brick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='368' height='170'%3E%3Cpath fill='%23184b55' d='M46 0h46v17h-46zM115 51h46v17h-46zM92 102h46v17h-46zM207 119h46v17h-46zM138 136h46v17h-46zM276 136h46v17h-46zM322 136h46v17h-46zM23 153h46v17h-46zM69 153h46v17h-46z'/%3E%3Cpath fill='%230f3740' d='M115 17h46v17h-46zM23 51h46v17h-46zM161 51h46v17h-46zM253 51h46v17h-46zM0 102h46v17h-46zM46 102h46v17h-46zM161 119h46v17h-46zM299 119h46v17h-46z'/%3E%3Cpath fill='none' stroke='%230d323b' stroke-width='2' d='M0 0h368M0 0v17M46 0v17M92 0v17M138 0v17M184 0v17M230 0v17M276 0v17M322 0v17M0 17h368M23 17v17M69 17v17M115 17v17M161 17v17M207 17v17M253 17v17M299 17v17M345 17v17M0 34h368M0 34v17M46 34v17M92 34v17M138 34v17M184 34v17M230 34v17M276 34v17M322 34v17M0 51h368M23 51v17M69 51v17M115 51v17M161 51v17M207 51v17M253 51v17M299 51v17M345 51v17M0 68h368M0 68v17M46 68v17M92 68v17M138 68v17M184 68v17M230 68v17M276 68v17M322 68v17M0 85h368M23 85v17M69 85v17M115 85v17M161 85v17M207 85v17M253 85v17M299 85v17M345 85v17M0 102h368M0 102v17M46 102v17M92 102v17M138 102v17M184 102v17M230 102v17M276 102v17M322 102v17M0 119h368M23 119v17M69 119v17M115 119v17M161 119v17M207 119v17M253 119v17M299 119v17M345 119v17M0 136h368M0 136v17M46 136v17M92 136v17M138 136v17M184 136v17M230 136v17M276 136v17M322 136v17M0 153h368M23 153v17M69 153v17M115 153v17M161 153v17M207 153v17M253 153v17M299 153v17M345 153v17'/%3E%3C/svg%3E");--stone:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='72'%3E%3Cg%3E%3Cpath fill='%23235f69' d='M0 1h42v33H0zM0 37h29v33H0z'/%3E%3Cpath fill='%23184b55' d='M0 29h42v5H0zM0 65h29v5H0z'/%3E%3C/g%3E%3C/svg%3E");--stone2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='72'%3E%3Cg transform='matrix(-1 0 0 1 44 0)'%3E%3Cpath fill='%231a4d57' d='M0 1h42v33H0zM0 37h29v33H0z'/%3E%3Cpath fill='%23113b44' d='M0 29h42v5H0zM0 65h29v5H0z'/%3E%3C/g%3E%3C/svg%3E")}
+/* the building: bricks, corner stones, and a row of heavier blocks along the ground */
+.house{max-width:1120px;margin:auto;position:relative;background:
+  repeating-linear-gradient(90deg,#0d323b 0 2px,#0000 2px 92px) 0 100%/100% 30px no-repeat,linear-gradient(#2f6d77 0 4px,#1f5862 4px) 0 100%/100% 30px no-repeat,
+  var(--stone) 0 0/44px 72px repeat-y,var(--stone2) 100% 0/44px 72px repeat-y,var(--brick) 50% 0/368px 170px,var(--wall)}
+/* the edge of the roof, with a row of little blocks under it and its shadow on the wall */
+.house::before{content:"";display:block;height:46px;margin:0 -14px;background:
+  linear-gradient(#f3c9a4 0 3px,#e9b48c 3px 11px,#b96a55 11px 19px,#0000 19px),
+  repeating-linear-gradient(90deg,#e9b48c 0 13px,#a65b49 13px 17px,#0a2a31 17px 30px) 50% 19px/600px 11px repeat-x,
+  linear-gradient(#0a2a31 0 34px,#0a2a3199 34px,#0a2a3100) 50%/calc(100% - 28px) 100% no-repeat}
+.pipe{position:absolute;top:36px;bottom:0;left:calc(138px + (100% - 232px)*2/3);width:12px;margin-left:-6px;background:linear-gradient(90deg,#3f7f88 0 3px,#2b6670 3px 8px,#1a4a53 8px);box-shadow:5px 0 0 #0a2a3166}
+.pipe::before{content:"";position:absolute;left:-7px;top:0;width:26px;height:20px;background:linear-gradient(#3f7f88 0 5px,#2b6670 5px);clip-path:polygon(0 0,100% 0,100% 45%,76% 100%,24% 100%,0 45%)}
+.pipe::after{content:"";position:absolute;inset:0 -4px;background:repeating-linear-gradient(#0000 0 150px,#3f7f88 150px 153px,#235f69 153px 160px)}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:74px 44px;padding:36px 72px 0;--side:72px}
+.win:nth-last-child(-n+3){padding-bottom:62px}
+.win{text-decoration:none;display:block;position:relative;isolation:isolate}
+/* a stone ledge across the building at each floor */
+.course{position:absolute;left:calc(-1*var(--side));right:calc(-1*var(--side));bottom:-32px;height:15px;background:linear-gradient(#3f7f88 0 3px,#2b6670 3px 10px,#0a2a31a0 10px)}
+.course.low{display:none}
+.glass{display:block;position:relative;aspect-ratio:1/1.08;overflow:hidden;border:7px solid var(--ink);border-bottom-width:9px;border-radius:6px 6px 0 0;background:#06191d;box-shadow:0 0 44px #ffd68a59}
 .arch .glass{border-radius:46% 46% 0 0/34% 34% 0 0}
 .glass img{width:100%;height:100%;object-fit:cover;display:block}
-.sill{display:block;margin:0 -7px;height:11px;background:#e9b48c;border-bottom:4px solid #a65b49}
-.win b{display:block;font:400 clamp(20px,2.2vw,25px)/1.1 var(--sign);margin-top:14px;color:var(--lamp)}
+.sill{display:block;position:relative;margin:0 -12px;height:14px;background:linear-gradient(#f8d6ae 0 4px,#e9b48c 4px);border-bottom:4px solid #a65b49;box-shadow:0 7px 0 #0a2a3180}
+.sill::before,.sill::after{content:"";position:absolute;top:14px;left:16px;width:13px;height:13px;background:#c57d60;border-radius:0 0 7px 7px}.sill::after{left:auto;right:16px}
+/* the window itself: bars, the bricks or stones over it, and whatever is standing on the sill. All drawn on a 300 by 324 pane. */
+.pane,.over,.prop{position:absolute;pointer-events:none}
+.pane{inset:0;width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:5px;transition:stroke .2s}.pane *{vector-effect:non-scaling-stroke}
+.pane .shade{stroke:#0c1a2059;stroke-width:5px;transform:translate(3px,5px)}.pane .shine{fill:#fff;stroke:none;opacity:.13}
+/* the wall is thick, so the frame throws a shadow on the room behind it */
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 9px 12px 0 #06141a59,inset 0 -5px 0 #06141a33}
+.over{z-index:-1;top:0;left:-8%;width:116%;margin-top:-8%;overflow:visible;transition:filter .9s}
+.prop{top:0;left:0;width:100%;overflow:visible;transition:filter .9s}
+.win b{display:block;font:400 clamp(20px,2.2vw,25px)/1.1 var(--sign);margin-top:24px;color:var(--lamp)}
 .win span.t{display:block;margin-top:6px;color:var(--soft);font-size:15px;line-height:1.42;text-wrap:pretty}
 .win i{position:absolute;left:0;top:14px;background:var(--coral);color:#2b0d06;font:700 13px/1 "Hanken Grotesk",sans-serif;padding:7px 10px;border-radius:0 6px 6px 0}
-.win:hover .glass,.win:focus-visible .glass{box-shadow:0 0 60px #ffd68aa0}
-@media(max-width:1150px){.house{box-shadow:none}.house::before{margin:0}}
-@media(max-width:700px){nav{gap:28px 20px;padding:28px 20px 0}.glass{border-width:5px;border-bottom-width:7px}.sill{margin:0 -5px;height:9px}}
-@media(max-width:640px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}.win:nth-last-child(-n+3){padding-bottom:0}}
+.win:hover .glass,.win:focus-visible .glass{box-shadow:0 0 60px #ffd68ac0}
+@media(max-width:1150px){.house{margin:0 14px}}
+@media(max-width:900px){nav{padding:22px 48px 0;--side:48px;gap:70px 36px}.pipe{left:calc(102px + (100% - 168px)*2/3)}}
+/* on a phone the wall stops just short of the screen, so you can see it is a building */
+@media(max-width:700px){.house{margin:0 9px;background-size:100% 22px,100% 22px,12px 44px,12px 44px,276px 127.5px,auto}.house::before{margin:0 -9px}
+  nav{gap:60px 22px;padding:14px 16px 0;--side:16px}.glass{border-width:5px;border-bottom-width:6px}.pane{stroke-width:3px}.pane .shade{stroke-width:3px;transform:translate(2px,3px)}.glass::after{box-shadow:inset 5px 7px 0 #06141a59,inset 0 -3px 0 #06141a33}
+  .sill{margin:0 -7px;height:11px;border-bottom-width:3px;box-shadow:0 5px 0 #0a2a3180}.sill::before,.sill::after{top:11px;left:9px;width:8px;height:9px}.sill::after{left:auto;right:9px}.win b{margin-top:19px}.course{bottom:-26px;height:12px;background:linear-gradient(#3f7f88 0 2px,#2b6670 2px 8px,#0a2a31a0 8px)}.pipe{display:none}}
+@media(max-width:640px){nav{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto)}.win:nth-last-child(-n+3){padding-bottom:0}.course.low{display:block}}
 .door{position:relative;min-height:300px}
 .door svg{position:absolute;inset:0;width:100%;height:100%}
 @media(max-width:640px){.door{grid-column:1/-1}}
@@ -90,23 +117,26 @@ nav{position:relative;z-index:1}
 .glass{transition:border-color .2s,box-shadow .9s}.sill{transition:background-color .2s,border-color .2s}
 .win b,.win .t,.win i{transition:opacity .6s .1s}
 .off .glass{border-color:#3d504d;box-shadow:none;background:linear-gradient(115deg,#0a242c 0 36%,#113640 36% 50%,#0a242c 50% 58%,#0f3039 58% 64%,#0a242c 64%)}
-.off .sill{background-color:#34433f;border-color:#1c2a2b}
+.off .sill{background:#34433f;border-color:#1c2a2b;box-shadow:0 7px 0 #03141a80}.off .sill::before,.off .sill::after{background:#27352f}
+.off .pane{stroke:#3d504d}.off .shade,.off .shine{opacity:0}.off .over,.off .prop{filter:brightness(.36)}
+.course{transition:filter 1.8s}.night .course{filter:brightness(.36)}
 .off img,.off b,.off .t,.off i{opacity:0}
 .house::after{content:"";position:absolute;inset:0 -10px;background:#03141a;opacity:0;transition:opacity 1.8s;pointer-events:none}
 .night .house::after{opacity:.66}
-@media(max-width:1150px){.house::after{left:0;right:0}}
+@media(max-width:1150px){.house::after{left:-14px;right:-14px}}@media(max-width:700px){.house::after{left:-9px;right:-9px}}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#04131a,#0c2b37 40%,#363a4c 78%,#574452);opacity:0;transition:opacity 2.4s;pointer-events:none}
 .night body::before{opacity:1}
 .town>path{transition:fill 2.4s}.town g{transition:opacity 1.2s .5s}.sky p,.snd{transition:opacity .8s .5s}
 .night .town>path{fill:#2b3a44}.night .town>path+path{fill:#1a2b34}.night .town g,.night .sky p,.night .snd{opacity:0}
 .night h1{color:#4a4438;text-shadow:0 3px 0 #2b1a16,0 6px 0 #1d110f}
 .night body::before,.night body *,.night .house::after{transition:none}
+.night .over,.night .prop{transition:filter .9s}.night .pane{transition:stroke .2s}
 .night .glass{transition:border-color .2s,box-shadow .9s}.night .sill{transition:background-color .2s,border-color .2s}
 .night .win b,.night .win .t,.night .win i{transition:opacity .6s .1s}
 html.opening{overflow:hidden;scrollbar-gutter:stable}
 #dark{position:fixed;inset:0;z-index:5;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 /* The rope hangs from the roof, down the gap between the windows. --x and --y are set in placeRope(). */
-.cord{position:absolute;z-index:1;top:26px;left:var(--x);width:80px;margin-left:-40px;height:calc(var(--y) + 70px);overflow:hidden;pointer-events:none;visibility:hidden}
+.cord{position:absolute;z-index:2;top:38px;left:var(--x);width:80px;margin-left:-40px;height:calc(var(--y) + 70px);overflow:hidden;pointer-events:none;visibility:hidden}
 .night .cord{visibility:visible}
 #rope{position:absolute;top:-80px;left:0;right:0;height:calc(var(--y) + 80px)}
 #rope>div{height:100%;display:flex;flex-direction:column;align-items:center}
@@ -124,9 +154,10 @@ html.opening{overflow:hidden;scrollbar-gutter:stable}
 .still{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:24px 72px -14px;padding:14px 16px;border-radius:8px;background:#ffc99b;color:#3b1c22}
 .still p{flex:1 1 230px}
 .still button{min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#8f2f35;color:#fff3e0;font:600 16px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}
-@media(max-width:700px){.still{margin:20px 20px 0}}
+@media(max-width:900px){.still{margin:20px 48px 0}}@media(max-width:700px){.still{margin:14px 14px 10px}}
 </style>
 <main class="house">
+  <div class="pipe" aria-hidden="true"></div>
   <div class="cord" id="cord" aria-hidden="true"><div id="rope"><div class="dangle"><i></i><svg width="40" height="66" viewBox="0 0 40 66">
     <path fill="#d9ae78" d="M11 34h18l7 27c-2 3-5 3-6.500 0-1.500 4-5 4-6 1-1.500 4-5.500 4-7 0-1 3-4.500 3-6-1-1.500 3-4.500 3-6.500 0z"/><path fill="none" stroke="#a97a4a" stroke-width="2" stroke-linecap="round" d="m15 38-4 19M20 38v20M25 38l4 19"/>
     <path fill="#ecc795" d="M20 2c7 0 12 4.500 12 11.500S27 25 20 25 8 20.500 8 13.500 13 2 20 2z"/><path fill="none" stroke="#b98b5a" stroke-width="2.200" stroke-linecap="round" d="M10.500 9c5 5 11 9 18 11M14 4.500c5 5 10 8 16.500 9.500M9 15.500c3 3.500 6 6 10 8"/>
@@ -214,6 +245,32 @@ const GAMES=[
 const WIRE=`<svg viewBox="0 0 60 118" aria-hidden="true"><path d="M30 0v62" stroke="#6b7d74" stroke-width="2.6"/><path d="M24 60h12v13H24z" fill="#a5793f"/><path d="M24 64h12M24 68.500h12" stroke="#7a5526" stroke-width="1.800"/><path d="M25 73h10c0 5 8 9 8 19a13 13 0 0 1-26 0c0-10 8-14 8-19z" fill="#31474a"/><path d="M26 90l2-9 2 7 2-7 2 9" fill="none" stroke="#7d8f86" stroke-width="1.500" stroke-linejoin="round"/><path d="M21 88c0-4 2-6 4-8" fill="none" stroke="#6f8a88" stroke-width="2" stroke-linecap="round"/>
   <g class="lit"><circle cx="30" cy="91" r="40" fill="url(#bulbglow)"/><path d="M25 73h10c0 5 8 9 8 19a13 13 0 0 1-26 0c0-10 8-14 8-19z" fill="#fff8df" stroke="#ffc861" stroke-width="1.500"/><path d="M26 90l2-9 2 7 2-7 2 9" fill="none" stroke="#f08a2c" stroke-width="2" stroke-linejoin="round"/></g></svg>`;
 const DOOR=`<div class="door" aria-hidden="true"><svg viewBox="0 0 200 330" preserveAspectRatio="xMidYMax meet"><circle cx="100" cy="58" r="34" fill="#ffd68a" opacity=".12"/><circle cx="100" cy="58" r="23" fill="#ffd68a" opacity=".2"/><path d="M100 92V72" stroke="#e9b48c" stroke-width="5"/><path d="M88 70h24v6H88z" fill="#e9b48c"/><circle cx="100" cy="57" r="14" fill="#ffe6ad"/><path d="M26 330V118h148v212z" fill="#e9b48c"/><path d="M38 330V130h124v200z" fill="#8f2f35"/><path d="M38 130h124v34H38z" fill="#ffd98a"/><path d="M79 130v34M121 130v34M38 164h124" stroke="#e9b48c" stroke-width="5"/><path d="M52 182h40v52H52zM108 182h40v52h-40zM52 250h40v56H52zM108 250h40v56h-40z" fill="#752429"/><path d="M52 182h40v5H52zM108 182h40v5h-40zM52 250h40v5H52zM108 250h40v5h-40z" fill="#5b1a20"/><circle cx="150" cy="243" r="5.5" fill="#ffcf5c"/><path d="M84 239h32v7H84z" fill="#ffcf5c"/><path d="M20 92h160l12 34H8z" fill="#ff7657"/><path d="M52 92h32l-5 34H42zM116 92h32l10 34h-37z" fill="#fff0d2"/><path d="M8 126a17 17 0 0 0 34 0zM79 126a21 17 0 0 0 42 0zM158 126a17 17 0 0 0 34 0z" fill="#ff7657"/><path d="M42 126a18.500 17 0 0 0 37 0zM121 126a18.500 17 0 0 0 37 0z" fill="#fff0d2"/><path d="M14 316h172v14H14z" fill="#355a60"/><path d="M14 316h172v4H14z" fill="#54797d"/></svg></div>`;
+/* The windows. Bars go across the top only, so they don't get in the way of the picture. */
+const BARS={sash:'M-9 55H309M100-9V55M200-9V55',arch:'M-9 55H309M112 55 80-9M188 55 220-9'};
+const pane=k=>`<svg class="pane" viewBox="0 0 300 324" preserveAspectRatio="none" aria-hidden="true"><path class="shine" d="M34-4H92L36 53H-22zM112-4H128L72 53H56zM232-4H290L234 53H176z"/><path class="shade" d="${BARS[k]}"/><path d="${BARS[k]}"/></svg>`;
+/* bricks standing on end over a square window, cut stones round an arched one */
+const over=arch=>{
+  const n=arch?15:13,at=(u,o)=>{
+    if(!arch)return[150+(u-.5)*(308+o*1.25),4-o];
+    const a=Math.PI*(1-u);return[150+(150+o)*Math.cos(a),110-(110+o)*Math.sin(a)];
+  };
+  let a='',b='',key='';
+  for(let i=0;i<n;i++){
+    const mid=i===n>>1,o=mid?29:20,g=.0045,u=i/n+g-(mid?.012:0),v=(i+1)/n-g+(mid?.012:0),d='M'+[at(u,-6),at(u,o),at((u+v)/2,o),at(v,o),at(v,-6)].map(p=>p.map(c=>c.toFixed(1))).join('L')+'z';
+    if(mid)key=d;else if(i%2)a+=d;else b+=d;
+  }
+  return`<svg class="over" viewBox="-24 -24 348 372" aria-hidden="true"><path fill="#2f6d77" d="${a}"/><path fill="#235a64" d="${b}"/><path fill="#e9b48c" d="${key}"/></svg>`;
+};
+/* Things on the sills. They stand clear of the pictures that have something small and important in that corner,
+   and the cat always finds a window. */
+const pot=(x,c)=>`<g transform="translate(${x} 324) scale(.86)"><path fill="#2f7458" d="M-3-30C-22-34-30-48-27-60-14-58-5-48-2-38-6-54-1-68 8-76 15-64 13-48 6-37 13-48 24-54 34-52 32-40 20-31 5-30z"/><path fill="#5a9e50" d="M-2-32C-14-38-20-48-19-56-10-52-4-44-2-32zM5-34C4-48 6-60 9-70 13-58 12-44 5-34z"/>${c?`<g fill="${c}"><circle cx="-26" cy="-60" r="9"/><circle cx="8" cy="-77" r="10"/><circle cx="33" cy="-54" r="8"/></g><g fill="#fdf3dd"><circle cx="-26" cy="-60" r="3"/><circle cx="8" cy="-77" r="3.300"/><circle cx="33" cy="-54" r="2.800"/></g>`:''}<path fill="#c8613f" d="M-20-31H24L18 1H-14z"/><path fill="#96412f" d="M8-31H24L18 1H6z"/><path fill="#e07a52" d="M-24-37H28V-26H-24z"/></g>`;
+const cat='<path fill="#5b1a20" d="M266 322C290 326 296 344 288 356 282 364 270 362 271 354 280 354 281 346 274 338 268 332 258 330 250 328z"/><path fill="#8f2f35" d="M214 325C208 296 214 272 229 262 221 250 221 236 225 219L238 228C244 226 252 226 257 228L270 219C274 236 274 250 266 262 281 272 287 298 281 325z"/><path fill="#6f2229" d="M247 325C262 306 264 282 256 266L266 262C281 272 287 298 281 325z"/>';
+const LEFT={0:pot(32,'#ff7657'),5:pot(34,'#ffd98a')},RIGHT={4:pot(262,''),7:pot(262,'#ff7657')},FULL={left:['shy-things'],right:['shy-things','dungeon-janitor']};
+const prop=i=>{
+  const id=order[i][0],free=j=>!FULL.right.includes(order[j][0]),p=i===[2,4,6].find(free)?cat:(!FULL.left.includes(id)&&LEFT[i])||(free(i)&&RIGHT[i])||'';
+  return p&&`<svg class="prop" viewBox="0 0 300 324" aria-hidden="true">${p}</svg>`;
+};
+const COURSES=[1,2,3,4].map(r=>`<span class="course${r>2?' low':''}" style="grid-area:${r}/1/${r+1}/-1"></span>`).join('');
 const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let now='',frame=null,y=0;
 
@@ -258,7 +315,7 @@ function shuffle(){
 }
 function draw(dark){
   const last=get('sl-last');
-  $('wins').innerHTML=order.map(([id,n,d],i)=>`<a class="win${i%2?' arch':''}${dark?' off':''}" href="#${id}"><span class="glass"><img src="art/${id}.jpg" srcset="art/${id}-480.webp 480w,art/${id}.webp 960w" sizes="(max-width:640px) 40vw,(max-width:1100px) 30vw,330px" alt="" width="480" height="518">${dark?`<span class="lamp"></span><span class="bulb" style="--s:${(2.2+Math.random()*1.3).toFixed(2)}s;--d:-${(Math.random()*5).toFixed(2)}s">${WIRE}</span>`:''}</span><span class="sill"></span>${id===last?'<i>Last played</i>':''}<b>${n}</b><span class="t">${d}</span></a>`).join('')+DOOR;
+  $('wins').innerHTML=COURSES+order.map(([id,n,d],i)=>`<a class="win${i%2?' arch':''}${dark?' off':''}" href="#${id}"><span class="glass"><img src="art/${id}.jpg" srcset="art/${id}-480.webp 480w,art/${id}.webp 960w" sizes="(max-width:640px) 40vw,(max-width:1100px) 30vw,330px" alt="" width="480" height="518">${dark?`<span class="lamp"></span><span class="bulb" style="--s:${(2.2+Math.random()*1.3).toFixed(2)}s;--d:-${(Math.random()*5).toFixed(2)}s">${WIRE}</span>`:''}${pane(i%2?'arch':'sash')}</span><span class="sill"></span>${over(i%2)}${prop(i)}${id===last?'<i>Last played</i>':''}<b>${n}</b><span class="t">${d}</span></a>`).join('')+DOOR;
 }
 function route(){
   const id=location.hash.slice(1),g=GAMES.find(g=>g[0]===id);
@@ -478,7 +535,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)'),y0=y=>`translateY(${y.t
 function placeRope(house){
   const w=$('wins').querySelectorAll('.win'),a=w[0],b=w[1],z=w[w.length-1],sill=z.querySelector('.sill'),nav=$('wins');
   const x=nav.offsetLeft+(b.offsetTop===a.offsetTop?(a.offsetLeft+a.offsetWidth+b.offsetLeft)/2:a.offsetLeft/2),y=nav.offsetTop+z.offsetTop+sill.offsetTop+sill.offsetHeight+88,h=house.getBoundingClientRect();
-  $('cord').style.setProperty('--x',x+'px');$('cord').style.setProperty('--y',y-26+'px');
+  $('cord').style.setProperty('--x',x+'px');$('cord').style.setProperty('--y',y-38+'px');
   $('dark').style.setProperty('--x',h.left+x+'px');$('dark').style.setProperty('--y',h.top+y+'px');
 }
 function spring(from){
