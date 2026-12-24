@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Hearthline</title>
+<meta name="description" content="Keep a small town warm through one long winter. Lay pipes from an old steam engine, raise homes along them, get ready for storms you can see coming, and lead sled trips out to the silent places down the line.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14234a">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hearthline"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/hammersmith-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cabin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="modulepreload" href="lib/three.module.min.js">
+</head>
+<body class="booting">
+<canvas id="view" aria-label="The town of Hearthline, seen from above" tabindex="-1"></canvas>
+<div id="marks"></div>
+<div id="ui">
+  <header id="top"></header>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <div id="goal"></div>
+  <section id="sheet" class="sheet" aria-live="off" hidden></section>
+  <nav id="tabs" aria-label="Town"></nav>
+  <div id="bar" hidden></div>
+  <div id="trip" hidden></div>
+</div>
+<div id="modal" hidden></div>
+<div id="title">
+  <div class="word">
+    <svg viewBox="-16 0 492 80" role="img" aria-label="Hearthline">
+      <g class="letters" fill="none" stroke-width="13"><path d="M6.5 10v60M40.5 10v60"/><path d="M87 16.5H62.5v47H87"/><path d="m97 70 19-57 19 57" stroke-linejoin="bevel"/><path d="M151.5 70V16.5H166a13 13 0 0 1 0 26M165 42l15 28"/><path d="M189 16.5h38M208 16.5V70"/><path d="M242.5 10v60M276.5 10v60"/><path d="M299.5 10v53.5H326"/><path d="M341.5 10v60"/><path d="M364.5 70V10l32 60V10" stroke-linejoin="bevel"/><path d="M445 16.5H420.5v47H445"/></g>
+      <path class="pipe glow" d="M-14 42H474"/><path class="pipe" d="M-14 42H474"/><path class="pipe core" d="M-14 41H474"/>
+      <g class="joints"><path d="M51.5 35v14M92 35v14M142 35v14M184 35v14M232 35v14M288 35v14M331 35v14M353 35v14M408.5 35v14M456 35v14"/></g>
+    </svg>
+    <p class="line">One old engine. One long winter.</p>
+  </div>
+  <div class="start"><p class="wait" id="wait">Warming up…</p></div>
+</div>
+<noscript><p class="sorry">Hearthline needs JavaScript to run.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

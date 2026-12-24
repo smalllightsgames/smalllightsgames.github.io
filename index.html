@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Small Lights</title>
-<meta name="claude:search" content="Small Lights is a home for a set of free browser games. Nine games, one of them a chess trainer, sit behind the lit windows of a building at dusk: tap a window and the game opens on the same page, on a phone or a computer. Also: indie arcade, games portal, games hub.">
-<meta name="description" content="Nine free games you can play in your browser, on a phone or a computer. Nothing to install.">
+<meta name="claude:search" content="Small Lights is a home for a set of free browser games. Ten games, one of them a chess trainer, sit behind the lit windows of a building at dusk: tap a window and the game opens on the same page, on a phone or a computer. Also: indie arcade, games portal, games hub.">
+<meta name="description" content="Ten free games you can play in your browser, on a phone or a computer. Nothing to install.">
 <meta name="theme-color" content="#1f6470">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -52,7 +52,7 @@ h1{font-size:clamp(44px,13.4vw,124px);color:var(--lamp);line-height:.86;text-sha
     <path fill="#a75a60" d="M0 400v-62h70v-44h64v58h50v-28h76v40h110v36h200v-52h74v-30h60v46h56v-62h58v40h82v58z"/>
     <g fill="#ffd58c"><path d="M92 306h9v12h-9zM112 306h9v12h-9zM92 328h9v12h-9zM204 336h9v11h-9zM782 316h9v12h-9zM800 338h9v12h-9zM664 330h9v12h-9zM602 332h9v12h-9z"/></g>
   </svg>
-  <p>Nine little games, free to play right here<br><a class="add" href="#add">Add it to your Home Screen</a></p>
+  <p>Ten little games, free to play right here<br><a class="add" href="#add">Add it to your Home Screen</a></p>
   <button class="snd" id="snd" type="button" aria-label="Sound"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400"/><path class="no" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></button>
   <div class="sign"><h1>Small Lights</h1>
     <svg preserveAspectRatio="none" viewBox="0 0 640 30" aria-hidden="true"><path fill="none" stroke="#4b2426" stroke-width="4" d="M0 2h640M0 30 40 2l40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28"/></svg>
@@ -101,11 +101,12 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-row
 @media(max-width:700px){.house{margin:0 9px;background-size:100% 22px,100% 22px,12px 44px,12px 44px,276px 127.5px,auto}.house::before{margin:0 -9px}
   nav{gap:60px 22px;padding:14px 16px 0;--side:16px}.glass{border-width:5px;border-bottom-width:6px}.pane{stroke-width:3px}.pane .shade{stroke-width:3px;transform:translate(2px,3px)}.glass::after{box-shadow:inset 5px 7px 0 #06141a59,inset 0 -3px 0 #06141a33}
   .sill{margin:0 -7px;height:11px;border-bottom-width:3px;box-shadow:0 5px 0 #0a2a3180}.sill::before,.sill::after{top:11px;left:9px;width:8px;height:9px}.sill::after{left:auto;right:9px}.win b{margin-top:19px}.course{bottom:-26px;height:12px;background:linear-gradient(#3f7f88 0 2px,#2b6670 2px 8px,#0a2a31a0 8px)}.pipe{display:none}}
-@media(max-width:640px){nav{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto)}}
-/* the door has the ground floor to itself. On a phone it stands next to the last window. */
-.door{position:relative;height:300px;grid-column:1/-1}
-.door svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-@media(max-width:640px){.door{height:auto;grid-column:auto}.tubs{display:none}.win:nth-last-child(2){padding-bottom:46px}.course.low{display:block}}
+@media(max-width:640px){nav{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,auto)}}
+/* the ground floor: the last window, the door, then a bench under a street lamp. On a phone the door has the floor to itself. */
+.door,.street{position:relative}
+.door svg,.street svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.win:nth-last-child(3){padding-bottom:62px}
+@media(max-width:640px){.door{height:clamp(240px,76vw,300px);grid-column:1/-1}.street{display:none}.win:nth-last-child(3){padding-bottom:0}.course.low{display:block}}
 
 /* The opening. "off" is a window that hasn't come on yet, "night" is the whole street before the sign lights up. */
 nav{position:relative;z-index:1}
@@ -213,7 +214,7 @@ details p{max-width:62ch;margin-bottom:12px}
     <p>Luft sends nothing about your chess anywhere. Your rating, games and mistakes stay in your browser, and you can save a backup in its settings.</p>
   </details>
   <details><summary>Credits</summary>
-    <p>Dungeon Janitor uses characters and props from KayKit by Kay Lousberg. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Dungeon Janitor and Weather Terrarium are drawn with three.js.</p>
+    <p>Dungeon Janitor uses characters and props from KayKit by Kay Lousberg. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Dungeon Janitor, Weather Terrarium and Hearthline are drawn with three.js.</p>
     <p>Luft uses the Stockfish chess engine (GPL v3), puzzles from the Lichess open database (CC0), and chess pieces by several artists. The <a href="games/luft/LICENCES.txt">full list with licences</a> has them all.</p>
   </details>
 </div></footer>
@@ -244,10 +245,12 @@ const GAMES=[
  ['weather-terrarium','Weather Terrarium','A garden in a jar that shares your sky. When it rains on you, it rains in there too.'],
  ['deep-lantern','Deep Lantern','Your light is your life. Eat plankton to keep glowing, and stay clear of the jellyfish.'],
  ['luft','Luft','Chess with a coach who shows you why. Puzzles, lessons and bots that start gentle and grow with you.'],
- ['flip-tower','Flip Tower','Dash from wall to wall and smash down through the floors. Don’t stop: the ceiling is coming after you.']];
+ ['flip-tower','Flip Tower','Dash from wall to wall and smash down through the floors. Don’t stop: the ceiling is coming after you.'],
+ ['hearthline','Hearthline','A train stopped in the snow, and its boiler is all the heat you have. Build a town round it before the big storm.']];
 const WIRE=`<svg viewBox="0 0 60 118" aria-hidden="true"><path d="M30 0v62" stroke="#6b7d74" stroke-width="2.6"/><path d="M24 60h12v13H24z" fill="#a5793f"/><path d="M24 64h12M24 68.500h12" stroke="#7a5526" stroke-width="1.800"/><path d="M25 73h10c0 5 8 9 8 19a13 13 0 0 1-26 0c0-10 8-14 8-19z" fill="#31474a"/><path d="M26 90l2-9 2 7 2-7 2 9" fill="none" stroke="#7d8f86" stroke-width="1.500" stroke-linejoin="round"/><path d="M21 88c0-4 2-6 4-8" fill="none" stroke="#6f8a88" stroke-width="2" stroke-linecap="round"/>
   <g class="lit"><circle cx="30" cy="91" r="40" fill="url(#bulbglow)"/><path d="M25 73h10c0 5 8 9 8 19a13 13 0 0 1-26 0c0-10 8-14 8-19z" fill="#fff8df" stroke="#ffc861" stroke-width="1.500"/><path d="M26 90l2-9 2 7 2-7 2 9" fill="none" stroke="#f08a2c" stroke-width="2" stroke-linejoin="round"/></g></svg>`;
-const door=()=>`<div class="door" aria-hidden="true"><svg viewBox="0 0 200 330" preserveAspectRatio="xMidYMax meet"><circle cx="100" cy="58" r="34" fill="#ffd68a" opacity=".12"/><circle cx="100" cy="58" r="23" fill="#ffd68a" opacity=".2"/><path d="M100 92V72" stroke="#e9b48c" stroke-width="5"/><path d="M88 70h24v6H88z" fill="#e9b48c"/><circle cx="100" cy="57" r="14" fill="#ffe6ad"/><path d="M26 330V118h148v212z" fill="#e9b48c"/><path d="M38 330V130h124v200z" fill="#8f2f35"/><path d="M38 130h124v34H38z" fill="#ffd98a"/><path d="M79 130v34M121 130v34M38 164h124" stroke="#e9b48c" stroke-width="5"/><path d="M52 182h40v52H52zM108 182h40v52h-40zM52 250h40v56H52zM108 250h40v56h-40z" fill="#752429"/><path d="M52 182h40v5H52zM108 182h40v5h-40zM52 250h40v5H52zM108 250h40v5h-40z" fill="#5b1a20"/><circle cx="150" cy="243" r="5.5" fill="#ffcf5c"/><path d="M84 239h32v7H84z" fill="#ffcf5c"/><path d="M20 92h160l12 34H8z" fill="#ff7657"/><path d="M52 92h32l-5 34H42zM116 92h32l10 34h-37z" fill="#fff0d2"/><path d="M8 126a17 17 0 0 0 34 0zM79 126a21 17 0 0 0 42 0zM158 126a17 17 0 0 0 34 0z" fill="#ff7657"/><path d="M42 126a18.500 17 0 0 0 37 0zM121 126a18.500 17 0 0 0 37 0z" fill="#fff0d2"/><path d="M14 316h172v14H14z" fill="#355a60"/><path d="M14 316h172v4H14z" fill="#54797d"/><g class="tubs" transform="translate(0 -88) scale(1.29)">${pot(-26,'#ff7657')}${pot(178,'#ffd98a')}</g></svg></div>`;
+const door=()=>`<div class="door" aria-hidden="true"><svg viewBox="-30 0 260 330" preserveAspectRatio="xMidYMax meet"><circle cx="100" cy="58" r="34" fill="#ffd68a" opacity=".12"/><circle cx="100" cy="58" r="23" fill="#ffd68a" opacity=".2"/><path d="M100 92V72" stroke="#e9b48c" stroke-width="5"/><path d="M88 70h24v6H88z" fill="#e9b48c"/><circle cx="100" cy="57" r="14" fill="#ffe6ad"/><path d="M26 330V118h148v212z" fill="#e9b48c"/><path d="M38 330V130h124v200z" fill="#8f2f35"/><path d="M38 130h124v34H38z" fill="#ffd98a"/><path d="M79 130v34M121 130v34M38 164h124" stroke="#e9b48c" stroke-width="5"/><path d="M52 182h40v52H52zM108 182h40v52h-40zM52 250h40v56H52zM108 250h40v56h-40z" fill="#752429"/><path d="M52 182h40v5H52zM108 182h40v5h-40zM52 250h40v5H52zM108 250h40v5h-40z" fill="#5b1a20"/><circle cx="150" cy="243" r="5.5" fill="#ffcf5c"/><path d="M84 239h32v7H84z" fill="#ffcf5c"/><path d="M20 92h160l12 34H8z" fill="#ff7657"/><path d="M52 92h32l-5 34H42zM116 92h32l10 34h-37z" fill="#fff0d2"/><path d="M8 126a17 17 0 0 0 34 0zM79 126a21 17 0 0 0 42 0zM158 126a17 17 0 0 0 34 0z" fill="#ff7657"/><path d="M42 126a18.500 17 0 0 0 37 0zM121 126a18.500 17 0 0 0 37 0z" fill="#fff0d2"/><path d="M14 316h172v14H14z" fill="#355a60"/><path d="M14 316h172v4H14z" fill="#54797d"/><g transform="translate(0 -88) scale(1.29)">${pot(-14,'#ff7657')}${pot(166,'#ffd98a')}</g></svg></div>`;
+const STREET=`<div class="street" aria-hidden="true"><svg viewBox="-30 0 260 330" preserveAspectRatio="xMidYMax meet"><circle cx="196" cy="62" r="52" fill="#ffd68a" opacity=".1"/><circle cx="196" cy="62" r="36" fill="#ffd68a" opacity=".18"/><path d="M191 96h10v216h-10z" fill="#355a60"/><path d="M191 96h4v216h-4z" fill="#54797d"/><path d="M184 306h24l5 24h-34zM186 176h20v8h-20zM182 90h28v9h-28z" fill="#355a60"/><path d="M184 306h12v24h-17zM186 176h9v8h-9zM182 90h13v9h-13z" fill="#54797d"/><path d="M180 38h32l-5 52h-22z" fill="#ffe6ad"/><path d="M180 38h32l-5 52h-22zM196 38v52" fill="none" stroke="#355a60" stroke-width="4" stroke-linejoin="round"/><path d="M174 40l14-16h16l14 16z" fill="#54797d"/><path d="M196 24l8 0 14 16h-22z" fill="#355a60"/><circle cx="196" cy="20" r="5" fill="#54797d"/><path d="M4 262h8v68H4zM136 262h8v68h-8z" fill="#1a3f47"/><path d="M-10 228h168v11H-10zM-10 245h168v11H-10z" fill="#c8613f"/><path d="M-10 228h168v4H-10zM-10 245h168v4H-10z" fill="#e07a52"/><path d="M6 222h7v52H6zM135 222h7v52h-7z" fill="#1a3f47"/><path d="M-16 272h180v12H-16z" fill="#e07a52"/><path d="M-16 280h180v6H-16z" fill="#96412f"/></svg></div>`;
 /* The windows. Bars go across the top only, so they don't get in the way of the picture. */
 const BARS={sash:'M-9 55H309M100-9V55M200-9V55',arch:'M-9 55H309M112 55 80-9M188 55 220-9'};
 const pane=k=>`<svg class="pane" viewBox="0 0 300 324" preserveAspectRatio="none" aria-hidden="true"><path class="shine" d="M34-4H92L36 53H-22zM112-4H128L72 53H56zM232-4H290L234 53H176z"/><path class="shade" d="${BARS[k]}"/><path d="${BARS[k]}"/></svg>`;
@@ -268,12 +271,12 @@ const over=arch=>{
    and the cat always finds a window. */
 const pot=(x,c)=>`<g transform="translate(${x} 324) scale(.86)"><path fill="#2f7458" d="M-3-30C-22-34-30-48-27-60-14-58-5-48-2-38-6-54-1-68 8-76 15-64 13-48 6-37 13-48 24-54 34-52 32-40 20-31 5-30z"/><path fill="#5a9e50" d="M-2-32C-14-38-20-48-19-56-10-52-4-44-2-32zM5-34C4-48 6-60 9-70 13-58 12-44 5-34z"/>${c?`<g fill="${c}"><circle cx="-26" cy="-60" r="9"/><circle cx="8" cy="-77" r="10"/><circle cx="33" cy="-54" r="8"/></g><g fill="#fdf3dd"><circle cx="-26" cy="-60" r="3"/><circle cx="8" cy="-77" r="3.300"/><circle cx="33" cy="-54" r="2.800"/></g>`:''}<path fill="#c8613f" d="M-20-31H24L18 1H-14z"/><path fill="#96412f" d="M8-31H24L18 1H6z"/><path fill="#e07a52" d="M-24-37H28V-26H-24z"/></g>`;
 const cat='<path fill="#5b1a20" d="M266 322C290 326 296 344 288 356 282 364 270 362 271 354 280 354 281 346 274 338 268 332 258 330 250 328z"/><path fill="#8f2f35" d="M214 325C208 296 214 272 229 262 221 250 221 236 225 219L238 228C244 226 252 226 257 228L270 219C274 236 274 250 266 262 281 272 287 298 281 325z"/><path fill="#6f2229" d="M247 325C262 306 264 282 256 266L266 262C281 272 287 298 281 325z"/>';
-const LEFT={0:pot(32,'#ff7657'),5:pot(34,'#ffd98a')},RIGHT={4:pot(262,''),7:pot(262,'#ff7657')},FULL={left:['shy-things'],right:['shy-things','dungeon-janitor']};
+const LEFT={0:pot(32,'#ff7657'),5:pot(34,'#ffd98a')},RIGHT={4:pot(262,''),7:pot(262,'#ff7657')},FULL={left:['shy-things'],right:['shy-things','dungeon-janitor','hearthline']};
 const prop=i=>{
   const id=order[i][0],free=j=>!FULL.right.includes(order[j][0]),p=i===[2,4,6].find(free)?cat:(!FULL.left.includes(id)&&LEFT[i])||(free(i)&&RIGHT[i])||'';
   return p&&`<svg class="prop" viewBox="0 0 300 324" aria-hidden="true">${p}</svg>`;
 };
-const COURSES=[1,2,3,4].map(r=>`<span class="course${r>3?' low':''}" style="grid-area:${r}/1/${r+1}/-1"></span>`).join('');
+const COURSES=[1,2,3,4,5].map(r=>`<span class="course${r>3?' low':''}" style="grid-area:${r}/1/${r+1}/-1"></span>`).join('');
 const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let now='',frame=null,y=0;
 
@@ -318,7 +321,7 @@ function shuffle(){
 }
 function draw(dark){
   const last=get('sl-last');
-  $('wins').innerHTML=COURSES+order.map(([id,n,d],i)=>`<a class="win${i%2?' arch':''}${dark?' off':''}" href="#${id}"><span class="glass"><img src="art/${id}.jpg" srcset="art/${id}-480.webp 480w,art/${id}.webp 960w" sizes="(max-width:640px) 40vw,(max-width:1100px) 30vw,330px" alt="" width="480" height="518">${dark?`<span class="lamp"></span><span class="bulb" style="--s:${(2.2+Math.random()*1.3).toFixed(2)}s;--d:-${(Math.random()*5).toFixed(2)}s">${WIRE}</span>`:''}${pane(i%2?'arch':'sash')}</span><span class="sill"></span>${over(i%2)}${prop(i)}${id===last?'<i>Last played</i>':''}<b>${n}</b><span class="t">${d}</span></a>`).join('')+door();
+  $('wins').innerHTML=COURSES+order.map(([id,n,d],i)=>`<a class="win${i%2?' arch':''}${dark?' off':''}" href="#${id}"><span class="glass"><img src="art/${id}.jpg" srcset="art/${id}-480.webp 480w,art/${id}.webp 960w" sizes="(max-width:640px) 40vw,(max-width:1100px) 30vw,330px" alt="" width="480" height="518">${dark?`<span class="lamp"></span><span class="bulb" style="--s:${(2.2+Math.random()*1.3).toFixed(2)}s;--d:-${(Math.random()*5).toFixed(2)}s">${WIRE}</span>`:''}${pane(i%2?'arch':'sash')}</span><span class="sill"></span>${over(i%2)}${prop(i)}${id===last?'<i>Last played</i>':''}<b>${n}</b><span class="t">${d}</span></a>`).join('')+door()+STREET;
 }
 function route(){
   const id=location.hash.slice(1),g=GAMES.find(g=>g[0]===id);
@@ -345,7 +348,7 @@ if(navigator.standalone)document.querySelectorAll('.add').forEach(e=>e.hidden=tr
 
 /* Sound. It is all made here with Web Audio, so there are no sound files. Each game has its own note,
    so a new order of windows plays a new little tune. */
-const AC=window.AudioContext||window.webkitAudioContext,SCALE=[293.66,369.99,440,329.63,587.33,493.88,659.26,739.99,880];
+const AC=window.AudioContext||window.webkitAudioContext,SCALE=[293.66,369.99,440,329.63,587.33,493.88,659.26,739.99,880,246.94];
 let ac=null,bus=null,room,noise,rest=0,sound=get('sl-sound')!=='off';
 const pitch=id=>SCALE[GAMES.findIndex(g=>g[0]===id)%SCALE.length];
 function wake(){
@@ -478,7 +481,7 @@ function openUp(){
       const path=[[.5,0]],top=home.getBoundingClientRect().top,end=sign+.48;
       for(const y of new Set(wins.map(w=>w.offsetTop))){
         const row=plan.filter(q=>q.w.offsetTop===y),g=row[0].w.firstElementChild.getBoundingClientRect();
-        path.push([row.reduce((a,q)=>a+q.at,0)/row.length+.15,Math.min(1,Math.max(path.at(-1)[1],1-(g.top-top+g.height/2-innerHeight*.3)/h))]);
+        path.push([row.reduce((a,q)=>a+q.at,0)/row.length+(row.length>1?.15:.45),Math.min(1,Math.max(path.at(-1)[1],1-(g.top-top+g.height/2-innerHeight*.3)/h))]);
       }
       path.push([sign,1]);
       const at=t=>{let i=path.findIndex(q=>q[0]>t);if(i<0)return 1;if(!i)return 0;const [a,u]=path[i-1],[b,v]=path[i];return u+(v-u)*(t-a)/(b-a)};
@@ -538,7 +541,9 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)'),y0=y=>`translateY(${y.t
 function placeRope(house){
   /* it ends beside the lowest window that has another on its left, so the words next to it never cover the door */
   const w=[...$('wins').querySelectorAll('.win')],a=w[0],b=w[1],z=w.filter(e=>e.offsetLeft>a.offsetLeft).pop()||w[w.length-1],sill=z.querySelector('.sill'),nav=$('wins');
-  const x=nav.offsetLeft+(b.offsetTop===a.offsetTop?(a.offsetLeft+a.offsetWidth+b.offsetLeft)/2:a.offsetLeft/2),y=nav.offsetTop+z.offsetTop+sill.offsetTop+sill.offsetHeight+88,h=house.getBoundingClientRect();
+  const x=nav.offsetLeft+(b.offsetTop===a.offsetTop?(a.offsetLeft+a.offsetWidth+b.offsetLeft)/2:a.offsetLeft/2),h=house.getBoundingClientRect();
+  /* and on a short screen it hangs lower, so that the words are never cut off */
+  const y=Math.max(nav.offsetTop+z.offsetTop+sill.offsetTop+sill.offsetHeight+88,150-h.top);
   $('cord').style.setProperty('--x',x+'px');$('cord').style.setProperty('--y',y-38+'px');
   $('dark').style.setProperty('--x',h.left+x+'px');$('dark').style.setProperty('--y',h.top+y+'px');
 }
