@@ -1,11 +1,12 @@
 /* Expeditions: getting there, searching, and getting everyone home. No pictures here either.
    s is the town. s.trip is plain data, so a trip can be saved half way. Hours count from the trailhead gate. */
 import {SITES,SITE_ORDER,GROUND,DANGERS} from './sites.js';
-import {KITS,TRAVELLERS,PEOPLE} from './data.js';
+import {KITS,TRAVELLERS,PEOPLE,HARM} from './data.js';
 import {nextStorm} from './sim.js';
 
 export const FOOT={cap:60,v:4,slow:3},SLED={cap:150,v:6,slow:3.6};
 export const RATIONS=12,HALL_WARM=2.5,WARMUP=25;
+export const SIT={h:36,coal:4};          // sitting out a squall behind the sled: how long it lasts, and what the stove burns
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),EPS=1e-6;
 
 /* ---- where a site stands ---- */
@@ -34,20 +35,25 @@ export const kits=s=>Object.keys(KITS).filter(k=>!KITS[k].tech||s.tech[KITS[k].t
   const cost=k==='medkit'?{med:2}:k==='flares'?{scrap:4}:null;if(cost&&!s.afford(cost))why=k==='medkit'?'Needs 2 medicine':'Needs 4 scrap';return{k,...q,cost,why};
 });
 export const travellers=s=>TRAVELLERS.filter(id=>s.home(id));
-/* the hours of weather a trip can count on, and why */
+/* the hours of weather a trip can count on, and why. more: how much longer it could hold. A big storm is on the calendar, so that is never a guess. */
 export function weather(s,id,kit=[]){
-  const q=SITES[id],l=[['Clear weather',q.window]];if(kit.includes('tent'))l.push(['Snow tent',2]);
-  if(q.track&&s.flags.trackStove)l.push(['The stove by the track',2]);if(s.flags.eddaStays)l.push(['Edda’s forecast',2]);else if(s.home('edda'))l.push(['Edda reads the sky',1]);
-  let h=l.reduce((n,x)=>n+x[1],0);const st=s.thaw>.2?null:nextStorm(s.t,true),till=st?(st.at-.25-s.t)*24:999;let storm=false;if(till<h){h=Math.max(0,till);storm=true}
-  return{h,l,storm,till};
+  const q=SITES[id],l=[['Clear weather',q.window]],edda=s.flags.eddaStays?2:s.home('edda')?1:0;if(kit.includes('tent'))l.push(['Snow tent',2]);
+  if(q.track&&s.flags.trackStove)l.push(['The stove by the track',2]);if(edda)l.push([edda>1?'Edda’s forecast':'Edda reads the sky',edda]);
+  let h=l.reduce((n,x)=>n+x[1],0),more=Math.max(0,(q.maybe||0)-edda);const st=s.thaw>.2?null:nextStorm(s.t,true),till=st?(st.at-.25-s.t)*24:999;let storm=false;if(till<h){h=Math.max(0,till);more=0;storm=true}
+  return{h,l,storm,till,more:Math.min(more,till-h)};
 }
+/* how far a place is, by the shortest way */
+export const far=id=>Math.min(...SITES[id].routes.map(r=>r.legs.reduce((n,l)=>n+l[1],0)));
+/* where in the doubtful hours the wind turns: 0 to 1. It is settled at the gate and never shown. Good and bad luck take turns, so no player gets a run of either. */
+const luck=s=>{const x=s.seed/2147483647+s.stats.trips*.6180339887;return x-Math.floor(x)};
 export function why(s,id){
   if(!s.has('trailhead'))return'Build a trailhead first';if(s.trip)return'The party is still out';const w=weather(s,id);
   if(w.till<=0)return'Nobody leaves in a storm';if(s.crews<1)return'Everyone is ill or away';
-  if(s.rest>s.t)return`Boots are still drying. Ready in ${Math.max(1,Math.ceil((s.rest-s.t)*24))} hours`;return'';
+  if(far(id)>12){if(s.resolve<HARM.offer)return`Nobody offers to go that far while Resolve is under ${HARM.offer}`;if(s.ill.reduce((n,q)=>n+q.n,0)>s.pop*HARM.sick)return'Too many people are ill to spare four for that long'}
+  if(s.rest>s.t){const h=Math.max(1,Math.ceil((s.rest-s.t)*24));return`Boots are still drying. Ready in ${h===1?'an hour':`${h} hours`}`}return'';
 }
-const start=(s,o)=>({site:o.site,route:o.route||0,party:o.party.slice(0,4),kit:(o.kit||[]).slice(0,3),coal:o.coal||0,food:0,sled:!!s.sled,h:0,at:0,warm:100,phase:'out',ask:null,delay:0,met:{},
-  pairs:[{},{}],cargo:{},load:0,folk:0,slow:0,joins:[],keeps:[],finds:[],did:[],halls:[-1,-1,-1],window:weather(s,o.site,o.kit||[]).h,storm:weather(s,o.site,o.kit||[]).storm});
+const start=(s,o)=>{const w=weather(s,o.site,o.kit||[]);return{site:o.site,route:o.route||0,party:o.party.slice(0,4),kit:(o.kit||[]).slice(0,3),coal:o.coal||0,food:0,sled:!!s.sled,h:0,at:0,warm:100,phase:'out',ask:null,delay:0,met:{},
+  pairs:[{},{}],cargo:{},load:0,folk:0,slow:0,joins:[],keeps:[],finds:[],did:[],halls:[-1,-1,-1],window:w.h,more:w.more,turn:w.h,turned:!w.more,storm:w.storm}};
 /* a trip that has not been taken yet, to read numbers from */
 export function draft(s,o){
   const t=start(s,o),D=length(t),out=way(s,t,{at:D}),route=SITES[o.site].routes[t.route],d=route.danger&&!place(s,o.site).calm[route.danger]?DANGERS[route.danger]:null;
@@ -57,7 +63,7 @@ export function draft(s,o){
 export function depart(s,o){
   if(why(s,o.site))return null;const t=start(s,o),q=place(s,o.site);
   for(const k of t.kit){const c=kits(s).find(x=>x.k===k)?.cost;if(c)s.pay(c)}s.pay({coal:t.coal});t.food=Math.min(RATIONS,Math.floor(s.res.food));s.pay({food:t.food});
-  s.trip=t;s.away=4;s.stats.trips++;if(o.site==='station'&&s.flags.stores)q.stock=12;s.deal();s.say('depart');return t;
+  t.turn=t.window+t.more*luck(s);s.trip=t;s.away=4;s.stats.trips++;if(o.site==='station'&&s.flags.stores)q.stock=12;s.deal();s.say('depart');return t;
 }
 
 /* ---- sums ---- */
@@ -80,10 +86,14 @@ export function way(s,t,{at=t.at,w=weight(t),slow=t.slow}={}){
   if(t.delay&&t.phase==='home'){h+=t.delay;warm+=t.delay*rate(s,t,'site')}
   return{h,warm};
 }
-/* the Margin: hours you could still spend here and get everyone home unhurt */
+/* the Margin: hours you could still spend here and be sure of getting everyone home unhurt.
+   Past that, risk is the chance (0 to 1) that the wind turns before you are home, and worst is how late you would be if it turned at the worst moment.
+   late: no longer a chance but a fact. due is how late you are sure to be. */
 export function margin(s,t=s.trip,{h=t.h,w=weight(t),warm=t.warm,slow=t.slow,at=t.at,lit=place(s,t.site).fire}={}){
-  if(t.free)return{m:99,weather:99,warmth:99,home:0,by:''};const b=way(s,t,{at,w,slow}),sky=t.window-h-b.h;let heat=(warm-b.warm)/rate(s,t,'site');if(lit&&t.phase==='site'&&heat>=0)heat=99;
-  return{m:Math.min(sky,heat),weather:sky,warmth:heat,home:b.h,by:sky<=heat?(t.storm?'storm':'weather'):'warmth'};
+  if(t.free)return{m:99,due:99,worst:99,risk:0,late:false,weather:99,warmth:99,home:0,by:''};const b=way(s,t,{at,w,slow}),sky=(t.turned?t.turn:t.window)-h-b.h;let heat=(warm-b.warm)/rate(s,t,'site');if(lit&&t.phase==='site'&&heat>=0)heat=99;
+  const from=Math.max(t.window,t.h),risk=t.turned||sky>-.02?0:clamp((h+b.h-from)/Math.max(.01,t.window+t.more-from),0,1);
+  const sure=t.turned||risk>=1,m=Math.min(sky,heat),due=Math.min(t.turned?sky:risk>=1?t.window+t.more-h-b.h:99,heat);
+  return{m,due,worst:Math.min(t.turned||sky>=0?sky:Math.max(from-h-b.h,-b.h),heat),risk,late:m<-.02&&(sure||heat<-.02),weather:sky,warmth:heat,home:b.h,by:sky<=heat?(t.storm?'storm':'weather'):'warmth'};
 }
 /* on the way out: how long until you arrive, and what will be left to search with when you do */
 export function ahead(s,t=s.trip){
@@ -91,12 +101,16 @@ export function ahead(s,t=s.trip){
   const id=SITES[t.site].routes[t.route].danger;if(id&&DANGERS[id].on==='out'&&!place(s,t.site).calm[id]&&!t.met[id]){const c=cheapest(s,t,id);go+=c;warm-=c*rate(s,t,'site')}
   return{go,m:margin(s,t,{h:t.h+go,at:D,warm})};
 }
-/* what a late party pays. Always shown before you decide. */
+/* what a late party pays, by how late it is. Always shown before you decide. Whoever is hurt has to ride, so part of the load stays behind. */
 export function price(s,m,t=s.trip){
-  if(m>=-.02)return null;const kit=t.kit.includes('medkit'),doc=t.party.includes('tomas'),p=m>=-2?{n:1,days:4}:m>=-5?{n:2,days:6,drop:.5}:{n:2,days:6,dig:true};
-  if(kit)p.days/=2;if(doc)p.n--;const who=p.n===0?'Tomas treats the frostbite, so nobody is hurt':p.n===1?`One person is hurt and rests for ${p.days} days`:`Two people are hurt and rest for ${p.days} days`;
-  p.t=p.dig?`Too late to walk home. You would dig in here for two days. ${who}`:p.drop?`${who}. Half the load is left behind`:who;return p;
+  if(m>=-.02)return null;const kit=t.kit.includes('medkit'),doc=t.party.includes('tomas'),p=m>=-.5?{n:0,days:0,drop:.2}:m>=-2?{n:1,days:4,drop:.2}:m>=-5?{n:2,days:6,drop:.5}:{n:2,days:6,drop:.5,dig:true},hurt=p.n;
+  if(kit)p.days/=2;if(doc&&p.n)p.n--;const load=`${p.drop===.5?'half':'a fifth of'} the load is left behind`,who=!hurt?`Everyone gets in, but ${load}`:p.n===0?`Tomas treats the frostbite, so nobody is hurt, but ${load}`:p.n===1?`One person is hurt and rests for ${p.days} days, and ${load}`:`Two people are hurt and rest for ${p.days} days, and ${load}`;
+  const left=`${p.drop===.5?'half':'a fifth of'} the load left behind`,would=!hurt?`Everyone would get in, but with ${left}`:p.n===0?`Tomas would see to the frostbite, but with ${left}`:`${p.n===1?'One person':'Two people'} would be hurt and rest for ${p.days} days, with ${left}`;
+  p.who=who;p.t=p.dig?`Too late to walk home. You would dig in here for two days. ${would}`:would;return p;
 }
+/* the odds in words, never better than they are */
+const ODDS=[[.05,'1 in 20'],[.1,'1 in 10'],[1/6,'1 in 6'],[.25,'1 in 4'],[1/3,'1 in 3'],[.4,'2 in 5'],[.5,'1 in 2'],[.6,'3 in 5'],[2/3,'2 in 3'],[.75,'3 in 4'],[.9,'9 in 10'],[.95,'19 in 20']];
+export const odds=p=>(ODDS.find(q=>p<=q[0]+.004)||[1,'99 in 100'])[1];
 
 /* ---- at the site ---- */
 export const hours=(s,t,p,room,o)=>{
@@ -185,7 +199,7 @@ export const hallsWarm=(t,h=t.h)=>t.halls.map(u=>Math.max(0,u-h));
 /* ---- the clock ---- */
 /* move on by up to dh hours. Stops when somebody has to decide something. Returns the hours used. */
 export function advance(s,dh){
-  const t=s.trip;if(!t||t.ask)return 0;const st=place(s,t.site),D=length(t);let u=0;
+  const t=s.trip;if(!t||t.ask)return 0;const st=place(s,t.site),D=length(t),open_=!t.turned&&!t.free&&t.phase!=='dig';let u=0;if(open_)dh=Math.min(dh,Math.max(EPS,t.turn-t.h));
   if(t.phase==='dig'){u=Math.min(dh,t.dig);t.dig-=u}
   else if(t.phase==='site'){
     const busy=t.pairs.filter(q=>q.left>0);if(!busy.length||t.pairs.some(q=>!(q.left>0)&&!q.wait))return 0;
@@ -198,8 +212,8 @@ export function advance(s,dh){
     let k0=0;for(const [g,l] of legs(t)){const lo=Math.max(k0,Math.min(a,a+dir*x)),hi=Math.min(k0+l,Math.max(a,a+dir*x));if(hi>lo)t.warm-=(hi-lo)/v*rate(s,t,g);k0+=l}
     t.at=clamp(a+dir*x,0,D);s.stats.km+=x;if(q&&Math.abs(t.at-q.at)<1e-4){t.met[q.id]=1;t.ask=q.id;s.say('danger',{id:q.id})}
   }
-  t.h+=u;s.run(u/24);
-  if(t.phase==='dig'&&t.dig<=EPS){t.phase='home';t.window=t.h+99;t.storm=false;t.warm=100;s.say('leaving')}
+  t.h+=u;s.run(u/24);if(open_&&t.h>=t.turn-EPS){t.turned=true;s.say('wind')}
+  if(t.phase==='dig'&&t.dig<=EPS){t.phase='home';t.window=t.turn=t.h+99;t.turned=true;t.more=0;t.storm=false;t.warm=100;s.say('leaving')}
   else if(t.phase==='site'){t.pairs.forEach((q,p)=>{if(q.left!==undefined&&q.left<=EPS&&!q.wait&&q.o)finish(s,p)});if(t.pairs.some(q=>!q.wait&&!(q.left>0)))t.pairs.forEach(q=>{delete q.wait})}
   else if(!t.ask&&t.delay<=EPS){t.delay=0;if(t.phase==='out'&&t.at>=D-1e-4){t.phase='site';t.at=D;st.visits++;st.seen=true;if(t.kit.includes('survey'))st.mapped=true;s.say('there')}else if(t.phase==='home'&&t.at<=1e-4)arrive(s)}
   return u;
@@ -216,17 +230,29 @@ export function settle(s,k){
 }
 /* set off home, from the site or from half way there */
 export function leave(s){
-  const t=s.trip;if(!t||t.ask)return false;if(t.phase==='site'){[0,1].forEach(p=>recall(s,p));const m=margin(s).m;if(m<-5&&!t.free){t.phase='dig';t.dig=48;t.dug=true;s.note('We were caught out, and dug in for two days.');s.say('dig');return true}}
+  const t=s.trip;if(!t||t.ask)return false;if(t.phase==='site'){[0,1].forEach(p=>recall(s,p));if(margin(s).due<-5&&!t.free){t.phase='dig';t.dig=48;t.dug=1;s.note('We were caught out, and dug in for two days.');s.say('dig');return true}}
   else if(t.phase!=='out')return false;t.phase='home';t.delay=0;s.say('leaving');return true;
 }
+/* is it blowing round them now */
+export const blowing=t=>!!t&&!t.free&&(t.phase==='dig'||!!t.turned&&t.h>=t.turn-.01);
+/* caught by a squall: sit it out behind the sled with the stove lit, or indoors if the boiler there is going. It costs a day and a half, and nobody is hurt. */
+export function sitWhy(s){
+  const t=s.trip,fire=t.phase==='site'&&place(s,t.site).fire;if(t.storm)return'This is the big storm, and it will stay for days';if(!t.turned||t.free||t.phase==='dig')return'There is no squall to wait for';
+  const st=nextStorm(s.t,true);if(st&&(st.at-.25-s.t)*24<SIT.h+way(s,t).h)return'The big storm would be here before this one is over';
+  return fire||t.coal>=SIT.coal?'':`The stove needs ${SIT.coal} coal, and you have ${t.coal}`;
+}
+export function sit(s){
+  if(sitWhy(s))return false;const t=s.trip,fire=t.phase==='site'&&place(s,t.site).fire;if(t.phase==='site')[0,1].forEach(p=>recall(s,p));if(!fire)t.coal-=SIT.coal;
+  t.phase='dig';t.dig=SIT.h;t.dug=2;t.inside=fire?1:0;t.delay=0;s.note(fire?'The wind turned on us, so we stayed in by the boiler and sat it out.':'The wind turned on us, so we dug in with the stove and sat it out.');s.say('dig');return true;
+}
 function arrive(s){
-  const t=s.trip,id=t.site,q=place(s,id),over=t.free||t.dug?0:Math.min(t.window-t.h,t.warm/rate(s,t,'site')),p=t.dug?price(s,-6):price(s,over,t),out={site:id,h:t.h,cargo:{...t.cargo},joins:t.joins,folk:t.folk,keeps:t.keeps,finds:t.finds,did:t.did,price:p,hurt:[]};
+  const t=s.trip,id=t.site,q=place(s,id),over=t.free||t.dug?0:Math.min(t.turned?t.turn-t.h:99,t.warm/rate(s,t,'site')),p=t.dug===2||t.free?null:t.dug?price(s,-6):price(s,over,t),out={site:id,h:t.h,cargo:{...t.cargo},joins:t.joins,folk:t.folk,keeps:t.keeps,finds:t.finds,did:t.did,price:p,dug:t.dug||0,inside:!!t.inside,hurt:[]};
   if(p&&p.drop){for(const k in out.cargo){const n=Math.floor(out.cargo[k]*p.drop);if(n){out.cargo[k]-=n;leaveHere(s,id,{[k]:n},n*(k==='rec'?.3:1))}}}
   for(const k in out.cargo)s.gain(k,out.cargo[k]);s.gain('coal',t.coal);s.gain('food',t.food);
-  if(p&&p.n)for(let i=0;i<p.n;i++){const who=t.party[3-i];if(PEOPLE[who]){s.hurt[who]=s.t+p.days;out.hurt.push(who)}else s.ill.push({n:1,until:s.t+p.days})}
+  if(p&&p.n)s.lift-=4*p.n;if(p&&p.n)for(let i=0;i<p.n;i++){const who=t.party[3-i];if(PEOPLE[who]){s.hurt[who]=s.t+p.days;out.hurt.push(who)}else s.ill.push({n:1,until:s.t+p.days})}
   const some=t.joins.filter(j=>!s.people[j]);for(const j of t.joins)s.people[j]={at:'home'};s.pop+=t.folk+some.length;for(const k of t.keeps)if(k&&!s.keeps.includes(k))s.keeps.push(k);
   s.trip=null;s.away=0;s.rest=s.t+.75;s.last=out;const name=SITES[id].n.replace(/^The /,'the ');
-  s.note(t.free?'We came home from Station One, and the wind behind us was warm.':t.dug?`Back from ${name}, two days late.`:out.did.length?`Back from ${name}, ${p?'late and cold':'all well'}.`:`Back from ${name} with nothing but cold feet.`);
+  s.note(t.free?'We came home from Station One, and the wind behind us was warm.':t.dug?`Back from ${name}, two days late${t.dug===2?', and nobody the worse for it':''}.`:out.did.length?`Back from ${name}, ${p?'late and cold':'all well'}.`:`Back from ${name} with nothing but cold feet.`);
   if(t.joins.includes('wren'))s.note('Wren has hung her lamp by the engine. She still checks it every night.');if(t.joins.includes('ilse'))s.note('Ilse walked round our engine twice, said nothing, and asked for a spanner.');if(t.joins.includes('holt'))s.note('Dr Holt is home, with both her patients.');if(t.joins.includes('edda'))s.note('Edda looked at our sky and told us when to expect the wind.');
   if(t.keeps.includes('clock'))s.note('The station clock is on the wall. Ten past four, all day long.');if(t.keeps.includes('lemon'))s.note('The lemon tree has a warm corner now. Nobody is allowed to count the lemons.');
   if(s.flags.choir&&t.folk>=5&&id==='school')s.note('Children on the sled, singing to keep the dogs in step. Half the town came out to the gate.');

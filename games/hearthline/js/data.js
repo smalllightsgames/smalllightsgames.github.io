@@ -29,9 +29,10 @@ export const BUILDINGS={
   accumulator:{n:'Accumulator',store:120,cost:{scrap:35,metal:30},labour:3,group:'Heat',tech:'storage',touch:true,about:'A tank that saves spare heat for a storm. Holds 120.'},
   auxiliary:{n:'Auxiliary boiler',make:40,cost:{wood:10,scrap:40},labour:1.5,group:'Heat',one:true,stage:1,touch:true,soot:true,about:'A second fire: 40 more heat a day. Burns fuel, and its smoke drifts east.'},
   spring:{n:'Spring house',free:40,cost:{wood:30,scrap:20,metal:8},labour:2,group:'Heat',one:true,stage:1,touch:true,where:'spring',about:'Draws 40 heat a day from the hot spring and burns nothing.'},
-  windbreak:{n:'Windbreak',cost:{wood:12},labour:.5,group:'Heat',about:'Shelters three lots to its east. Outdoor crews there keep half speed in a storm.'},
+  windbreak:{n:'Windbreak',cost:{wood:12},labour:.5,group:'Heat',about:'Keeps the wind off three lots to its east. In a storm they need less heat, and outdoor crews there keep half speed.'},
 };
-export const BOILER=[{n:'Boiler, first fire',make:70},{n:'Boiler, second fire',make:170,cost:{wood:30,scrap:50,metal:35},labour:5}];
+export const BOILER=[{n:'Boiler, first fire',make:70},{n:'Boiler, second fire',make:130,cost:{wood:30,scrap:50,metal:35},labour:5},
+  {n:'Boiler, second fire',make:170}];   // the last one is only for towns saved before the storms got harder: nobody loses heat they had
 export const BUILD_ORDER=['main','shelter','house','row','lodge','woodlot','salvage','workshop','trailhead','hall','coalpit','smelter','glasshouse','windbreak','accumulator','auxiliary','spring'];
 
 export const FOODISH=['lodge','glasshouse'];
@@ -41,7 +42,7 @@ export const FIRST=['lodge','glasshouse','coalpit','woodlot','workshop','smelter
 /* Ideas from the workshop. Each one adds something new to do. */
 export const TECH={
   walls:{n:'Framed walls',study:5,rec:0,stage:0,about:'Shelters can become Houses with beds for 12.'},
-  banked:{n:'Banked fires',study:5,rec:0,stage:0,about:'A building can be banked: it uses 60% of the heat and does 75% of the work.'},
+  banked:{n:'Banked fires',study:5,rec:0,stage:0,about:'A building can be banked: it uses 60% of the heat and does 75% of the work. Too cool for people to sleep in through a storm.'},
   coats:{n:'Felt coats',study:5,rec:0,stage:0,about:'Make coats from 16 felt. The party loses warmth at almost half the speed.'},
   rope:{n:'Rope teams',study:8,rec:4,stage:0,about:'Pack a rope, and roofs and broken stairs become rooms you can reach.'},
   lagging:{n:'Lagging',study:9,rec:4,stage:1,about:'Wrap the mains in felt, one for each length. They leak half as much.'},
@@ -59,9 +60,9 @@ export const PEOPLE={
   wren:{n:'Wren',trade:'Scout',home:'Knows the ground: sites arrive half mapped.',trail:'Sees two rooms ahead, and can read the ice.'},
   bram:{n:'Bram',trade:'Hunter',home:'Lodges keep half speed in a storm.',trail:'Turns wolves away.'},
   ilse:{n:'Ilse',trade:'Engineer',home:'Tunes the engine: 10 more heat a day.',trail:'Their pair lights a boiler half an hour faster.'},
-  tomas:{n:'Tomas',trade:'Medic',home:'The sick recover twice as fast.',trail:'Treats one person who would have been hurt.'},
+  tomas:{n:'Tomas',trade:'Medic',home:'The sick recover twice as fast.',trail:'Treats one person who gets hurt, so they lose no days.'},
   holt:{n:'Dr Holt',trade:'Doctor',home:'The sick and the hurt recover twice as fast.',trail:''},
-  edda:{n:'Edda',trade:'Forecaster',home:'Reads the sky: 1 more hour for every trip.',trail:''},
+  edda:{n:'Edda',trade:'Forecaster',home:'Reads the sky: 1 more hour you can be sure of on every trip.',trail:''},
 };
 export const TRAVELLERS=['wren','bram','ilse','tomas'];
 
@@ -74,15 +75,23 @@ export const KITS={
   survey:{n:'Survey gear',w:2,about:'See what every room holds as soon as you arrive.'},
 };
 
-/* The weather is the same for everyone. Days count from 0. Each storm: first day, length in days, lowest temperature. */
+/* The weather is the same for everyone. Days count from 0. Each storm: first day, length in days, lowest temperature,
+   and wind: how much more heat a building needs when nothing shelters it. */
 export const STORMS=[
   {at:5.4,len:1.1,low:-37,n:'Cold snap',small:true},
-  {at:13.3,len:2.2,low:-51,n:'Storm'},
-  {at:22.6,len:2.5,low:-58,n:'Storm'},
-  {at:32.6,len:3.5,low:-74,n:'The Great Front',great:true},
+  {at:13.3,len:2.2,low:-51,wind:.35,n:'Storm'},
+  {at:22.6,len:2.5,low:-58,wind:.5,n:'Storm'},
+  {at:32.6,len:3.5,low:-82,wind:1,n:'The Great Front',great:true},
 ];
 export const CALM=[[0,-17],[4,-20],[9,-22],[16,-25],[25,-29],[32,-32],[37,-28],[60,-26]];
 export const STOP=-49;                  // colder than this, outdoor work stops
+/* What the cold can do to people who are not ready for it.
+   freeze: days without heat in a storm before a workplace freezes. thaw: crew-days to thaw it again.
+   chill: how fast somebody falls ill in a home with no heat, and in a banked one (they are ill at 3). bitter: the same in a storm.
+   offer: with Resolve under this nobody offers to go far, and nobody new stays. stay: under this, people leave until it is better.
+   sick: with more than this share of the town ill, nobody can be spared to go far.
+   floor: what a night on the Hall floor does to Resolve, and how much worse each night after it is. */
+export const HARM={freeze:.5,thaw:2,chill:[2.5,1],bitter:[4,2],offer:40,stay:25,sick:.25,floor:[6,8]};
 
 /* Things that happen in town. when(s) says when. Each choice says what it costs before you pick it. */
 export const EVENTS=[
@@ -135,7 +144,7 @@ export const GOALS=[
   {id:'shop',t:'Build a workshop and learn something',how:'Give the workshop a crew, then open Ideas and choose one.',now:s=>!s.has('workshop')?s.planned('workshop')?'Your crews are building it now. When it is finished, give it a crew.':'':!(s.on('workshop')>0)?'The workshop needs a crew before it can work anything out.':s.idea?'They are working on it.':'Open Ideas and choose what to work out.',ok:s=>Object.keys(s.tech).length>0},
   {id:'hall',t:'Grow to 16 people and raise the Great Hall',how:'People arrive when there are warm beds free and food in the store.',now:s=>s.planned('hall')?'Your crews are building it now.':s.pop>=16?'There are enough of you now. Open Build and choose the Great Hall.':'',ok:s=>s.stage>0},
   {id:'train',t:'Follow the track to the Stopped Train',how:'Three hours on foot. Something there is still barking.',ok:s=>s.sites.train.visits>0},
-  {id:'storm1',t:'Come through the first storm',how:'Tap the dial for the plan. Outdoor work stops, so the food and fuel you have must last.',ok:s=>s.t>15.6},
+  {id:'storm1',t:'Come through the first storm',how:'Tap the dial for the plan. Outdoor work stops, workplaces without heat freeze, and people in cold homes fall ill.',ok:s=>s.t>15.6},
   {id:'halden',t:'Cross the lake to Halden Sanatorium',how:'Twenty-one kilometres. Go with the dogs, and take coal.',ok:s=>s.sites.halden.visits>0},
   {id:'boiler',t:'Give the engine a second fire',how:'Tap the engine to rebuild its boiler. It needs metal, from a smelter or from a trip.',ok:s=>s.boiler>0},
   {id:'keeper',t:'Find the Keeper’s House',how:'The Line had a keeper. Somebody must have known how it worked.',ok:s=>s.sites.keeper.visits>0,skip:s=>s.sites.station.visits>1},

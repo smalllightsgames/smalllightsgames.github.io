@@ -91,7 +91,7 @@ export class TownView{
     const s=this.s,b=q.b,k=1-Math.exp(-dt*1.6),lit=b.type==='engine'?!!s.flags.lit&&!s.heat.cold:!b.left&&(B[b.type].heat?b.near&&b.heat>0&&!s.heat.cold:true),night=U.uNight.value,warm=lit&&(B[b.type].heat||B[b.type].touch||b.type==='engine');
     const asleep=b.heat<=.12&&B[b.type].heat&&b.heat>0;q.win+=((lit?(asleep?.12:b.heat>=1||!B[b.type].heat?1:.55)*(.42+.58*night):0)-q.win)*k;q.snow+=((warm?0:1)-q.snow)*(1-Math.exp(-dt*.7));q.hot+=((lit&&b.type!=='accumulator'?1:b.type==='accumulator'?clamp(s.acc/Math.max(60,s.heat.tank)):0)-q.hot)*k;
     const up=b.left?.1+.86*(1-b.left/b.all):1;q.rise+=(up-q.rise)*(1-Math.exp(-dt*4));let rise=q.rise;if(q.pop){const t=this.w.t-q.pop;if(t>.7)q.pop=0;else rise*=1+Math.sin(t*9)*.09*Math.exp(-t*5)}
-    q.u.uWinAmt.value=q.win;q.u.uSnow.value=q.snow;q.u.uHot.value=q.hot;q.u.uRise.value=rise;
+    q.ice=(q.ice||0)+((b.frozen?1:0)-(q.ice||0))*k;q.u.uFrost.value=q.ice;q.u.uWinAmt.value=q.win;q.u.uSnow.value=q.snow;q.u.uHot.value=q.hot;q.u.uRise.value=rise;
   }
   frame(dt,o){
     const s=this.s,w=this.w;if(!s)return;for(const q of this.things.values())this.settle(q,dt);

@@ -1,6 +1,7 @@
 /* The seven places you can walk to. Each room says how long it takes a pair, what it weighs and what it gives.
    c and r put the room in the cut-open picture (column and row), w is how many columns wide it is.
-   cold: frozen shut. rope: only with a rope. door: you can see in from outside. half: this kit halves the time. */
+   cold: frozen shut. rope: only with a rope. door: you can see in from outside. half: this kit halves the time.
+   window: hours of weather you can be sure of. maybe: how much longer it could hold, which nobody can tell you. */
 export const SITES={
 signal:{n:'The Signal Box',at:[-31,3],T:-22,window:6,dist:'5 km along the track',
   x:'A signal box beside the track, half buried. One lamp is still lit.',
@@ -13,7 +14,7 @@ signal:{n:'The Signal Box',at:[-31,3],T:-22,window:6,dist:'5 km along the track'
     locker:{n:'Tool locker',c:0,r:3,kind:'locker',next:['lamp','coal'],opts:[{t:'Empty it',h:1,load:16,gives:{scrap:16},half:'tools',x:'Wrenches, signal wire, and a tin of very old biscuits.'}]},
     coal:{n:'Coal bunker',c:1,r:3,kind:'coal',next:['bunk','locker'],opts:[{t:'Dig out the coal',h:1.5,load:24,gives:{coal:24},x:'Good black coal, as dry as the day it was tipped.'}]},
   }},
-train:{n:'The Stopped Train',at:[37,-2],T:-28,window:9,dist:'12 km along the track',track:true,
+train:{n:'The Stopped Train',at:[37,-2],T:-28,window:9,maybe:2,dist:'12 km along the track',track:true,
   x:'A second train, folded down the bank where the rails gave way. One carriage has light in it.',
   routes:[{n:'Along the track',legs:[['rails',12]]}],cols:2,
   rooms:{
@@ -27,7 +28,7 @@ train:{n:'The Stopped Train',at:[37,-2],T:-28,window:9,dist:'12 km along the tra
     baggage:{n:'Baggage van',c:1,r:2,kind:'kennel',next:['family','luggage','guard'],opts:[{t:'Open the door that barks',s:'Uses 4 food',h:1.5,food:4,half:'tools',set:'sled',x:'Five dogs and a sled with brass runners. The dogs have decided that you are theirs.'}]},
     guard:{n:'Guard’s van',c:0,r:3,w:2,kind:'guard',next:['luggage','baggage'],opts:[{t:'Read the route book',h:1,load:1,gives:{rec:2},finds:['station','school'],x:'A timetable for stations that are on no map. The last stop is called Station One. A choir was booked to sing there.'}]},
   }},
-halden:{n:'Halden Sanatorium',at:[-4,41],T:-34,window:14,dist:'21 km across the lake',
+halden:{n:'Halden Sanatorium',at:[-4,41],T:-34,window:14,maybe:4,dist:'21 km across the lake',
   x:'Four floors of dark windows above the lake. One chimney is smoking.',
   routes:[{n:'Across the lake',legs:[['pines',9],['lake',12]],danger:'ice'},{n:'Through the pines',legs:[['pines',29]],danger:'wolves'}],cols:3,
   rooms:{
@@ -44,20 +45,20 @@ halden:{n:'Halden Sanatorium',at:[-4,41],T:-34,window:14,dist:'21 km across the 
     cellar:{n:'Cellar',c:1,r:3,kind:'cellar',cold:true,next:['boiler','linen','pipes'],opts:[{t:'Read the night register',h:2,load:1,gives:{rec:3},story:'register',x:'The night nurse wrote down the time for everything. The last line reads: “4:10. Every lamp on the Line went out together. That is not a fault. That is a hand on a switch.”'}]},
     pipes:{n:'Pipe gallery',c:2,r:3,kind:'pipes',next:['cellar','plant'],opts:[{t:'Cut out the copper',s:'The building can never be heated again',h:2,load:30,gives:{metal:30},half:'tools',kill:true,x:'It comes away in long bright lengths. Behind you the building ticks as it cools.'}]},
   }},
-weather:{n:'Weather Station 9',at:[-19,-33],T:-33,window:9,dist:'14 km, up on the ridge',
+weather:{n:'Weather Station 9',at:[-19,-33],T:-33,window:9,maybe:3,dist:'14 km, up on the ridge',
   x:'A hut full of instruments on a bare ridge. A voice on the radio reads the forecast every evening, to nobody.',
   routes:[{n:'Up the ridge',legs:[['pines',6],['ridge',8]],danger:'cornice'}],cols:2,
   rooms:{
     deck:{n:'Instrument deck',c:0,r:0,w:2,kind:'deck',rope:true,door:true,next:['radio','chart'],opts:[{t:'Clear the ice and take readings',h:1,gives:{rec:4},load:1,finds:['keeper','school'],x:'You can see sixty kilometres. One of the lights out there is not ours.'}]},
     radio:{n:'Radio room',c:0,r:1,kind:'radio',door:true,next:['deck','chart','bunk'],opts:[
       {t:'Ask her to come home with you',h:.5,joins:'edda',x:'Edda has read the weather to an empty room for six years. She turns off the set, then turns it back on and leaves it running.'},
-      {t:'Leave her food and fuel, so she can carry on',s:'Uses 8 food and 6 coal. Forecasts reach 7 days, and every trip gets 2 more hours',h:.5,food:8,coal:6,set:'eddaStays',x:'“Somebody ought to listen to it,” says Edda. Now somebody will. She reads you tomorrow’s wind before you go.'}]},
+      {t:'Leave her food and fuel, so she can carry on',s:'Uses 8 food and 6 coal. Forecasts reach 7 days, and every trip gets 2 more hours you can be sure of',h:.5,food:8,coal:6,set:'eddaStays',x:'“Somebody ought to listen to it,” says Edda. Now somebody will. She reads you tomorrow’s wind before you go.'}]},
     chart:{n:'Chart room',c:1,r:1,kind:'chart',door:true,next:['deck','radio','battery'],opts:[{t:'Roll up the charts',h:1.5,load:3,gives:{rec:8},x:'Seventy winters, one sheet for each. Every one a little colder than the last, until the final two.'}]},
     bunk:{n:'Bunks',c:0,r:2,kind:'bunks',next:['radio','shed'],opts:[{t:'Take the spare bedding',h:1,load:8,gives:{felt:8},x:'Four bunks, three of them never slept in.'}]},
     battery:{n:'Battery store',c:1,r:2,kind:'battery',next:['chart','shed'],opts:[{t:'Load the old cells',h:1.5,load:30,gives:{scrap:22,metal:8},half:'tools',x:'Dead for decades and still heavier than they look.'}]},
     shed:{n:'Generator shed',c:0,r:3,w:2,kind:'generator',cold:true,next:['bunk','battery'],opts:[{t:'Take the spare generator',h:1.5,load:28,gives:{metal:22,scrap:6},x:'Wrapped in oilcloth, never used. Somebody was saving it.'}]},
   }},
-school:{n:'The Choir School',at:[25,34],T:-31,window:10.5,dist:'17 km, on the edge of the old town',
+school:{n:'The Choir School',at:[25,34],T:-31,window:10.5,maybe:3,dist:'17 km, on the edge of the old town',
   x:'Music on the radio at dusk, always the same hymn, always one voice short.',
   routes:[{n:'By the frozen canal',legs:[['pines',5],['lake',5],['street',7]],danger:'ice'},{n:'Over the bridges',legs:[['pines',6],['street',14]]}],cols:3,
   rooms:{
@@ -72,7 +73,7 @@ school:{n:'The Choir School',at:[25,34],T:-31,window:10.5,dist:'17 km, on the ed
        then:[{t:'Bring the other four and Miss Pell',s:'Needs the sled',h:.5,load:58,sled:true,people:5,set:'choirRest',x:'“Nine days,” says Miss Pell. “I had put twelve.” Everyone is coming home.'}]}]},
     kitchen:{n:'Kitchen',c:2,r:2,kind:'kitchen',next:['chapel','children'],opts:[{t:'Load the store cupboard',h:1,load:20,gives:{food:20},x:'Oats, salt and a jar of sugar hidden behind the flour.'}]},
   }},
-keeper:{n:'The Keeper’s House',at:[30,-31],T:-36,window:12,dist:'23 km, over the high pass',
+keeper:{n:'The Keeper’s House',at:[30,-31],T:-36,window:12,maybe:4,dist:'23 km, over the high pass',
   x:'A house with a lamp gallery, built where you can see the whole Line. Nobody has lit it for seventy years.',
   routes:[{n:'Over the pass',legs:[['pines',13],['ridge',10]],danger:'cornice'},{n:'Round by the valley',legs:[['pines',31]],danger:'wolves'}],cols:2,
   rooms:{
@@ -85,7 +86,7 @@ keeper:{n:'The Keeper’s House',at:[30,-31],T:-36,window:12,dist:'23 km, over t
     porch:{n:'Glass porch',c:1,r:2,kind:'porch',door:true,next:['bedroom','kitchen','valves'],opts:[{t:'Bring the lemon tree',h:1,load:14,keep:'lemon',x:'One lemon tree in a copper pot, alive against all reason. The pot stands on the last warm stone in the hills.'}]},
     valves:{n:'Valve cellar',c:0,r:3,w:2,kind:'valves',cold:true,next:['kitchen','porch'],opts:[{t:'Find the valve manual',h:2,load:2,gives:{rec:4},set:'manual',x:'How to run a station at half heat, or less. Across every page somebody has stamped: NOT TO BE USED.'}]},
   }},
-station:{n:'Station One',at:[52,4],T:-30,window:11,dist:'18 km, at the end of the track',track:true,
+station:{n:'Station One',at:[52,4],T:-30,window:11,maybe:3,dist:'18 km, at the end of the track',track:true,
   x:'The first station of the Line. A cathedral of pipes, seventy years cold.',
   routes:[{n:'Along the track',legs:[['rails',18]]}],cols:3,
   rooms:{

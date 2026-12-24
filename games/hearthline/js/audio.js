@@ -2,6 +2,7 @@
    Three layers: weather and engine that never stop, short sounds when something happens, and music that
    comes and goes. The music gives way as a storm comes near, and it stops while the storm is here. */
 import {nextStorm} from './sim.js';
+import {blowing} from './trip.js';
 const SR=32000,TAU=Math.PI*2,hz=m=>440*2**((m-69)/12),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,seed=n=>{sd=n*7919+13},roll=Math.random;
 const mk=s=>new Float32Array(Math.ceil(s*SR));
@@ -156,7 +157,7 @@ export class Sound{
 
   /* ---- what the place sounds like. Called a few times a second ---- */
   mood({s,mode,speed=1,wait}){
-    if(!this.ctx)return;this.s=s;const st=s.thaw?0:s.storm,out=mode==='trail',at=mode==='site',town=mode==='town'||mode==='title',t=s.trip,lit=!!s.flags.lit&&!s.heat.cold,dig=t&&t.phase==='dig',gale=Math.max(st,dig?1:0);
+    if(!this.ctx)return;this.s=s;const st=s.thaw?0:s.storm,out=mode==='trail',at=mode==='site',town=mode==='town'||mode==='title',t=s.trip,lit=!!s.flags.lit&&!s.heat.cold,dig=t&&t.phase==='dig',gale=Math.max(st,(out||at)&&blowing(t)?at?.7:1:0);
     /* gusts: a slow wander with a mind of its own */
     this.gv=(this.gv||0)*.86+(roll()-.5)*.13;this.gust=clamp(this.gust+this.gv*.5+(.5-this.gust)*.02);const g=this.gust,W=(town?.055:out?.13:.115)*(s.thaw>.5?.5:1)+gale*(at?.2:.42);
     this.to('wind.g',W*(.5+g),.7);this.to('wind.f',lerp(300,620,g)+gale*260,.8);this.to('wire.g',(gale*.16+(out?.02:0))*g*g,.5);this.to('wire.f',820+g*420,.9);this.to('wire2.g',gale*.09*(1-g),.6);this.to('wire2.f',1300+g*500,.9);

@@ -2,7 +2,7 @@
 import {T,U,paint,mesh,Shape,SNOW,v3,reseed,rnd} from './gfx.js';
 import {M} from './world.js';
 import {SITES,DANGERS} from './sites.js';
-import {legs,length} from './trip.js';
+import {legs,length,blowing} from './trip.js';
 import {Backdrop,hills} from './backdrop.js';
 
 const SPAN=46,WHO={wren:2,bram:5,ilse:4,tomas:1,v:0},clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -67,10 +67,10 @@ export class TrailScene{
     const L=[this.lampAt[0]*Math.sign(f||1),1+yy(0),this.lampAt[1]+.45];this.glow.position.set(L[0],L[1]-.3,L[2]);this.glow.quaternion.copy(this.cam.quaternion);for(const m of this.mats){m.u.uLamp.value.set(L[0],L[1]+.25,L[2],.62*(.95+.05*Math.sin(this.t*8)))}
     const wv=t.ask==='wolves'||(DANGERS[SITES[t.site].routes[t.route].danger]===DANGERS.wolves&&t.phase==='home'&&!t.met.wolves&&t.at<length(t)*.75);this.kW=(this.kW||0)+((wv?1:0)-(this.kW||0))*Math.min(1,dt*1.2);this.wolves.forEach((m,i)=>{m.visible=this.kW>.03;const x=-7+i*2.3+Math.sin(this.t*.4+i)*.7;m.position.set(x,this.h(wrap(x+this.go),-2.6)-.6+this.kW*.58,-2.3-(i%3)*.7);m.rotation.y=Math.sin(this.t*.4+i)>0?0:Math.PI});
     /* light and camera */
-    U.uTime.value=(w.t+=dt);w.setLight(this.hour??19,Math.max(s.storm*.5,up*.28));U.uGlowAmt.value=0;this.sun.color.copy(w.sun.color);this.sun.intensity=w.sun.intensity*.75;U.uHazeNear.value=60;U.uHazeFar.value=190;
+    const G=this.gale=(this.gale??(blowing(t)?1:0))+((blowing(t)?1:0)-(this.gale||0))*Math.min(1,dt*.7);w.storm_=G;U.uTime.value=(w.t+=dt);w.setLight(this.hour??19,Math.max(s.storm*.5,up*.28,G*.9));U.uGlowAmt.value=0;this.sun.color.copy(w.sun.color);this.sun.intensity=w.sun.intensity*.75;U.uHazeNear.value=60-G*50;U.uHazeFar.value=190-G*145;
     const c=this.cam,p=this.pads,W=w.w,H=w.h,fw=Math.max(140,W-p.l-p.r),fh=Math.max(140,H-p.t-p.b),tan=Math.tan(c.fov*Math.PI/360),d=Math.max(8.4/(2*tan*(W/H))*(W/fw),6.4/(2*tan)*(H/fh));c.aspect=W/H;c.setViewOffset(W,H,(p.r-p.l)/2,(p.b-p.t)/2,W,H);c.position.set(0,1.75+d*.16,d);c.lookAt(0,1.75,0);c.updateProjectionMatrix();c.updateMatrixWorld();
     const v=v3(0,0,-70).project(c);this.sky.set(w,W/H,clamp(v.y*.5+.5,.1,.8));this.sky.u.uSlide.value=this.go*.002;
-    w.fall.uMid.value.set(0,4,d*.35);const D=w.fall.uDrift.value,gl2=w.fall.uGale.value;D.x+=dt*(.5+gl2*9)-dx*.9;D.y-=dt*(.8+gl2*3);w.fall.uAmt.value=.35+up*.4;
+    w.fall.uMid.value.set(0,4,d*.35);const D=w.fall.uDrift.value,gl2=w.fall.uGale.value;D.x+=dt*(.5+gl2*9)-dx*.9;D.y-=dt*(.8+gl2*3);w.fall.uAmt.value=Math.min(1,.35+up*.4+G*.65);
     w.r.render(this.scene,c);
   }
 }

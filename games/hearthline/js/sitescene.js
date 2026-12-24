@@ -4,7 +4,7 @@ import {T,U,paint,mesh,Shape,SNOW,hue,v3,reseed,rnd} from './gfx.js';
 import {M} from './world.js';
 import {SITES} from './sites.js';
 import {ROOMS,RW,RH,RD,room} from './rooms.js';
-import {place as standing,open,known,frozen,searched} from './trip.js';
+import {place as standing,open,known,frozen,searched,blowing} from './trip.js';
 import {Backdrop,hills} from './backdrop.js';
 
 const WALL=.16,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -21,7 +21,7 @@ export class SiteScene{
   }
   build(s,id){
     this.dispose();this.id=id;const q=SITES[id],R=q.rooms;this.rows=Math.max(...Object.values(R).map(r=>r.r))+1;this.cols=q.cols;
-    if(!this.sky)this.sky=new Backdrop();this.scene.add(this.sky.m);
+    if(!this.sky){this.sky=new Backdrop();const f=this.snow=new T.Mesh(this.w.snow.geometry,this.w.snow.material);f.frustumCulled=false;f.renderOrder=20;f.userData.keep=1;f.visible=false}this.scene.add(this.sky.m,this.snow);
     const sun=this.sun=new T.DirectionalLight('#9fb8ff',1.1);sun.position.set(-6,14,12);this.scene.add(sun,sun.target);
     /* rooms */
     for(const k in R){this.makeRoom(s,k)}
@@ -84,7 +84,7 @@ export class SiteScene{
   }
   frame(dt,s){
     this.t+=dt;const id=this.id,t=s.trip;if(!t)return;const st=standing(s,id),lit=id==='station'?st.lit:st.fire,k=1-Math.exp(-dt*3);this.sledMesh.visible=t.sled;this.pups.forEach((d,i)=>{d.visible=t.sled;d.position.y=this.h(d.position.x)+.02+Math.max(0,Math.sin(this.t*2+i*2.3)-.8)*.2});
-    const where=t.pairs.map(p=>p.room&&p.room!=='pile'?p.room:null);
+    const R=SITES[id].rooms,hot=t.phase==='dig'&&Object.keys(R).find(k=>R[k].opts.some(o=>o.fire||o.burner)),where=t.pairs.map(p=>hot?hot:p.room&&p.room!=='pile'?p.room:null);
     this.pairs.forEach((p,i)=>{
       const g=where[i]&&this.rooms.get(where[i]),same=where[0]&&where[0]===where[1],tx=g?g.p.x+(g.p.W>4?-.6:.12)+(same?(i?.7:-.7):0):this.doorX+.1+i*.75,ty=g?g.p.y+.03:this.h(this.doorX)+.02,tz=g?.62:1.9-i*.3,key=where[i]||'out';
       if(p.key!==key){p.key=key;p.gone=.001}if(p.gone){p.gone+=dt*3.2;p.k=p.gone<1?1-p.gone:p.gone-1;if(p.gone>=1&&!p.moved){p.x=tx;p.y=ty;p.z=tz;p.moved=1}if(p.gone>=2){p.gone=0;p.moved=0;p.k=1}}else{p.x=tx;p.y=ty;p.z=tz}
@@ -104,7 +104,9 @@ export class SiteScene{
   toScreen(k){const g=this.rooms.get(k);if(!g)return null;const v=v3(g.p.x,g.p.y,RD/2).project(this.cam),u=v3(g.p.x,g.p.y+RH,RD/2).project(this.cam),a=v3(g.p.x-g.p.W/2,g.p.y,RD/2).project(this.cam),b=v3(g.p.x+g.p.W/2,g.p.y,RD/2).project(this.cam),w=this.w.w,h=this.w.h;return{x:(v.x*.5+.5)*w,y:(-u.y*.5+.5)*h,b:(-v.y*.5+.5)*h,l:(a.x*.5+.5)*w,r:(b.x*.5+.5)*w}}
   pick(px,py){let best=null;for(const k of this.rooms.keys()){const q=this.toScreen(k);if(px>=q.l&&px<=q.r&&py>=q.y&&py<=q.b)best=k}return best}
   render(dt,s){
-    const w=this.w;this.frame(dt,s);U.uTime.value=(w.t+=dt);U.uGlowAmt.value=0;w.setLight(this.hour??19,Math.min(.25,s.storm));U.uGlowAmt.value=0;this.sun.color.copy(w.sun.color);this.sun.intensity=w.sun.intensity*.7;U.uHazeNear.value=70;U.uHazeFar.value=190;
-    this.frameCam(w.w,w.h);const v=v3(0,0,-60).project(this.cam);this.sky.set(w,w.w/w.h,clamp(v.y*.5+.5,.1,.8));let n=0;for(const g of this.rooms.values())n+=g.lamp;this.spill.uK.value+=(Math.min(.5,n*.12)-this.spill.uK.value)*.05;w.r.render(this.scene,this.cam);
+    const w=this.w,b=blowing(s.trip)?1:0,G=this.gale=(this.gale??b)+(b-(this.gale??b))*Math.min(1,dt*.7);w.storm_=G;this.frame(dt,s);U.uTime.value=(w.t+=dt);U.uGlowAmt.value=0;w.setLight(this.hour??19,Math.max(Math.min(.25,s.storm),G*.8));U.uGlowAmt.value=0;this.sun.color.copy(w.sun.color);this.sun.intensity=w.sun.intensity*.7;U.uHazeNear.value=70;U.uHazeFar.value=190;
+    this.frameCam(w.w,w.h);const v=v3(0,0,-60).project(this.cam);this.sky.set(w,w.w/w.h,clamp(v.y*.5+.5,.1,.8));let n=0;for(const g of this.rooms.values())n+=g.lamp;this.spill.uK.value+=(Math.min(.5,n*.12)-this.spill.uK.value)*.05;
+    this.snow.visible=G>.02;if(this.snow.visible){const F=w.fall,D=F.uDrift.value;F.uMid.value.set(0,this.box.cy,13);D.x+=dt*(.5+G*11);D.y-=dt*(.8+G*3);F.uAmt.value=G*.8}
+    w.r.render(this.scene,this.cam);
   }
 }
