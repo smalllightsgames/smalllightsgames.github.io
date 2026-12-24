@@ -1,6 +1,6 @@
 # Small Lights
 
-Eight free little games to play in your browser, on a phone or a computer.
+Nine free little games to play in your browser, on a phone or a computer.
 
 **[Play them here](https://smalllightsgames.github.io/)**
 

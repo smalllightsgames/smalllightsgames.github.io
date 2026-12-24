@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Small Lights</title>
-<meta name="claude:search" content="Small Lights is a home for a set of free browser games. Eight games, one of them a chess trainer, sit behind the lit windows of a building at dusk: tap a window and the game opens on the same page, on a phone or a computer. Also: indie arcade, games portal, games hub.">
-<meta name="description" content="Eight free games you can play in your browser, on a phone or a computer. Nothing to install.">
+<meta name="claude:search" content="Small Lights is a home for a set of free browser games. Nine games, one of them a chess trainer, sit behind the lit windows of a building at dusk: tap a window and the game opens on the same page, on a phone or a computer. Also: indie arcade, games portal, games hub.">
+<meta name="description" content="Nine free games you can play in your browser, on a phone or a computer. Nothing to install.">
 <meta name="theme-color" content="#1f6470">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -52,7 +52,7 @@ h1{font-size:clamp(44px,13.4vw,124px);color:var(--lamp);line-height:.86;text-sha
     <path fill="#a75a60" d="M0 400v-62h70v-44h64v58h50v-28h76v40h110v36h200v-52h74v-30h60v46h56v-62h58v40h82v58z"/>
     <g fill="#ffd58c"><path d="M92 306h9v12h-9zM112 306h9v12h-9zM92 328h9v12h-9zM204 336h9v11h-9zM782 316h9v12h-9zM800 338h9v12h-9zM664 330h9v12h-9zM602 332h9v12h-9z"/></g>
   </svg>
-  <p>Eight little games, free to play right here<br><a class="add" href="#add">Add it to your Home Screen</a></p>
+  <p>Nine little games, free to play right here<br><a class="add" href="#add">Add it to your Home Screen</a></p>
   <button class="snd" id="snd" type="button" aria-label="Sound"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400"/><path class="no" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></button>
   <div class="sign"><h1>Small Lights</h1>
     <svg preserveAspectRatio="none" viewBox="0 0 640 30" aria-hidden="true"><path fill="none" stroke="#4b2426" stroke-width="4" d="M0 2h640M0 30 40 2l40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28 40-28 40 28"/></svg>
@@ -73,8 +73,7 @@ h1{font-size:clamp(44px,13.4vw,124px);color:var(--lamp);line-height:.86;text-sha
 .pipe{position:absolute;top:36px;bottom:0;left:calc(138px + (100% - 232px)*2/3);width:12px;margin-left:-6px;background:linear-gradient(90deg,#3f7f88 0 3px,#2b6670 3px 8px,#1a4a53 8px);box-shadow:5px 0 0 #0a2a3166}
 .pipe::before{content:"";position:absolute;left:-7px;top:0;width:26px;height:20px;background:linear-gradient(#3f7f88 0 5px,#2b6670 5px);clip-path:polygon(0 0,100% 0,100% 45%,76% 100%,24% 100%,0 45%)}
 .pipe::after{content:"";position:absolute;inset:0 -4px;background:repeating-linear-gradient(#0000 0 150px,#3f7f88 150px 153px,#235f69 153px 160px)}
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:74px 44px;padding:36px 72px 0;--side:72px}
-.win:nth-last-child(-n+3){padding-bottom:62px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:74px 44px;padding:36px 72px 0;--side:72px}
 .win{text-decoration:none;display:block;position:relative;isolation:isolate}
 /* a stone ledge across the building at each floor */
 .course{position:absolute;left:calc(-1*var(--side));right:calc(-1*var(--side));bottom:-32px;height:15px;background:linear-gradient(#3f7f88 0 3px,#2b6670 3px 10px,#0a2a31a0 10px)}
@@ -102,10 +101,11 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-row
 @media(max-width:700px){.house{margin:0 9px;background-size:100% 22px,100% 22px,12px 44px,12px 44px,276px 127.5px,auto}.house::before{margin:0 -9px}
   nav{gap:60px 22px;padding:14px 16px 0;--side:16px}.glass{border-width:5px;border-bottom-width:6px}.pane{stroke-width:3px}.pane .shade{stroke-width:3px;transform:translate(2px,3px)}.glass::after{box-shadow:inset 5px 7px 0 #06141a59,inset 0 -3px 0 #06141a33}
   .sill{margin:0 -7px;height:11px;border-bottom-width:3px;box-shadow:0 5px 0 #0a2a3180}.sill::before,.sill::after{top:11px;left:9px;width:8px;height:9px}.sill::after{left:auto;right:9px}.win b{margin-top:19px}.course{bottom:-26px;height:12px;background:linear-gradient(#3f7f88 0 2px,#2b6670 2px 8px,#0a2a31a0 8px)}.pipe{display:none}}
-@media(max-width:640px){nav{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto)}.win:nth-last-child(-n+3){padding-bottom:0}.course.low{display:block}}
-.door{position:relative;min-height:300px}
-.door svg{position:absolute;inset:0;width:100%;height:100%}
-@media(max-width:640px){.door{grid-column:1/-1}}
+@media(max-width:640px){nav{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto)}}
+/* the door has the ground floor to itself. On a phone it stands next to the last window. */
+.door{position:relative;height:300px;grid-column:1/-1}
+.door svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+@media(max-width:640px){.door{height:auto;grid-column:auto}.tubs{display:none}.win:nth-last-child(2){padding-bottom:46px}.course.low{display:block}}
 
 /* The opening. "off" is a window that hasn't come on yet, "night" is the whole street before the sign lights up. */
 nav{position:relative;z-index:1}
@@ -241,10 +241,11 @@ const GAMES=[
  ['stonesong','Stonesong','Buy singing stones and line up their beats. When they ring together, chords multiply everything.'],
  ['weather-terrarium','Weather Terrarium','A garden in a jar that shares your sky. When it rains on you, it rains in there too.'],
  ['deep-lantern','Deep Lantern','Your light is your life. Eat plankton to keep glowing, and stay clear of the jellyfish.'],
- ['luft','Luft','Chess with a coach who shows you why. Puzzles, lessons and bots that start gentle and grow with you.']];
+ ['luft','Luft','Chess with a coach who shows you why. Puzzles, lessons and bots that start gentle and grow with you.'],
+ ['flip-tower','Flip Tower','Dash from wall to wall and smash down through the floors. Don’t stop: the ceiling is coming after you.']];
 const WIRE=`<svg viewBox="0 0 60 118" aria-hidden="true"><path d="M30 0v62" stroke="#6b7d74" stroke-width="2.6"/><path d="M24 60h12v13H24z" fill="#a5793f"/><path d="M24 64h12M24 68.500h12" stroke="#7a5526" stroke-width="1.800"/><path d="M25 73h10c0 5 8 9 8 19a13 13 0 0 1-26 0c0-10 8-14 8-19z" fill="#31474a"/><path d="M26 90l2-9 2 7 2-7 2 9" fill="none" stroke="#7d8f86" stroke-width="1.500" stroke-linejoin="round"/><path d="M21 88c0-4 2-6 4-8" fill="none" stroke="#6f8a88" stroke-width="2" stroke-linecap="round"/>
   <g class="lit"><circle cx="30" cy="91" r="40" fill="url(#bulbglow)"/><path d="M25 73h10c0 5 8 9 8 19a13 13 0 0 1-26 0c0-10 8-14 8-19z" fill="#fff8df" stroke="#ffc861" stroke-width="1.500"/><path d="M26 90l2-9 2 7 2-7 2 9" fill="none" stroke="#f08a2c" stroke-width="2" stroke-linejoin="round"/></g></svg>`;
-const DOOR=`<div class="door" aria-hidden="true"><svg viewBox="0 0 200 330" preserveAspectRatio="xMidYMax meet"><circle cx="100" cy="58" r="34" fill="#ffd68a" opacity=".12"/><circle cx="100" cy="58" r="23" fill="#ffd68a" opacity=".2"/><path d="M100 92V72" stroke="#e9b48c" stroke-width="5"/><path d="M88 70h24v6H88z" fill="#e9b48c"/><circle cx="100" cy="57" r="14" fill="#ffe6ad"/><path d="M26 330V118h148v212z" fill="#e9b48c"/><path d="M38 330V130h124v200z" fill="#8f2f35"/><path d="M38 130h124v34H38z" fill="#ffd98a"/><path d="M79 130v34M121 130v34M38 164h124" stroke="#e9b48c" stroke-width="5"/><path d="M52 182h40v52H52zM108 182h40v52h-40zM52 250h40v56H52zM108 250h40v56h-40z" fill="#752429"/><path d="M52 182h40v5H52zM108 182h40v5h-40zM52 250h40v5H52zM108 250h40v5h-40z" fill="#5b1a20"/><circle cx="150" cy="243" r="5.5" fill="#ffcf5c"/><path d="M84 239h32v7H84z" fill="#ffcf5c"/><path d="M20 92h160l12 34H8z" fill="#ff7657"/><path d="M52 92h32l-5 34H42zM116 92h32l10 34h-37z" fill="#fff0d2"/><path d="M8 126a17 17 0 0 0 34 0zM79 126a21 17 0 0 0 42 0zM158 126a17 17 0 0 0 34 0z" fill="#ff7657"/><path d="M42 126a18.500 17 0 0 0 37 0zM121 126a18.500 17 0 0 0 37 0z" fill="#fff0d2"/><path d="M14 316h172v14H14z" fill="#355a60"/><path d="M14 316h172v4H14z" fill="#54797d"/></svg></div>`;
+const door=()=>`<div class="door" aria-hidden="true"><svg viewBox="0 0 200 330" preserveAspectRatio="xMidYMax meet"><circle cx="100" cy="58" r="34" fill="#ffd68a" opacity=".12"/><circle cx="100" cy="58" r="23" fill="#ffd68a" opacity=".2"/><path d="M100 92V72" stroke="#e9b48c" stroke-width="5"/><path d="M88 70h24v6H88z" fill="#e9b48c"/><circle cx="100" cy="57" r="14" fill="#ffe6ad"/><path d="M26 330V118h148v212z" fill="#e9b48c"/><path d="M38 330V130h124v200z" fill="#8f2f35"/><path d="M38 130h124v34H38z" fill="#ffd98a"/><path d="M79 130v34M121 130v34M38 164h124" stroke="#e9b48c" stroke-width="5"/><path d="M52 182h40v52H52zM108 182h40v52h-40zM52 250h40v56H52zM108 250h40v56h-40z" fill="#752429"/><path d="M52 182h40v5H52zM108 182h40v5h-40zM52 250h40v5H52zM108 250h40v5h-40z" fill="#5b1a20"/><circle cx="150" cy="243" r="5.5" fill="#ffcf5c"/><path d="M84 239h32v7H84z" fill="#ffcf5c"/><path d="M20 92h160l12 34H8z" fill="#ff7657"/><path d="M52 92h32l-5 34H42zM116 92h32l10 34h-37z" fill="#fff0d2"/><path d="M8 126a17 17 0 0 0 34 0zM79 126a21 17 0 0 0 42 0zM158 126a17 17 0 0 0 34 0z" fill="#ff7657"/><path d="M42 126a18.500 17 0 0 0 37 0zM121 126a18.500 17 0 0 0 37 0z" fill="#fff0d2"/><path d="M14 316h172v14H14z" fill="#355a60"/><path d="M14 316h172v4H14z" fill="#54797d"/><g class="tubs" transform="translate(0 -88) scale(1.29)">${pot(-26,'#ff7657')}${pot(178,'#ffd98a')}</g></svg></div>`;
 /* The windows. Bars go across the top only, so they don't get in the way of the picture. */
 const BARS={sash:'M-9 55H309M100-9V55M200-9V55',arch:'M-9 55H309M112 55 80-9M188 55 220-9'};
 const pane=k=>`<svg class="pane" viewBox="0 0 300 324" preserveAspectRatio="none" aria-hidden="true"><path class="shine" d="M34-4H92L36 53H-22zM112-4H128L72 53H56zM232-4H290L234 53H176z"/><path class="shade" d="${BARS[k]}"/><path d="${BARS[k]}"/></svg>`;
@@ -270,7 +271,7 @@ const prop=i=>{
   const id=order[i][0],free=j=>!FULL.right.includes(order[j][0]),p=i===[2,4,6].find(free)?cat:(!FULL.left.includes(id)&&LEFT[i])||(free(i)&&RIGHT[i])||'';
   return p&&`<svg class="prop" viewBox="0 0 300 324" aria-hidden="true">${p}</svg>`;
 };
-const COURSES=[1,2,3,4].map(r=>`<span class="course${r>2?' low':''}" style="grid-area:${r}/1/${r+1}/-1"></span>`).join('');
+const COURSES=[1,2,3,4].map(r=>`<span class="course${r>3?' low':''}" style="grid-area:${r}/1/${r+1}/-1"></span>`).join('');
 const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let now='',frame=null,y=0;
 
@@ -315,7 +316,7 @@ function shuffle(){
 }
 function draw(dark){
   const last=get('sl-last');
-  $('wins').innerHTML=COURSES+order.map(([id,n,d],i)=>`<a class="win${i%2?' arch':''}${dark?' off':''}" href="#${id}"><span class="glass"><img src="art/${id}.jpg" srcset="art/${id}-480.webp 480w,art/${id}.webp 960w" sizes="(max-width:640px) 40vw,(max-width:1100px) 30vw,330px" alt="" width="480" height="518">${dark?`<span class="lamp"></span><span class="bulb" style="--s:${(2.2+Math.random()*1.3).toFixed(2)}s;--d:-${(Math.random()*5).toFixed(2)}s">${WIRE}</span>`:''}${pane(i%2?'arch':'sash')}</span><span class="sill"></span>${over(i%2)}${prop(i)}${id===last?'<i>Last played</i>':''}<b>${n}</b><span class="t">${d}</span></a>`).join('')+DOOR;
+  $('wins').innerHTML=COURSES+order.map(([id,n,d],i)=>`<a class="win${i%2?' arch':''}${dark?' off':''}" href="#${id}"><span class="glass"><img src="art/${id}.jpg" srcset="art/${id}-480.webp 480w,art/${id}.webp 960w" sizes="(max-width:640px) 40vw,(max-width:1100px) 30vw,330px" alt="" width="480" height="518">${dark?`<span class="lamp"></span><span class="bulb" style="--s:${(2.2+Math.random()*1.3).toFixed(2)}s;--d:-${(Math.random()*5).toFixed(2)}s">${WIRE}</span>`:''}${pane(i%2?'arch':'sash')}</span><span class="sill"></span>${over(i%2)}${prop(i)}${id===last?'<i>Last played</i>':''}<b>${n}</b><span class="t">${d}</span></a>`).join('')+door();
 }
 function route(){
   const id=location.hash.slice(1),g=GAMES.find(g=>g[0]===id);
@@ -342,7 +343,7 @@ if(navigator.standalone)document.querySelectorAll('.add').forEach(e=>e.hidden=tr
 
 /* Sound. It is all made here with Web Audio, so there are no sound files. Each game has its own note,
    so a new order of windows plays a new little tune. */
-const AC=window.AudioContext||window.webkitAudioContext,SCALE=[293.66,369.99,440,329.63,587.33,493.88,659.26,739.99];
+const AC=window.AudioContext||window.webkitAudioContext,SCALE=[293.66,369.99,440,329.63,587.33,493.88,659.26,739.99,880];
 let ac=null,bus=null,room,noise,rest=0,sound=get('sl-sound')!=='off';
 const pitch=id=>SCALE[GAMES.findIndex(g=>g[0]===id)%SCALE.length];
 function wake(){
@@ -533,7 +534,8 @@ function lightsUp(){
 let grip=null,handled=-1e4;
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),y0=y=>`translateY(${y.toFixed(1)}px)`;
 function placeRope(house){
-  const w=$('wins').querySelectorAll('.win'),a=w[0],b=w[1],z=w[w.length-1],sill=z.querySelector('.sill'),nav=$('wins');
+  /* it ends beside the lowest window that has another on its left, so the words next to it never cover the door */
+  const w=[...$('wins').querySelectorAll('.win')],a=w[0],b=w[1],z=w.filter(e=>e.offsetLeft>a.offsetLeft).pop()||w[w.length-1],sill=z.querySelector('.sill'),nav=$('wins');
   const x=nav.offsetLeft+(b.offsetTop===a.offsetTop?(a.offsetLeft+a.offsetWidth+b.offsetLeft)/2:a.offsetLeft/2),y=nav.offsetTop+z.offsetTop+sill.offsetTop+sill.offsetHeight+88,h=house.getBoundingClientRect();
   $('cord').style.setProperty('--x',x+'px');$('cord').style.setProperty('--y',y-38+'px');
   $('dark').style.setProperty('--x',h.left+x+'px');$('dark').style.setProperty('--y',h.top+y+'px');
