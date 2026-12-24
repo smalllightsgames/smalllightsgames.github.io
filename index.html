@@ -360,14 +360,14 @@ function chord(t){[146.83,220,293.66,369.99,440].forEach((f,i)=>tone(t+i*.018,f,
 /* The quiet hum of the lights. It grows as the windows come on and stays until a game is opened.
    It goes straight out, not through the squeezer, so the notes don't make it pump. */
 let drone=null;
-const HUM=.05;
+const HUM=.021;
 function hang(){
   if(drone)return drone;
   const out=ac.createGain(),mix=ac.createGain(),low=ac.createBiquadFilter(),all=[];out.gain.value=0;low.type='highpass';low.frequency.value=190;mix.connect(low);low.connect(out);out.connect(ac.destination);
   const osc=(type,f,to)=>{const o=ac.createOscillator();o.type=type;o.frequency.value=f;o.connect(to);o.start();all.push(o)};
   const via=(type,f,q,vol)=>{const b=ac.createBiquadFilter(),g=ac.createGain();b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.value=vol;b.connect(g);g.connect(mix);return b};
-  osc('sawtooth',100,via('lowpass',900,.4,.85));osc('sawtooth',100,via('bandpass',1100,.7,1.25));
-  const soft=ac.createGain();soft.gain.value=.3;soft.connect(mix);osc('sine',200,soft);osc('sine',300,soft);
+  osc('sawtooth',100,via('lowpass',700,.3,.8));osc('sawtooth',100,via('bandpass',900,.6,.95));
+  const soft=ac.createGain();soft.gain.value=.42;soft.connect(mix);osc('sine',200,soft);osc('sine',300,soft);
   /* it wavers a little, like real old lights */
   for(const [f,depth] of [[.13,.13],[.37,.07]]){const g=ac.createGain();g.gain.value=depth;g.connect(mix.gain);osc('sine',f,g)}
   return drone={level(v,t,ease){out.gain.setTargetAtTime(v*HUM,t,ease)},full(){out.gain.cancelScheduledValues(ac.currentTime);out.gain.setTargetAtTime(HUM,ac.currentTime,.4)},stop(ease){out.gain.cancelScheduledValues(ac.currentTime);out.gain.setTargetAtTime(0,ac.currentTime,ease);setTimeout(()=>{all.forEach(o=>o.stop());out.disconnect()},ease*6000)}};
