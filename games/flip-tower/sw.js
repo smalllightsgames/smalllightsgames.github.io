@@ -1,4 +1,4 @@
-const CACHE = 'flip-tower-2f7340ec16b4'
+const CACHE = 'flip-tower-6d1b04c0b408'
 const FILES = ["./","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-192.png","icon-maskable-512.png","icon-apple-180.png"]
 
 self.addEventListener('install', (event) => {
