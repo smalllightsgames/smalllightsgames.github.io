@@ -11,10 +11,10 @@ const F = 'abcdefgh', AR = { good: '#17a266', bad: '#e0383f', hit: '#ff7a33', wa
 export class Board {
   constructor(el, o = {}) {
     this.el = el; this.o = { side: 'w', move: null, ...o }; this.pcs = new Map(); this.sel = null; this.run = 0;
-    el.className = 'bd'; el.tabIndex = 0; el.setAttribute('role', 'application'); el.innerHTML = '<div class="bg"></div><div class="hl" style="inset:0"></div><div class="ps" style="inset:0"></div><svg class="ar" viewBox="0 0 8 8" aria-hidden="true"></svg>';
-    [this.bg, this.hl, this.ps, this.svg] = el.children; this.lay = {}; this.coords();
+    el.className = 'bd'; el.tabIndex = 0; el.setAttribute('role', 'application'); el.innerHTML = '<div class="bg"></div><div class="hl" style="inset:0"></div><div class="hov" hidden></div><div class="ps" style="inset:0"></div><svg class="ar" viewBox="0 0 8 8" aria-hidden="true"></svg>';
+    [this.bg, this.hl, this.hov, this.ps, this.svg] = el.children; this.lay = {}; this.coords();
     el.addEventListener('pointerdown', e => this.down(e)); el.addEventListener('pointermove', e => this.drag(e)); el.addEventListener('pointerup', e => this.up(e)); el.addEventListener('pointercancel', () => this.cancel()); el.addEventListener('contextmenu', e => e.preventDefault());
-    el.addEventListener('keydown', e => this.key(e));
+    el.addEventListener('keydown', e => { el.classList.remove('ptr'); this.key(e); });
     if (o.fen) this.set(o.fen, { anim: false });
   }
   get side() { return this.o.side; }
@@ -48,7 +48,7 @@ export class Board {
   label() { const c = this.c, L = x => c.board().flat().filter(p => p && p.color === x).map(p => `${NAME[p.type]} ${p.square}`).join(', '); this.el.setAttribute('aria-label', `Chess board. ${c.turn() === 'w' ? 'White' : 'Black'} to move${c.inCheck() ? ', in check' : ''}. White: ${L('w')}. Black: ${L('b')}. Use the arrow keys and Enter to move.`); }
   redraw() {
     let h = ''; const add = (sq, cls) => { if (!sq) return; const [x, y] = this.xy(sq); h += `<div class="sq ${cls}" style="transform:translate(${x * 100}%,${y * 100}%)">${cls === 'star' ? '<svg viewBox="0 0 24 24"><path fill="#ffc233" stroke="#a36100" stroke-width="1.4" stroke-linejoin="round" d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>' : ''}</div>`; };
-    this.last?.forEach(s => add(s, 'last')); this.lay.chk?.forEach(s => add(s, 'chk')); if (this.sel) add(this.sel, 'sel');
+    this.last?.forEach((s, i) => add(s, i ? 'last' : 'last from')); this.lay.chk?.forEach(s => add(s, 'chk')); if (this.sel) add(this.sel, 'sel');
     (this.lay.dt || []).forEach(m => add(m.to, 'dt' + (m.captured ? ' cap' : ''))); (this.lay.mk || []).forEach(m => Array.isArray(m) ? add(m[0], 'mk ' + m[1]) : add(m, 'mk')); (this.lay.star || []).forEach(s => add(s, 'star')); if (this.cur) add(this.cur, 'cur');
     this.hl.innerHTML = h;
   }
@@ -72,18 +72,18 @@ export class Board {
     if (this.o.tap) { this.o.tap(sq); return; }
     if (this.sel && this.sel !== sq && !this.mine(sq)) { this.tryMove(this.sel, sq); return; }
     if (!this.mine(sq)) { if (this.sel) this.pick(null); return; }
-    const was = this.sel === sq; this.pick(sq); const p = this.pcs.get(sq); if (!p) return; this.d = { p, sq, was, x: e.clientX, y: e.clientY, on: false, id: e.pointerId }; this.el.setPointerCapture(e.pointerId); e.preventDefault(); this.el.focus({ preventScroll: true });
+    const was = this.sel === sq; this.pick(sq); const p = this.pcs.get(sq); if (!p) return; this.d = { p, sq, was, x: e.clientX, y: e.clientY, on: false, id: e.pointerId }; this.el.setPointerCapture(e.pointerId); e.preventDefault(); if (e.pointerType === 'mouse') { this.el.classList.add('ptr'); this.el.focus({ preventScroll: true }); };
   }
   drag(e) {
-    const d = this.d; if (!d || e.pointerId !== d.id) return; if (!d.on) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return; d.on = true; d.p.el.classList.add('drag'); }
-    d.cx = e.clientX; d.cy = e.clientY; if (d.raf) return; d.raf = requestAnimationFrame(() => { d.raf = 0; if (this.d !== d) return; const b = this.box, z = b.width / 8; d.p.el.style.transform = `translate(${d.cx - b.left - z / 2}px,${d.cy - b.top - z * (e.pointerType === 'touch' ? .95 : .5)}px) scale(${e.pointerType === 'touch' ? 1.5 : 1.08})`; });
+    const d = this.d; if (!d || e.pointerId !== d.id) return; if (!d.on) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return; d.on = true; d.touch = e.pointerType !== 'mouse'; d.p.el.classList.add('drag'); d.p.el.classList.toggle('big', d.touch); this.hov.className = 'hov' + (d.touch ? ' wide' : ''); }
+    d.cx = e.clientX; d.cy = e.clientY; if (d.raf) return; d.raf = requestAnimationFrame(() => { d.raf = 0; if (this.d !== d) return; const b = this.box, z = b.width / 8, t = this.sqAt({ clientX: d.cx, clientY: d.cy }); d.p.el.style.transform = `translate(${d.cx - b.left - z * (d.touch ? .75 : .5)}px,${d.cy - b.top - z * (d.touch ? 1.35 : .5)}px)`; if (t !== d.over) { d.over = t; this.hov.hidden = !t || t === d.sq; if (t) this.at(this.hov, t); } });
   }
   up(e) {
     if (e.button === 2) { const t = this.sqAt(e); if (this.rs && t && t !== this.rs) { this.uar = [...(this.uar || []), { from: this.rs, to: t, c: 'user' }]; this.arrows([...this.uar]); } this.rs = null; return; }
-    const d = this.d; this.d = null; if (!d) return; d.p.el.classList.remove('drag');
+    const d = this.d; this.d = null; if (!d) return; d.p.el.classList.remove('drag', 'big'); this.hov.hidden = true;
     if (d.on) { const t = this.sqAt(e); d.p.held = true; if (!t || t === d.sq || !this.tryMove(d.sq, t)) { d.p.held = false; d.p.el.style.transition = 'transform 120ms'; this.at(d.p.el, d.sq); } } else if (d.was) this.pick(null);
   }
-  cancel() { const d = this.d; this.d = null; if (d) { d.p.el.classList.remove('drag'); this.at(d.p.el, d.sq); } }
+  cancel() { const d = this.d; this.d = null; this.hov.hidden = true; if (d) { d.p.el.classList.remove('drag', 'big'); this.at(d.p.el, d.sq); } }
   tryMove(from, to) {
     const ms = this.c.moves({ verbose: true, square: from }).filter(m => m.to === to || (m.san.startsWith('O-O') && this.c.get(to)?.type === 'r' && this.c.get(to).color === m.color && (to[0] === 'h') === (m.to[0] === 'g')));
     if (!ms.length) { this.pick(null); return false; }

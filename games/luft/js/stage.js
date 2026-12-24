@@ -13,13 +13,13 @@ import { animMs } from './look.js';
 export function stage(root, { title, back = '#/today', right = '', side = 'w', fen, who = false }) {
   document.documentElement.classList.add('focus');
   root.innerHTML = `<div class="stage"><header class="top"><a class="ib" href="${back}" aria-label="Back">${icon('back')}</a><h1>${esc(title)}</h1><div class="row right">${right}</div></header>
-  <div class="play"><div class="bcol">${who ? '<div class="who op"></div>' : ''}<div class="b"></div>${who ? '<div class="who me"></div>' : ''}</div>
+  <div class="play"><div class="bcol ${who ? 'duo' : ''}">${who ? '<div class="who op"></div>' : ''}<div class="b"></div>${who ? '<div class="who me"></div>' : ''}</div>
   <div class="side"><div class="cz" ></div><div class="body stack"></div><div class="acts" hidden></div></div></div></div>`;
   const q = s => root.querySelector(s), st = { root, top: q('.top'), h1: q('h1'), right: q('.right'), body: q('.body'), actsEl: q('.acts'), op: q('.op'), me: q('.me'), sideEl: q('.side') };
   st.board = new Board(q('.b'), { side, fen }); st.coach = new Coach(q('.cz'), st.board); st.fns = {};
   st.actsEl.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) st.fns[b.dataset.a]?.(b); });
   /** acts([['next','Next puzzle','pri',fn], ...]) */
-  st.acts = list => { st.fns = {}; st.actsEl.hidden = !list.length; st.actsEl.innerHTML = list.map(([k, t, c, f, ic]) => { st.fns[k] = f; return `<button class="btn ${c || ''}" data-a="${k}">${ic ? icon(ic, 20) : ''}${t}</button>`; }).join(''); };
+  st.acts = list => { st.fns = {}; st.actsEl.hidden = !list.length; st.actsEl.classList.toggle('three', list.length > 2); st.actsEl.innerHTML = list.map(([k, t, c, f, ic]) => { st.fns[k] = f; return `<button class="btn ${c || ''}" data-a="${k}">${ic ? icon(ic, 20) : ''}${t}</button>`; }).join(''); };
   const keys = e => { if (e.target.closest('input,textarea,dialog,select')) return; if (e.key === 'ArrowRight' && st.coach.next()) e.preventDefault(); if (e.key === 'ArrowLeft' && st.coach.prev()) e.preventDefault(); };
   addEventListener('keydown', keys);
   st.end = () => { removeEventListener('keydown', keys); st.board.stop(); st.coach.dead = true; hush(); document.documentElement.classList.remove('focus'); };
@@ -37,7 +37,7 @@ export class Coach {
     announce(this.said); speak(this.said);
   }
   draw({ title, text, tone, extra = '', habit, nav = '' }) {
-    this.el.innerHTML = `<div class="coach ${tone}">${wren(tone)}<div class="say">${title ? `<h2>${esc(title)}</h2>` : ''}${text ? `<p class="step">${esc(text)}</p>` : ''}${extra}</div>${nav}${habit ? `<div class="habit">${icon('repeat', 20)}<span>${esc(habit)}</span></div>` : ''}</div>`;
+    this.el.innerHTML = `<div class="coach ${tone} ${nav ? 'walk' : ''}">${wren(tone)}<div class="say">${title ? `<h2>${esc(title)}</h2>` : ''}${text ? `<p class="step">${esc(text)}</p>` : ''}${extra}</div>${nav}${habit ? `<div class="habit">${icon('repeat', 20)}<span>${esc(habit)}</span></div>` : ''}</div>`;
   }
   /** Walk through steps on the board. home = position to return to when closed. */
   walk(r, { home = null, onClose = null, start = true, steps = r.steps } = {}) {
@@ -68,9 +68,9 @@ export class Coach {
 }
 
 /** Engine facts plus the coach's explanation for one move. */
-export async function explain(fen, uci, { level = S.game.r, book = false, prev = null, depth = 12, signal, pri = 5 } = {}) {
+export async function explain(fen, uci, { level = S.game.r, book = false, prev = null, depth = 12, signal, pri = 5, movetime = 0 } = {}) {
   const c = new Chess(fen); c.move(uciToMove(uci)); const over = c.isGameOver();
-  const [a, r] = await Promise.all([analyse(fen, { depth, multipv: 3, pri, signal }), over ? null : analyse(c.fen(), { depth, multipv: 1, pri, signal })]);
+  const [a, r] = await Promise.all([analyse(fen, { depth, multipv: 3, pri, signal, movetime }), over ? null : analyse(c.fen(), { depth, multipv: 1, pri, signal, movetime })]);
   if (!a || (!over && !r)) return null; return coachMove({ fen, uci, lines: a.lines, reply: r?.lines[0], level, book, prev });
 }
 
@@ -98,7 +98,7 @@ export function runPuzzle(st, pz, { quick = false, prompt, hints = true, onFirst
       res.misses++; first(false); board.badge(m.to, 'bad'); board.shake(); sfx('bad'); board.allow(null);
       if (quick) return finish(false);
       coach.busy('Let me look at that one'); st.acts([['again', 'Try again', 'pri', () => { coach.clear(); intro(true); board.set(f); board.marks([]); ask(); }], ['show', 'Show me', '', reveal]]);
-      const e = await explain(f, m.lan).catch(() => null); if (over || board.o.move) return;
+      const e = await explain(f, m.lan, { movetime: 900 }).catch(() => null); if (over || board.o.move) return;
       if (!e) return coach.say('Not this time', 'There is something stronger here. Try again.', 'warn');
       const why = e.steps.filter(s => !s.reveal), fine = e.drop < 10 || !['mistake', 'blunder', 'miss', 'inaccuracy'].includes(e.verdict);
       if (fine || !why.length) coach.say(fine ? 'Close, but there is more' : 'There is something better', fine ? `${m.san} is playable. There is a move here that wins much more.` : `${m.san} lets a big chance go. Look at every check and every capture before you choose.`, 'warn');

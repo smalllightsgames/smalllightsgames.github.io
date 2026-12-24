@@ -5,7 +5,7 @@ import { dayKey } from './ui.js';
 import { LESSONS, COURSES, courseOf } from './content/lessons.js';
 import { ENDGAMES } from './content/endgames.js';
 import { OPENINGS } from './content/openings.js';
-import { THEMES } from './bank.js';
+import { THEMES } from './content/themes.js';
 import { BOTS } from './botlist.js';
 export const level = () => S.game.r;
 const courseDone = id => LESSONS.filter(l => l.c === id).every(l => S.lessons[l.id]);

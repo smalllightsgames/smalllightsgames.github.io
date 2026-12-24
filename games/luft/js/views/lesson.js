@@ -13,6 +13,7 @@ import { win, mateIn } from '../core/evalmath.js';
 import { nextLesson, level } from '../plan.js';
 import { drillRound } from './drill.js';
 import { sfx } from '../sound.js';
+import { feathers } from '../art.js';
 const AR = l => (l || []).map(([from, to, c]) => ({ from, to, c: c || 'good' }));
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 export default function (root, [id], q, kind) {
@@ -78,7 +79,7 @@ export default function (root, [id], q, kind) {
     }); }; turn();
   }
   function finish() {
-    bar.style.width = '100%'; const first = !(E ? S.ends : S.lessons)[id]; (E ? S.ends : S.lessons)[id] = { t: Date.now(), slips }; log('l'); sfx('win'); if (!E && ['plans', 'strong', 'expert'].includes(L.c)) skillUp('strategy', Math.max(courseOf(L)?.min || 0, S.game.r) + (slips ? 0 : 150), .1); if (L.id === 'opening-rules') skillUp('openings', S.game.r + 60, .15);
+    bar.style.width = '100%'; const first = !(E ? S.ends : S.lessons)[id]; (E ? S.ends : S.lessons)[id] = { t: Date.now(), slips }; log('l'); sfx('win'); feathers(slips ? 8 : 16); if (!E && ['plans', 'strong', 'expert'].includes(L.c)) skillUp('strategy', Math.max(courseOf(L)?.min || 0, S.game.r) + (slips ? 0 : 150), .1); if (L.id === 'opening-rules') skillUp('openings', S.game.r + 60, .15);
     if (first && !E && Object.keys(S.lessons).length === 1) award('lesson1', 'First lesson'); const list = E ? ENDGAMES : LESSONS, n = E ? ENDGAMES[ENDGAMES.indexOf(L) + 1] : nextLesson(); save();
     board.allow(null); coach.say(slips ? 'Lesson done' : 'Lesson done, no slips', slips ? `${plural(slips, 'slip')} on the way, which is how it sticks. The positions you missed will come back for another look.` : 'Clean work. Now look for this in your own games.', 'good'); st.body.innerHTML = '';
     st.acts([['back', 'All lessons', '', () => { location.hash = back; }], n ? ['go', 'Next: ' + n.title, 'pri', () => { location.hash = `#/${E ? 'end' : 'lesson'}/${n.id}`; }] : ['go', 'Today', 'pri', () => { location.hash = '#/today'; }]]);

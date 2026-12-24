@@ -16,7 +16,7 @@ export function wireBackup(input) {
     e.target.value = '';
   });
 }
-export const boardPicker = n => `<div class="sw" data-pick="board">${BOARDS.slice(0, n).map(b => `<button data-id="${b.id}" aria-pressed="${S.look.board === b.id}"><span class="pv" style='background-image:${boardImage(b.id, 2)}'></span>${b.name}</button>`).join('')}</div>`;
+export const boardPicker = n => `<div class="sw" data-pick="board">${BOARDS.slice(0, n).map(b => `<button data-id="${b.id}" aria-pressed="${S.look.board === b.id}"><span class="pv" style='background:${boardImage(b.id, 2)}'></span>${b.name}</button>`).join('')}</div>`;
 export const piecePicker = n => `<div class="sw" data-pick="pieces">${PIECES.slice(0, n).map(([id, t]) => `<button data-id="${id}" aria-pressed="${S.look.pieces === id}"><span class="pv pc" data-set="${id}"></span>${t}</button>`).join('')}</div>`;
 export function wirePickers(root, fn) {
   // Piece previews are drawn only when they scroll into view, one set at a time.

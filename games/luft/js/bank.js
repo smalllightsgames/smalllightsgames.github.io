@@ -2,10 +2,7 @@
 import { Chess } from './chess.js';
 import { S } from './store.js';
 import { uciToMove } from './core/tactics.js';
-export const THEMES = {
-  hp: ['Free pieces', 0], m1: ['Checkmate in one', 0], br: ['Back-rank mate', 400], m2: ['Checkmate in two', 500], fk: ['Forks', 550], pn: ['Pins', 600], sk: ['Skewers', 700], da: ['Discovered attacks', 700], tp: ['Trapped pieces', 800], ka: ['Attacking the king', 800],
-  op: ['In the opening', 600], eg: ['Endgames', 500], cd: ['Take the defender', 900], df: ['Deflection', 900], at: ['Attraction', 1000], sm: ['Smothered mate', 900], dc: ['Double check', 1000], m3: ['Checkmate in three', 1000], sc: ['Sacrifices', 1200], ap: ['Advanced pawns', 1000], dm: ['Defence', 1100], iz: ['In-between moves', 1300], cl: ['Clearance', 1500], if: ['Interference', 1600], xr: ['X-ray', 1600], qm: ['Quiet moves', 1400], zz: ['Zugzwang', 1500], m4: ['Checkmate in four', 1700], re: ['Rook endings', 1000], pe: ['Pawn endings', 900] };
-export const themeName = c => THEMES[c]?.[0];
+export { THEMES, themeName } from './content/themes.js';
 const files = new Map();
 const file = b => { if (!files.has(b)) files.set(b, fetch(`data/puzzles/p${String(b).padStart(4, '0')}.json`).then(r => { if (!r.ok) throw new Error('puzzles'); return r.json(); }).catch(e => { files.delete(b); throw e; })); return files.get(b); };
 const LO = 400, HI = 2600, clampBand = r => Math.max(LO, Math.min(HI, Math.floor(r / 100) * 100));

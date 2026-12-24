@@ -6,6 +6,7 @@ Engine
 
 Code
   chess.js 1.4.0 by Jeff Hlywa. BSD 2-Clause. https://github.com/jhlywa/chess.js
+    Changed for Luft: faster move lists and history, and the PGN reader is in its own file (js/pgn.js).
   Icons from Lucide. ISC. https://lucide.dev
 
 Data

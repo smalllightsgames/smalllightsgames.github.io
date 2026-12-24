@@ -1,4 +1,5 @@
 // Every puzzle mode: rated, practice, by theme, review, own mistakes, daily, rush, survival, sprint.
+import { feathers } from '../art.js';
 import { S, save, log, due, addCard, gradeCard, setRating, skillUp, markSeen, trimCards, award } from '../store.js';
 import { esc, icon, dayKey, signed, plural, toast, wait } from '../ui.js';
 import { stage, runPuzzle } from '../stage.js';
@@ -43,7 +44,7 @@ export default function (root, [mode = 'rated'], q) {
     const key = dayKey(), rng = seeded('luft' + key), b = Math.round(S.puzzle.r / 100) * 100; if (S.best.daily?.[key]) { const x = S.best.daily[key]; return empty(`${x.ok} of 3 today`, 'Three new ones tomorrow.', '#/puzzles', 'More puzzles'); }
     let ok = 0, list; try { list = []; for (const o of [-180, 0, 200]) list.push((await pick({ rating: Math.max(430, b + o), rng, seen: false }))[0]); } catch { return fail(); }
     for (let i = 0; i < 3 && alive; i++) { const p = list[i]; sc.textContent = `${i + 1} of 3`; const r = await runPuzzle(st, p, { prompt: { title: ['The easier one', 'The fair one', 'The hard one'][i], text: `${p.side === 'w' ? 'White' : 'Black'} to move.` } }); if (!r || !alive) return; if (r.ok) ok++; else missCard(p); log('p'); if (r.ok) log('ok'); stat(p, r.ok); markSeen(p.id); await cont(i < 2 ? 'Next' : 'Finish'); }
-    if (!alive) return; S.best.daily = { ...Object.fromEntries(Object.entries(S.best.daily || {}).slice(-60)), [key]: { ok } }; save(); sfx('win'); coach.say(`${ok} of 3`, ok === 3 ? 'All three, hard one included. Lovely.' : 'See you tomorrow for three more.', 'good'); st.acts([['t', 'Today', 'pri', () => { location.hash = '#/today'; }]]);
+    if (!alive) return; S.best.daily = { ...Object.fromEntries(Object.entries(S.best.daily || {}).slice(-60)), [key]: { ok } }; save(); sfx('win'); if (ok) feathers(ok * 6); coach.say(`${ok} of 3`, ok === 3 ? 'All three, hard one included. Lovely.' : 'See you tomorrow for three more.', 'good'); st.acts([['t', 'Today', 'pri', () => { location.hash = '#/today'; }]]);
   }
   async function timed() {
     const mins = +q.get('m') || 0, sprint = mode === 'sprint', key = sprint ? 'sprint' : 'rush' + mins; let left = mins * 60, el = 0, score = 0, lives = 3, stop = null; const missed = [];
