@@ -78,7 +78,7 @@ export async function explain(fen, uci, { level = S.game.r, book = false, prev =
  * Runs one puzzle on a stage. Coach explains misses straight away and walks through the answer at the end.
  * pz: {fen, first?, start, side, solution, ok?}. Returns {ok, misses, hints, ms, shown}.
  */
-export function runPuzzle(st, pz, { quick = false, prompt, hints = true, onFirst, extra } = {}) {
+export function runPuzzle(st, pz, { quick = false, prompt, hints = true, note = '', onFirst, extra } = {}) {
   const { board, coach } = st, t0 = performance.now(), res = { ok: false, misses: 0, hints: 0, shown: false }; let i = 0, stagei = 0, over = false, told = false; const col = pz.side === 'w' ? 'White' : 'Black';
   return new Promise(done => {
     const first = ok => { if (!told) { told = true; onFirst?.(ok, res); } };
@@ -87,7 +87,7 @@ export function runPuzzle(st, pz, { quick = false, prompt, hints = true, onFirst
     const cur = () => { const c = new Chess(pz.start); for (let k = 0; k < i; k++) c.move(uciToMove(pz.solution[k])); return c.fen(); };
     const buttons = () => { if (quick) return; st.acts([...(hints ? [['hint', stagei ? 'Another hint' : 'Hint', '', help, 'hint'], ...(res.misses || res.hints > 1 ? [['show', 'Show me', '', reveal]] : [])] : []), ...(extra || [])]); };
     const ask = () => { const f = cur(); if (board.fen !== f) board.set(f, { last: board.last }); board.badge(); board.allow(pz.side, play); buttons(); };
-    const help = () => { if (over) return; res.hints++; const f = cur(), u = pz.solution[i], t = hint(f, u, stagei); coach.say(stagei === 0 ? 'Here is a nudge' : '', t, 'info'); if (stagei === 1) board.marks([u.slice(0, 2)]); if (stagei === 2) board.arrows([{ from: u.slice(0, 2), to: u.slice(2, 4), c: 'good' }]); stagei = Math.min(2, stagei + 1); buttons(); };
+    const help = () => { if (over) return; res.hints++; const f = cur(), u = pz.solution[i], t = hint(f, u, stagei); coach.say(stagei === 0 ? 'Here is a nudge' : '', t, 'info', { extra: note && res.hints === 1 ? `<p class="soft small mt">${note}</p>` : '' }); if (stagei === 1) board.marks([u.slice(0, 2)]); if (stagei === 2) board.arrows([{ from: u.slice(0, 2), to: u.slice(2, 4), c: 'good' }]); stagei = Math.min(2, stagei + 1); buttons(); };
     const reveal = () => { res.shown = true; finish(false); };
     const play = async m => {
       if (over) return; const want = pz.solution[i], f = cur(), alt = i === pz.solution.length - 1 && pz.ok?.includes(m.lan);

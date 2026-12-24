@@ -1,4 +1,4 @@
-import { S, load, subscribe, due, isBlocked } from './store.js';
+import { S, load, subscribe, due, isBlocked, REVIEW } from './store.js';
 import { $, icon, toast, esc } from './ui.js';
 import { applyLook } from './look.js';
 import { wren } from './art.js';
@@ -10,7 +10,7 @@ let cleanup = null, token = 0;
 let built = false;
 /** Built once. After that only the marker and the count change. */
 function tabs(cur) {
-  const n = due(['pz', 'mine', 'op']).length, el = $('#tabs');
+  const n = due(REVIEW).length, el = $('#tabs');
   if (!built) { built = true; el.innerHTML = `<div class="brand">${wren('info').replace('class="bird"', 'class="bird" width="38"')}Luft</div>` + TABS.map(([id, t, ic]) => `<a href="#/${id}" data-tab="${id}">${icon(ic, 23)}<span>${t}</span>${id === 'puzzles' ? '<b hidden></b>' : ''}</a>`).join(''); }
   for (const a of el.querySelectorAll('[data-tab]')) if (a.dataset.tab === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   const b = $('b', el); b.hidden = !n; b.textContent = n > 99 ? '99+' : n; b.setAttribute('aria-label', `${n} to review`);
@@ -29,7 +29,7 @@ async function route() {
 function oops() { document.documentElement.classList.remove('focus'); $('#main').innerHTML = `<div class="page stack" style="max-width:520px"><h1>That did not load</h1><p class="soft">${navigator.onLine ? 'Something went wrong opening this screen.' : 'You are offline, and this part has not been saved to the device yet.'} Your progress is safe.</p><div class="row wrap"><button class="btn pri" onclick="location.reload()">Try again</button><a class="btn" href="#/today">Go to Today</a></div></div>`; }
 addEventListener('hashchange', route);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyLook);
-let lastDue = -1; subscribe(() => { const n = due(['pz', 'mine', 'op']).length; if (n !== lastDue) { lastDue = n; const cur = $('#tabs [aria-current]'); if (cur) tabs(cur.getAttribute('href').slice(2)); } });
+let lastDue = -1; subscribe(() => { const n = due(REVIEW).length; if (n !== lastDue) { lastDue = n; const cur = $('#tabs [aria-current]'); if (cur) tabs(cur.getAttribute('href').slice(2)); } });
 applyLook().catch(e => console.error(e)); await route(); $('#boot')?.remove();
 if (isBlocked()) toast('This browser is blocking storage, so progress will not be kept.');
 const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 700));

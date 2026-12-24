@@ -1,6 +1,6 @@
 // Every puzzle mode: rated, practice, by theme, review, own mistakes, daily, rush, survival, sprint.
 import { feathers } from '../art.js';
-import { S, save, log, due, addCard, gradeCard, setRating, skillUp, markSeen, trimCards, award } from '../store.js';
+import { S, save, log, due, addCard, gradeCard, setRating, skillUp, markSeen, trimCards, award, REVIEW } from '../store.js';
 import { esc, icon, dayKey, signed, plural, toast, wait } from '../ui.js';
 import { stage, runPuzzle } from '../stage.js';
 import { pick, parse, themeName, THEMES, prefetch, seeded } from '../bank.js';
@@ -9,6 +9,9 @@ import { dueLabel } from '../core/srs.js';
 import { Chess } from '../chess.js';
 import { sfx } from '../sound.js';
 import { runLine } from './opening.js';
+import { askCard, questionOf } from '../ask.js';
+/** What solving a rated puzzle counts for when it took a hint: a draw. A miss is 0 and a clean solve is 1. */
+const HINTED = .5;
 const mineToPz = c => ({ id: c.id, fen: c.fen, start: c.fen, side: c.fen.split(' ')[1], solution: c.line?.length ? c.line : [c.best], ok: c.ok || [], r: S.puzzle.r, rd: 120, th: [], card: c });
 export default function (root, [mode = 'rated'], q) {
   let alive = true, tick = 0; const theme = THEMES[q.get('t')] ? q.get('t') : null; const titles = { rated: 'Rated puzzles', practice: 'Practice', theme: themeName(theme) || 'By theme', review: 'Review', mine: 'My mistakes', daily: 'Daily three', rush: +q.get('m') ? `${q.get('m')}-minute rush` : 'Survival', sprint: 'Sprint' }; if (!titles[mode]) mode = 'rated';
@@ -23,10 +26,10 @@ export default function (root, [mode = 'rated'], q) {
     let streak = 0, count = 0; sc.textContent = mode === 'rated' ? Math.round(S.puzzle.r) : 'Unrated';
     while (alive) {
       const base = S.puzzle.r - (S.puzzle.r < 900 ? 90 : 50); let p; try { [p] = await pick({ rating: Math.max(410, mode === 'rated' ? base : theme ? base - 40 : base - 80), theme: mode === 'theme' ? theme : null }); } catch { return fail(); } if (!alive) return; if (!p) return empty('No more of these', 'You have solved them all.', '#/puzzles', 'Back');
-      let d = 0; const r = await runPuzzle(st, p, { hints: true, prompt: mode === 'theme' && !count ? { title: `${p.side === 'w' ? 'White' : 'Black'} to move`, text: `Theme: ${titles.theme.toLowerCase()}.` } : undefined, onFirst: (ok, res) => {
-        if (mode !== 'rated' || (res.hints && !res.misses)) return; const u = update(S.puzzle, { r: p.r, rd: p.rd }, ok ? 1 : 0, { floor: 60 }); d = u.delta; setRating('puzzle', u); sc.textContent = Math.round(u.r); sc.className = 'chip ' + (d > 0 ? 'good' : 'bad'); } });
+      let d = 0; const r = await runPuzzle(st, p, { hints: true, note: mode === 'rated' ? 'Solved with a hint, this one counts as a draw.' : '', prompt: mode === 'theme' && !count ? { title: `${p.side === 'w' ? 'White' : 'Black'} to move`, text: `Theme: ${titles.theme.toLowerCase()}.` } : undefined, onFirst: (ok, res) => {
+        if (mode !== 'rated') return; const u = update(S.puzzle, { r: p.r, rd: p.rd }, ok ? 1 : res.hints && !res.misses && !res.shown ? HINTED : 0, { floor: 60 }); d = u.delta; setRating('puzzle', u); sc.textContent = Math.round(u.r); sc.className = 'chip ' + (d > 0 ? 'good' : 'bad'); } });
       if (!r || !alive) return; count++; streak = r.ok ? streak + 1 : 0; markSeen(p.id); log('p'); if (r.ok) log('ok'); stat(p, r.ok); if (!r.ok) missCard(p); prefetch(S.puzzle.r); if (streak === 5) award('five', 'Five in a row');
-      const bits = [mode === 'rated' ? (d ? `<span class="chip ${d > 0 ? 'good' : 'bad'}">${signed(d)}</span>` : '<span class="chip">Hint used, rating unchanged</span>') : '', `<span class="chip">Puzzle ${p.r}</span>`, ...p.th.filter(t => THEMES[t]).slice(0, 3).map(t => `<span class="chip">${themeName(t)}</span>`), streak > 2 ? `<span class="chip good">${streak} in a row</span>` : '', !r.ok ? '<span class="chip">Saved for review</span>' : ''];
+      const bits = [mode === 'rated' ? `<span class="chip ${d > 0 ? 'good' : d < 0 ? 'bad' : ''}">${signed(d)}</span>` : '', r.hints ? '<span class="chip">Hint used</span>' : '', `<span class="chip">Puzzle ${p.r}</span>`, ...p.th.filter(t => THEMES[t]).slice(0, 3).map(t => `<span class="chip">${themeName(t)}</span>`), streak > 2 ? `<span class="chip good">${streak} in a row</span>` : '', !r.ok ? '<span class="chip">Saved for review</span>' : ''];
       st.body.innerHTML = `<div class="row wrap" style="gap:6px">${bits.join('')}</div>`; await cont(); if (!alive) return; st.body.innerHTML = ''; board.badge();
     }
   }
@@ -35,6 +38,7 @@ export default function (root, [mode = 'rated'], q) {
     for (let i = 0; i < n && alive; i++) {
       const c = list[i]; sc.textContent = `${i + 1} of ${n}`; let r, p;
       if (c.kind === 'op') { r = await runLine(st, c, true); if (!r || !alive) return; gradeCard(c.id, r.misses ? (r.misses > 2 ? 0 : 1) : 2); skillUp('openings', S.game.r + (r.misses ? -120 : 160), .1); log('o'); }
+      else if (c.kind === 'ls') { r = await askCard(st, c); if (!r || !alive) return; gradeCard(c.id, r.ok ? 2 : r.misses === 1 && !r.shown ? 1 : 0); }
       else { p = c.kind === 'mine' ? mineToPz(c) : parse(c.line); r = await runPuzzle(st, p, { prompt: c.kind === 'mine' ? { title: 'From your own game', text: `You played ${c.playedSan} here. Find something better.` } : { title: `${p.side === 'w' ? 'White' : 'Black'} to move`, text: 'You have met this one before.' } }); if (!r || !alive) return; gradeCard(c.id, r.ok ? (r.ms < 9000 ? 3 : 2) : r.misses + r.hints <= 1 && !r.shown ? 1 : 0); if (c.kind === 'pz') stat(p, r.ok); }
       log('rv'); if (r.ok) ok++; const now = S.cards[c.id]; st.body.innerHTML = `<div class="row wrap"><span class="chip ${r.ok ? 'good' : ''}">Back ${dueLabel(now)}</span></div>`; await cont(i < n - 1 ? 'Next' : 'Finish'); st.body.innerHTML = '';
     }
@@ -62,7 +66,7 @@ export default function (root, [mode = 'rated'], q) {
     st.acts([...(missed.length ? [['walk', `Go through ${plural(missed.length, 'miss', 'misses')}`, 'pri', async () => { st.body.innerHTML = ''; for (const [i, p] of missed.entries()) { sc.textContent = `${i + 1} of ${missed.length}`; const r = await runPuzzle(st, p, {}); if (!r || !alive) return; await cont(i < missed.length - 1 ? 'Next' : 'Finish'); } if (alive) { coach.say('Good work', 'They will come back in your review, so you can prove you have them.', 'good'); st.acts([['b', 'Back to puzzles', 'pri', () => { location.hash = '#/puzzles'; }]]); } }]] : []), ['again', 'Go again', missed.length ? '' : 'pri', () => start()]]);
   }
   function start() {
-    if (mode === 'review') { const k = q.get('k'), f = () => due(k ? [k] : ['pz', 'mine', 'op']); return review(f().slice(0, 12), () => f().length); }
+    if (mode === 'review') { for (const c of Object.values(S.cards)) if (c.kind === 'ls' && !questionOf(c)) delete S.cards[c.id]; /* a lesson that has since been rewritten */ const k = q.get('k'), f = () => due(k ? [k] : REVIEW); return review(f().slice(0, 12), () => f().length); }
     if (mode === 'mine') { const f = () => Object.values(S.cards).filter(c => c.kind === 'mine').sort((a, b) => a.due - b.due); return review(f().slice(0, 10), () => 0); }
     return mode === 'daily' ? daily() : mode === 'rush' || mode === 'sprint' ? timed() : endless();
   }

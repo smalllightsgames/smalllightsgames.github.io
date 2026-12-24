@@ -87,6 +87,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 #tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .tag,.bub{position:absolute;left:0;top:0;white-space:nowrap;transition:opacity .25s}
 .tag{--k:1;font-size:14px;font-weight:500;padding:3px 10px 7px;border-radius:10px;background:linear-gradient(var(--c),var(--c)) 10px calc(100% - 4px)/calc(var(--k)*(100% - 20px)) 2px no-repeat,linear-gradient(#ffffff3d,#ffffff3d) 10px calc(100% - 4px)/calc(100% - 20px) 2px no-repeat,#070a14b3}
+.tag.worn{padding-left:30px;background-color:#4a1016e6;box-shadow:0 0 0 1.5px #ff8a78}.tag.worn::before{content:"!";position:absolute;left:7px;top:4px;width:17px;height:17px;border-radius:50%;background:#ff8a78;color:#2b0709;font-weight:600;font-size:13px;line-height:17px;text-align:center}
 .bub{max-width:210px;white-space:normal;width:max-content;padding:7px 12px;border-radius:14px;background:#f8f1e4;color:#14181f;font-size:14px;font-weight:500;line-height:1.3;box-shadow:0 4px 16px #0006}
 .bub::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);margin-left:-6px;border:6px solid transparent;border-top-color:#f8f1e4;border-bottom:0}
 #gems{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -166,7 +167,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 #cA .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:96px;padding:12px 4px 10px;border-radius:18px;font-size:14px;line-height:1.2;text-align:center;transition:transform .15s,background .2s}
 #cA .tile:active{transform:scale(.95);background:#ffffff30}#cA .tile>svg{width:42px;height:42px;filter:drop-shadow(0 2px 5px #0008)}
 #cA .tile em{position:absolute;right:5px;top:5px;margin:0;opacity:1;font-size:12px;padding:1px 6px;border-radius:9px;background:var(--ink);color:#101521}#cA .tile em svg{width:9px;height:9px;margin-right:2px}
-#cM{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}#cM span{display:block;font-size:14px;color:var(--soft)}
+#cM{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}#cM span{display:block;font-size:14px;color:var(--soft)}
 #cM i{display:block;height:6px;border-radius:3px;margin-top:6px;background:linear-gradient(var(--acc),var(--acc)) 0 0/calc(var(--k)*100%) 100% no-repeat,#ffffff24}
 #cA em{font-style:normal;margin-left:10px;white-space:nowrap;opacity:.8}#cA em svg{width:11px;height:11px;margin-right:3px}
 @media(orientation:landscape) and (max-height:480px){#card{left:auto;right:0;margin:0;width:min(50%,430px);max-height:100%;border-radius:24px 0 0 0}}
@@ -1468,11 +1469,11 @@ const TEMPER={
   rider:{is:'riders',note:'They live on open ground. They spread fast and fight easily.',war:.016,spread:1.45,learn:.95,resist:{storm:.2}},
   hardy:{is:'a hardy people',note:'They live in the cold. Slow to grow and hard to kill.',war:.002,spread:.8,learn:.95,resist:{cold:.6,plague:.2}}};
 const TONGUE={
-  sailor:[['Mar','Ola','Ise','Tal','Una','Ner','Lio','Sam'],['una','eki','ori','ami','ela','oa'],['Tia','Mali','Oro','Keo','Lani','Noa','Suri','Ama','Ilo','Reva','Kai','Mose']],
-  builder:[['Kor','Dur','Bar','Gan','Tor','Hal','Bol'],['dun','gar','rek','mund','ak','ost'],['Bram','Dagna','Orin','Hild','Tove','Garr','Runa','Brok','Edda','Karn','Sten','Marta']],
-  dreamer:[['Sil','Eli','Wen','Aro','Lue','Fae','Iri'],['wen','ith','ora','iel','una','ae'],['Elin','Orla','Sia','Tamsin','Rowan','Ifa','Lir','Nessa','Eno','Wyn','Ailo','Mira']],
-  rider:[['Kesh','Zar','Tem','Ush','Rak','Ash','Quor'],['ar','im','ut','ai','en','ek'],['Temu','Zara','Batu','Yesui','Arik','Sana','Oguz','Khula','Dari','Emre','Altan','Nara']],
-  hardy:[['Skar','Hjo','Vin','Ulf','Bre','Nor','Fro'],['ra','ney','dal','vik','und','a'],['Sig','Freya','Ulla','Knut','Yrsa','Olm','Signe','Tor','Inga','Leif','Aud','Bera']]};
+  sailor:[['Mar','Ola','Ise','Tal','Una','Ner','Lio','Sam'],['una','eki','ori','ami','ela','oa'],['Tia','Mali','Oro','Keo','Lani','Noa','Suri','Ama','Ilo','Reva','Kai','Mose','Nalu','Iona','Pelu','Marit','Tavi','Osei','Lua','Kelo','Anai','Miro','Sela','Teo']],
+  builder:[['Kor','Dur','Bar','Gan','Tor','Hal','Bol'],['dun','gar','rek','mund','ak','ost'],['Bram','Dagna','Orin','Hild','Tove','Garr','Runa','Brok','Edda','Karn','Sten','Marta','Ivar','Greta','Olaf','Sunna','Hakon','Berit','Ragna','Egil','Solva','Torben','Ylva','Halla']],
+  dreamer:[['Sil','Eli','Wen','Aro','Lue','Fae','Iri'],['wen','ith','ora','iel','una','ae'],['Elin','Orla','Sia','Tamsin','Rowan','Ifa','Lir','Nessa','Eno','Wyn','Ailo','Mira','Linnea','Corin','Briar','Isolde','Fenn','Ash','Maren','Oisin','Tansy','Elowen','Sorrel','Perrin']],
+  rider:[['Kesh','Zar','Tem','Ush','Rak','Ash','Quor'],['ar','im','ut','ai','en','ek'],['Temu','Zara','Batu','Yesui','Arik','Sana','Oguz','Khula','Dari','Emre','Altan','Nara','Timur','Aliya','Bora','Saran','Kaya','Tarek','Ilan','Naran','Osman','Leyla','Baya','Tolui']],
+  hardy:[['Skar','Hjo','Vin','Ulf','Bre','Nor','Fro'],['ra','ney','dal','vik','und','a'],['Sig','Freya','Ulla','Knut','Yrsa','Olm','Signe','Tor','Inga','Leif','Aud','Bera','Astrid','Gunnar','Sigrid','Rolf','Helga','Arne','Liv','Eskil','Thora','Bjarne','Gro','Solveig']]};
 const godSyl=['Um','Ora','Hesh','Ila','Tuu','Vael','Oth','Emi','Rha','Sol','Aum','Kii'];
 const EPITHET={rain:'the Rain-Giver',heal:'the Gentle',inspire:'the Whisperer',shelter:'the Shield',sign:'the Lamp',star:'the Stone-Thrower',wave:'the Drowner',quake:'the World-Shaker',storm:'the Loud One',bolt:'the Sudden',lava:'the Fire Below',plague:'the Pale One',cold:'the Winter-Bringer',seed:'the Green Hand',moon:'the Moon-Hanger'};
 /* what each disaster is called, and what living through it teaches */
@@ -1497,7 +1498,7 @@ const topDeed=c=>{let b='',s=.9;for(const k in c.deeds)if(EPITHET[k]&&c.deeds[k]
 const relKey=(a,b)=>a<b?a+'-'+b:b+'-'+a,rel=(a,b)=>W.rel[relKey(a.id,b.id)]??0,addRel=(a,b,x)=>{const k=relKey(a.id,b.id);W.rel[k]=clamp((W.rel[k]??0)+x,-1,1)};
 const atWar=(a,b)=>W.wars.some(w=>w.a===a.id&&w.b===b.id||w.a===b.id&&w.b===a.id),warsOf=c=>W.wars.filter(w=>w.a===c.id||w.b===c.id);
 /* how well one town is doing, 0 to 1: food, faces, love, and nothing broken */
-const thriving=h=>{if(h.dead)return 0;const c=civOf(h);let bad=0,n=0;for(const b of h.b)if(b.e>=0){n++;if(b.x)bad++}return clamp(.1+.42*h.food+.3*clamp(h.pop/(ERACAP[c.era]*.75))+.34*c.love-(h.sick>0?.4:0)-(h.dry>0?.12:0)-(h.siege?.3:0)-(n?bad/n*.7:0))};
+const thriving=h=>{if(h.dead)return 0;const c=civOf(h);let bad=0,n=0;for(const b of h.b)if(b.e>=0){n++;if(b.x)bad++}return clamp(.1+.42*h.food+.3*clamp(h.pop/(ERACAP[c.era]*.75))+.34*c.love-(h.sick>0?.4:0)-(h.dry>0?.12:0)-(h.siege?.3:0)-(n?bad/n*.7:0)-(h.worn||0)*.4-Math.max(0,(h.vice||0)-.4)*.5)};
 function mood(c){const l=c.love,f=c.fear;
   if(c.unbowed)return['Unbowed','They’ve turned their backs on you. No prayers rise from here.'];
   if(l>.66&&f>.45)return['In awe','They love you, and they’re afraid of you.'];
@@ -1509,7 +1510,7 @@ function mood(c){const l=c.love,f=c.fear;
 
 /* ---------- where people can live ---------- */
 function habit(d,c,far){ /* 0 to 1: warm enough, green enough, above the sea */
-  const i=cellOf(...d),al=F.H[i]-W.sea;if(W.sea<-.5||al<.0025||al>.055)return 0;const T=localT(i)+(c?.temper==='hardy'?9:0);
+  const i=cellOf(...d),al=F.H[i]-W.sea;if(W.sea<-.5||al<(far?.0012:.0025)||al>(far?.09:.055))return 0;const T=localT(i)+(c?.temper==='hardy'?9:0);
   let g=0,sh=0,n=0;const X=V.any(d),Y=V.cross(d,X);for(let k=0;k<8;k++){const a=k/8*TAU,q=V.norm(V.add(d,V.add(V.mul(X,Math.cos(a)*.07),V.mul(Y,Math.sin(a)*.07)))),j=cellOf(...q);n++;if(F.H[j]<W.sea)sh++;else g+=F.life[j]}
   g/=Math.max(1,n-sh);if(sh>5&&!far)return 0;return smooth(-9,4,T)*smooth(44,30,T)*Math.min(1,.18+.75*g+.09*Math.min(3,sh))}
 const roomFor=(d,gap=.3)=>!W.hearths.some(h=>V.dot(h.d,d)>Math.cos(h.dead?.15:gap));
@@ -1582,6 +1583,7 @@ function ageUp(c){
 function stir(h,k,t,from){if(h.mood&&h.mood.t>0&&MOODS[h.mood.k]>MOODS[k])return;h.mood={k,t,from:from||null,t0:t}}
 const MOODS={cheer:1,look:1,pray:2,dance:1,mourn:3,fight:5,flee:6};
 
+const BELIEF0=20;
 /* one step for every people and town. dt is their time, which runs slower the closer you lean in */
 const CIV={k:0};
 function stepPeoples(dt){
@@ -1594,15 +1596,17 @@ function stepPeoples(dt){
     const pop=ts.reduce((a,h)=>a+h.pop,0),war=warsOf(c).length,food=ts.reduce((a,h)=>a+h.food,0)/ts.length,N=NEED[c.era],met=c.era>6||(W.year-(c.metY??-9)>.45?(c.metY=W.year,c.metV=!!N.met(c)):c.metV);
     c.pop=pop;c.waiting=!met;
     let f=(.55+.15*Math.min(3,ts.length))*lerp(.5,1.1,food)*TEMPER[c.temper].learn*(war?.85:1)*(c.spark>0?1.8:1)*(met?1:c.know>.75?.5:1);
+    /* a people learns fastest when it's loved and its towns aren't worn out. Left alone, it slows to a crawl. */
+    c.care=clamp(.1+.95*c.love+.42*(1-ts.reduce((a,h)=>a+(h.worn||0),0)/ts.length),.25,1.04);f*=c.care*c.care;
     if(all.some(o=>o!==c&&o.era>c.era&&rel(c,o)>.05))f*=1.5;if(c.spark>0)c.spark-=t;
     if(c.era<7){c.know+=t/ERATIME[c.era]*f;if(c.know>=1)ageUp(c)}
     else if(!W.ark||W.ark.civ===c.id){W.ark=W.ark||{civ:c.id,k:0};if(W.ark.k<1){const was=W.ark.k;W.ark.k=Math.min(1,was+t/150*f*(war?.3:1)*(c.love>.36?1:.45));c.know=W.ark.k;if(was<.5&&W.ark.k>=.5)tell(`The ark stands half built over ${(ts.find(h=>h.cap)||ts[0]).name}.`,'idea',c)}}
-    /* love settles toward a middle when you do nothing; fear fades */
-    const base=.5+(TEMPER[c.temper].love||0);c.love=clamp(c.love+(base-c.love)*t*.0022,0,1);c.fear=clamp(c.fear-t*.0045,0,1);
+    /* love settles toward a middle while you're around, and lower the longer they go without a sign of you; fear fades */
+    const base=.5+(TEMPER[c.temper].love||0)-.34*smooth(14,60,W.year-(c.last??0));c.love=clamp(c.love+(base-c.love)*t*.0022,0,1);c.fear=clamp(c.fear-t*.0045,0,1);
     if(!c.unbowed&&c.love<.13&&c.era>0){c.unbowed=W.year;tell(`The ${c.name} have renounced you. They call themselves the Unbowed.`,'dark',c);for(const h of ts)stir(h,'cheer',8);townsChanged=1;hook.unbowed?.(c)}
     if(c.unbowed&&c.love>.34){c.unbowed=0;tell(`The ${c.name} have forgiven you.`,'good',c);townsChanged=1;flag('forgive')}
-    /* belief: what love gives you to spend */
-    if(!c.unbowed)W.belief=Math.min(100,W.belief+t*(.12+.05*Math.min(4,ts.length))*lerp(.3,1.6,c.love)*(1+c.era*.05));
+    /* belief: what love gives you to spend. A little comes by itself, enough to answer one call. The rest you gather. */
+    if(!c.unbowed&&W.belief<BELIEF0)W.belief=Math.min(BELIEF0,W.belief+t*(.12+.05*Math.min(4,ts.length))*lerp(.3,1.6,c.love)*(1+c.era*.05));
     if(c.era===5||c.era===6)W.soot=Math.min(9,(W.soot||0)+t*.0052*ts.length*(c.era===5?1:.55)*(c.clean?.35:1))}
   if(W.soot)W.soot=Math.max(0,W.soot-t*.008*(1+W.green));
   /* neighbours */
@@ -1617,26 +1621,28 @@ function stepTown(h,dt){
   const c=civOf(h),e=c.era;
   if((h.tick=(h.tick??Math.random())+dt)>.5){const t=h.tick;h.tick=0;const i=cellOf(...h.d),al=F.H[i]-W.sea,T=localT(i)+(c.temper==='hardy'?9:0);
     h.hab=habit(h.d,c,1);const want=clamp(h.hab*1.15-(h.dry>0?.55:0)-(h.sick>0?.2:0)+(c.learn.hunger?.08:0));h.food+=(want-h.food)*ease(h.dry>0?.05:.07,t);if(h.dry>0)h.dry-=t;
-    const room=ERACAP[e]*lerp(.35,1.1,h.hab)*(h.cap?1.35:1);
-    if(h.food>.32)h.pop+=h.pop*t*.036*(h.food-.2)*(1-h.pop/room);else{let l=h.pop*t*.02*(1-h.food/.32);if(h.pop<8&&(h.hab>.05||W.hearths.length<2&&W.year<45))l=0;h.pop-=l;h.starve=(h.starve||0)+l;if(h.starve>h.pop*.18){h.starve=0;lesson(c,T<2?'cold':T>32?'heat':'hunger',h);stir(h,'mourn',7)}}
-    if(al<.0012){h.pop-=h.pop*t*.06+.2;if(!h.wetT||W.year-h.wetT>8){h.wetT=W.year;tell(`The sea is taking ${h.name}.`,'dark',c)}}
+    const worn=h.worn||0,room=ERACAP[e]*lerp(.35,1.1,h.hab)*(h.cap?1.35:1)*(1-.55*worn)*lerp(.5,1,smooth(.05,.42,c.love));if(worn>0)h.worn=Math.max(0,worn-t*.0017*lerp(.1,1.6,c.love));
+    if(h.food>.32)h.pop+=h.pop*t*.036*(h.food-.2)*(1-.75*worn)*(1-h.pop/room);else{let l=h.pop*t*.02*(1-h.food/.32);if(h.pop<8&&(h.hab>.05||W.hearths.length<2&&W.year<45))l=0;h.pop-=l;h.starve=(h.starve||0)+l;if(h.starve>h.pop*.18){h.starve=0;lesson(c,T<2?'cold':T>32?'heat':'hunger',h);stir(h,'mourn',7)}}
+    h.low=al<.0022;if(al<.0012)h.pop-=h.pop*t*.018+.05*t;
     h.cold=T<1;h.hot=T>31;
     if(h.sick>0){h.sick+=t;const k=.03*(1-.7*(c.learn.plague||0))*(e>5?.5:1),l=h.pop*t*k;h.pop-=l;h.sickLost=(h.sickLost||0)+l;
       if(Math.random()<t*.05)for(const o of alive())if(o!==h&&!o.sick&&!(o.safe>0)&&angle(o.d,h.d)<.7&&Math.random()<.45){o.sick=.1;tell(`The plague has reached ${o.name}.`,'dark',civOf(o));break}
       if(h.sick>30-12*(c.learn.plague||0))cure(h,false)}
     {const v=VICE(h),to=clamp(.1+(h.food<.35?.3:0)+(c.love<.32?.25:0)+(h.siege?.15:0));h.vice=clamp(v+(to-v)*t*.006)}if(h.jail&&(h.jail.t-=t)<0)freeJail(h);
-    if(h.safe>0)h.safe-=t;if(h.pop<5)fall(h,h.last||'hunger')}
+    if(h.safe>0)h.safe-=t;if(h.pop<5){if(h.low){h.last='wave';fall(h,'wave',`${h.name} is gone. The sea has it now.`)}else fall(h,h.food<.32?'hunger':h.last||'hunger')}}
   if(h.shield>0&&(h.shield-=dt)<=0){h.shield=0;hook.shieldGone?.(h)}h.hit=Math.max(0,(h.hit||0)-dt*2);
   /* building, one house at a time: new ones first, then the old made new */
   let busy=false;for(const b of h.b)if(b.r<1&&b.e>=0&&!b.x){b.r=Math.min(1,b.r+dt*.3);busy=true}
   if(busy)townsChanged=1;
   if((h.build-=dt)<0&&!(h.mood?.k==='flee')&&!(h.sick>0)){h.build=rnd(.9,1.8);const want=clamp(Math.round(4+22*Math.pow(h.pop/ERACAP[e],.7)),3,h.b.length);let n=0;for(const b of h.b)if(b.e>=0&&!b.x)n++;
-    const bad=h.b.findIndex(b=>b.x);if(bad>=0&&h.pop>10){h.b[bad]={e,r:.02,x:0};h.work=bad;townsChanged=1}
+    const bad=h.b.findIndex(b=>b.x);
+    /* left to themselves they mend one house at a time, slowly, and build nothing new until it's done */
+    if(bad>=0){if(h.pop>10&&Math.random()<.17*(1-.6*(h.worn||0))){h.b[bad]={e,r:.02,x:0};h.work=bad;townsChanged=1}}
     else if(n<want){const k=h.b.findIndex(b=>b.e<0);if(k>=0){h.b[k]={e,r:.02,x:0};h.work=k;townsChanged=1;h.map=1}}
     else{const old=h.b.map((b,i)=>i).filter(i=>h.b[i].e<e-(h.plots[i].s>.86?2:0)&&h.b[i].e>=0);if(old.length&&Math.random()<.75){const k=pick(old);h.b[k]={e,r:.02,x:0};h.work=k;townsChanged=1;h.map=1}}}
   /* sending people out */
   if((h.next-=dt*TEMPER[c.temper].spread)<0){h.next=rnd(26,44);const mine=townsOf(c).length;
-    if(h.pop>ERACAP[e]*.42&&mine<Math.min(5,2+Math.floor((e+1)/1.5))&&alive().length<13&&!warsOf(c).length){const d=findHome(h.d,.5+.08*e,c);if(d)sendSettlers(h,d)}}
+    if(h.pop>ERACAP[e]*.42&&mine<Math.min(5,2+Math.floor((e+1)/1.5))&&alive().length<13&&!warsOf(c).length&&!(h.worn>.4)&&(c.love>.25||Math.random()<.25)){const d=findHome(h.d,.5+.08*e,c);if(d)sendSettlers(h,d)}}
   if(h.fire>0){h.fire-=dt}}
 function sendSettlers(h,d,by){const c=civOf(h);h.pop=Math.max(8,h.pop-9);W.movers.push({k:'settlers',from:h.d,to:d,t:0,T:Math.max(6,angle(h.d,d)/.045),civ:c.id,era:c.era,n:7,s:Math.random(),by:by?1:0})}
 function cure(h,you){const c=civOf(h),l=Math.round(h.sickLost||0);h.sick=0;h.sickLost=0;h.safe=80;if(!you){lesson(c,'plague',h);tell(`The plague burned out in ${h.name}. ${l} dead.`,'dark',c)}return l}
@@ -1646,14 +1652,14 @@ function lesson(c,k,h){const was=c.learn[k]||0;c.learn[k]=Math.min(1,was+.42);if
 /* ---------- being hurt ---------- */
 const calam=[];
 /* every disaster is one event, however many towns it touches, so it's remembered as one thing */
-function woe(k,d,by='you',life=6){const e={k,d,by,t:0,life,lost:0,towns:{},y:W.year};calam.push(e);return e}
+function woe(k,d,by='you',life=6){const e={k,d,by,t:0,life,lost:0,towns:{},y:W.year,at:W.time};calam.push(e);return e}
 function hurt(h,p,e){
   if(h.dead||p<=.004)return 0;const c=civOf(h),k=e.k;
-  if(h.shield>0){h.hit=1;hook.shield?.(h);if(!e.saved){e.saved=h;c.love=clamp(c.love+.14);W.belief=Math.min(100,W.belief+4);if(e.by==='nature'){W.belief=Math.min(100,W.belief+9);setTimeout(()=>{if(!h.dead)party(h,1)},2600)}tell(`The light held over ${h.name}.`,'good',c);flag('shield')}return 0}
+  if(h.shield>0){h.hit=1;hook.shield?.(h);if(!e.saved){e.saved=h;c.love=clamp(c.love+.14);W.belief=Math.min(100,W.belief+4);if(e.by==='nature'){W.belief=Math.min(100,W.belief+3);setTimeout(()=>{if(!h.dead)party(h,1)},2600)}tell(`The light held over ${h.name}.`,'good',c);flag('shield');soothe(h,.12)}return 0}
   const res=Math.min(.82,(c.learn[k]||0)*.6+(TEMPER[c.temper].resist[k]||0)+(k==='war'&&h.wall?.2:0));p=Math.min(1,p*(1-res));
   if(k==='fire')p=Math.min(p,Math.max(0,.45-(e.towns[h.id]||0)/(h.pop+(e.towns[h.id]||0)))*1.3);   /* a town can burn, but it doesn't burn to nothing */
-  /* nature can knock a town flat, but it can't finish one off */
-  if(e.by==='nature'){const u=e.towns[h.id]||0;p=Math.min(p,Math.max(0,.3-u/(h.pop+u))/.78);if(p<=.004)return 0}
+  /* nature can knock a town flat, but one blow never finishes it. See strain() for what does. */
+  if(e.by==='nature'){const u=e.towns[h.id]||0;p=Math.min(p,Math.max(0,.4-u/(h.pop+u))/.78);if(p<=.004)return 0}
   const l=Math.min(e.by==='nature'?Math.max(0,h.pop-9):h.pop,h.pop*p*.78);h.pop-=l;e.lost+=l;e.towns[h.id]=(e.towns[h.id]||0)+l;h.last=k;h.food=Math.max(.1,h.food-p*.25);
   for(let i=0;i<h.b.length;i++)if(h.b[i].e>=0&&!h.b[i].x&&Math.random()<p*(k==='storm'||k==='bolt'||k==='fire'?.4:.85)){h.b[i].x=1;townsChanged=1;hook.fallen?.(h,i,k)}
   if(k!=='bolt'||p>.05)stir(h,'flee',5+p*8,e.d);
@@ -1662,12 +1668,24 @@ function hurt(h,p,e){
     for(const o of people())if(o!==c&&atWar(o,c)&&!e['r'+o.id]){e['r'+o.id]=1;o.love=clamp(o.love+.1);o.last=W.year;tell(`The ${o.name} say you struck ${h.name} for them.`,'',o)}}
   else if(e.by==='nature')c.love=clamp(c.love-p*.1);
   h.graves=Math.min(9,h.graves+Math.ceil(l/14));if(h.pop<5&&e.by!=='nature')fall(h,k);return l}
-function fall(h,k){
+function fall(h,k,why){
   if(h.dead)return;const c=civOf(h);h.dead=W.year||1;h.pop=0;h.sick=0;h.shield=0;h.ruinT=0;for(const b of h.b)if(b.e>=0)b.x=1;townsChanged=1;h.map=1;
-  tell(`${h.name} is gone, lost to ${k==='star'?'a falling star':k==='hunger'?'hunger':k==='war'?'war':'the '+(WOE[k]?.n||'dark')}.`,'end',c);hook.fall?.(h,k)}
+  tell(why||`${h.name} is gone, lost to ${k==='star'?'a falling star':k==='hunger'?'hunger':k==='war'?'war':'the '+(WOE[k]?.n||'dark')}.`,'end',c);hook.fall?.(h,k)}
+/* How much one town has been through with nobody's help, from 0 to 1. Time heals it slowly, and so do you.
+   Past BREAK the town is marked, on the globe and in its card. If the next blow or the next cry for help goes unanswered too,
+   whoever is left packs up and walks to a neighbour. The last town in a world never empties, so a world can struggle but not end. */
+const BREAK=.75,breaking=h=>!h.dead&&(h.worn||0)>=BREAK,soothe=(h,x)=>{h.worn=Math.max(0,(h.worn||0)-x)};
+function strain(h,x,k){
+  if(h.dead||h.shield>0||x<.02)return;if(h.brk>W.year)h.brk=W.year;const was=h.worn||0;h.worn=Math.min(1,was+x*lerp(.35,1,smooth(60,420,W.t7||0)));   /* the first few minutes are gentler */
+  if(was>=BREAK){if(W.year-(h.brk??-99)>8)leave(h,k)}else if(h.worn>=BREAK){h.brk=W.year;tell(`${h.name} can’t take much more. If nobody helps, its people will leave.`,'dark',civOf(h));hook.breaking?.(h)}}
+function leave(h,k){
+  const c=civOf(h),by=(a,b)=>angle(a.d,h.d)-angle(b.d,h.d),o=townsOf(c).filter(z=>z!==h).sort(by)[0]||alive().filter(z=>z!==h).sort(by)[0];if(!o)return;
+  const L=W.line,n=h.pop*.6;if(L&&!L.over&&L.town===h.id){for(const p of FK.h===h?FK.l:h.folk||[])p.line=0;lineGo(L,o)}
+  if(WOE[k])h.last=k;W.movers.push({k:'settlers',from:h.d,to:o.d,home:o.id,n,t:0,T:Math.max(8,angle(h.d,o.d)/.045),civ:c.id,era:c.era,s:Math.random()});
+  fall(h,k,`${h.name} called for help and none came. The last of them have packed up and walked to ${o.name}.`)}
 function stepWoes(dt){for(let i=calam.length-1;i>=0;i--){const e=calam[i];if((e.t+=dt)<e.life)continue;calam.splice(i,1);
   const ids=Object.keys(e.towns).sort((a,b)=>e.towns[b]-e.towns[a]);if(!ids.length)continue;const lost=Math.round(e.lost),first=byId(+ids[0]),c=first?civOf(first):null;if(!c)continue;
-  const seen=new Set();for(const id of ids){const h=byId(+id);if(!h)continue;h.log.push({y:Math.round(e.y),k:e.k,n:Math.round(e.towns[id]),by:e.by});if(h.log.length>14)h.log.shift();if(!h.dead)setTimeout(()=>{if(!h.dead)stir(h,'mourn',12)},2600);const q=civOf(h);if(!seen.has(q)&&!q.dead){seen.add(q);if(e.towns[id]>1)lesson(q,e.k,h)}}
+  const seen=new Set();for(const id of ids){const h=byId(+id);if(!h)continue;h.log.push({y:Math.round(e.y),k:e.k,n:Math.round(e.towns[id]),by:e.by});if(e.by!=='you'){const f=e.towns[id]/(h.pop+e.towns[id]);strain(h,(e.k==='fire'||e.k==='bolt'?.3:e.k==='war'?.5:1)*(.06+f*.9),e.k)}if(h.log.length>14)h.log.shift();if(!h.dead)setTimeout(()=>{if(!h.dead)stir(h,'mourn',12)},2600);const q=civOf(h);if(!seen.has(q)&&!q.dead){seen.add(q);if(e.towns[id]>1)lesson(q,e.k,h)}}
   if(lost>2){tell(`${lost>40?WOE[e.k].big+' struck':WOE[e.k].hit||'Trouble came to'} ${first.name}${ids.length>1?` and ${ids.length-1} other town${ids.length>2?'s':''}`:''}. ${lost} dead.`,'dark',c)}
   hook.after?.(e,first,lost)}}
 
@@ -1691,6 +1709,7 @@ function stepTrade(t){
   const air=x.era>5&&g>.5&&Math.random()<.6||x.era===5&&Math.random()<.3;W.movers.push({k:'trade',from:a.d,to:b.d,t:0,T:Math.max(5,g/(air?.16:.05+.012*x.era)),civ:x.id,era:x.era,n:3,s:Math.random(),air:air?1:0,to2:b.id});if(x!==y)addRel(x,y,.035)}
 function stepMovers(dt){for(let i=W.movers.length-1;i>=0;i--){const m=W.movers[i];m.t+=dt/m.T;if(m.t<1)continue;W.movers.splice(i,1);const c=W.civs[m.civ];if(!c||c.dead)continue;
   if(m.k==='army')battle(m);
+  else if(m.home){const h=byId(m.home);if(h&&!h.dead){h.pop+=m.n;stir(h,'look',6)}}
   else if(m.k==='settlers'){if(!roomFor(m.to,.2)||habit(m.to,c)<.12){const h=townsOf(c)[0];if(h)h.pop+=5;continue}const h=newTown(m.to,c);if(h){tell(m.by?`The ${c.name} followed your light and founded ${h.name}.`:`The ${c.name} found ${h.name}.`,'town',c);hook.town?.(h,m.by)}}}}
 const moverAt=m=>{const g=angle(m.from,m.to)||1e-4,s=Math.sin(g),e=Math.min(.35,.108/g),t=lerp(e,m.k==='settlers'?1:1-e,clamp(m.t));return V.norm(V.add(V.mul(m.from,Math.sin((1-t)*g)/s),V.mul(m.to,Math.sin(t*g)/s)))};
 /* ---------- a god's hands: blessings, which cost belief, and wrath, which is free ---------- */
@@ -1732,7 +1751,7 @@ function ignite(d,by){const c=cellOf(...d);if(burning[c]||F.H[c]<W.sea||F.life[c
 function stepFires(dt){
   const f=W.fires;if(!f.length)return;for(let i=f.length-1;i>=0;i--){const q=f[i],c=q.c;q.t+=dt;q.e.t=Math.min(q.e.t,q.e.life-2);F.heat[c]=Math.max(F.heat[c],.42*smooth(3.2,1.2,q.t));
     const wet=W.storms.some(s=>s.rain&&s.d[0]*dirs[c*3]+s.d[1]*dirs[c*3+1]+s.d[2]*dirs[c*3+2]>.978);
-    if(f.length<240&&!wet&&Math.random()<dt*1.15){const j=nb[c*4+(Math.random()*4|0)];if(!burning[j]&&F.H[j]>W.sea&&F.life[j]>.3&&Math.random()<.95-F.moist[j]*.62){burning[j]=1;f.push({c:j,t:0,e:q.e})}}
+    if(f.length<240&&!wet&&Math.random()<dt*1.15*smooth(38,18,W.time-q.e.at)){const j=nb[c*4+(Math.random()*4|0)];if(!burning[j]&&F.H[j]>W.sea&&F.life[j]>.3&&Math.random()<.95-F.moist[j]*.62){burning[j]=1;f.push({c:j,t:0,e:q.e})}}
     if(q.t>3.4||wet&&q.t>.5){burning[c]=0;F.life[c]=wet?F.life[c]*.6:.03;f.splice(i,1);continue}
     if(Math.random()<dt*2.2){const d=[dirs[c*3],dirs[c*3+1],dirs[c*3+2]],n=toWorld(d),p=V.mul(n,radius()*(1+Math.max(F.H[c],W.sea)+.004));puff(SMOKE,p,V.mul(cone(n,.5),.035),2.4,rnd(.012,.03),[.28,.25,.24,.34]);puff(EMBER,p,V.mul(cone(n,.5),rnd(.04,.1)),.9,rnd(.003,.007),[1,.6,.2,1]);
       const h=nearTown(d,.085);if(h&&Math.random()<.4){h.fire=3;hurt(h,.028,q.e)}}}}
@@ -1798,7 +1817,7 @@ function invoke(k,d,price){   /* price: what it costs, when it's cheaper than us
   if(P.cost&&W.belief<P.cost)return'Not enough belief. Gather the lights over your towns.';if(W.cool[k]>0)return'Not yet';
   switch(k){
     case'rain':newStorm(d,'you',1);sfx.rain?.();deed(k,d,{love:.05,rad:.35});for(const q of alive())if(angle(q.d,d)<.2)stir(q,'dance',9);break;
-    case'heal':{if(!h)return'Tap a town';const was=h.sick>0;if(was)cure(h,true);h.safe=60;h.pop=Math.min(h.pop*1.12+2,ERACAP[c.era]*1.3);motes(h.d,[.9,1.7,.7,.9]);sfx.heal?.();stir(h,'pray',7);deed(k,d,{love:was?.2:.07,rad:.3});if(was)tell(`You laid your hand on ${h.name}, and the plague left it.`,'good',c);break}
+    case'heal':{if(!h)return'Tap a town';const was=h.sick>0;if(was)cure(h,true);h.safe=60;soothe(h,.3);h.pop=Math.min(h.pop*1.12+2,ERACAP[c.era]*1.3);motes(h.d,[.9,1.7,.7,.9]);sfx.heal?.();stir(h,'pray',7);deed(k,d,{love:was?.2:.07,rad:.3});if(was)tell(`You laid your hand on ${h.name}, and the plague left it.`,'good',c);break}
     case'inspire':{if(!h)return'Tap a town';beam(h.d,[1.6,1.2,.5],5,.016);c.spark=14;const m=pick(MAKES[c.era].filter(x=>!c.made.includes(x)).concat(c.made.length>3?['a better '+pick(['roof','lamp','oven','road'])]:[]))||'a new song';const q=hook.hero?.(h,m);if(!c.made.includes(m))c.made.push(m);if(c.era<7)c.know=Math.min(.995,c.know+.17);tell(`${q||'Someone'} of ${h.name} woke in the night with an idea: ${m}.`,'idea',c);sfx.wonder();stir(h,'cheer',7);deed(k,d,{love:.05,rad:.3});break}
     case'shelter':if(!h)return'Tap a town';h.shield=75;sfx.heal?.();stir(h,'look',6);deed(k,d,{love:.05,rad:.25});break;
     case'sign':{
@@ -1916,14 +1935,14 @@ const JOBS=[
 const WHERE={fire:'tending the fire',wood:'gathering in the woods',guard:'keeping watch',craft:'working',shore:'down at the water',square:'in the square',field:'out in the fields',flock:'minding the flock',shrine:'praying',build:'building',carry:'carrying a load',stall:'at the market',sky:'watching the sky',play:'playing',old:'sitting in the sun'};
 const pron=p=>p.g?{s:'she',o:'her',p:'her'}:{s:'he',o:'him',p:'his'};
 let folkId=1;
-function newPerson(h,o={}){const c=civOf(h),T=TONGUE[c.temper][2],j=pick(JOBS[c.era]),age=o.age??rnd(4,62);let n=pick(T);if(h.folk?.some(q=>q.n===n))n=pick(T);
+function newPerson(h,o={}){const c=civOf(h),T=TONGUE[c.temper][2],j=pick(JOBS[c.era]),age=o.age??rnd(4,62);const has=new Set((FK.h===h?FK.l:h.folk||[]).map(q=>q.n)),free=T.filter(x=>!has.has(x)),n=pick(free.length?free:T);
   return{id:folkId++,n,g:Math.random()<.5?1:0,b:W.year-age,end:rnd(58,84),job:j[0],at:j[1],s:Math.random(),x:rnd(-.05,.05),y:rnd(-.05,.05),h:rnd(TAU),st:0,w:rnd(0,3),gx:0,gy:0,go:0,home:Math.random()*99|0,...o}}
 const ageOf=p=>Math.floor(W.year-p.b);
 const FK={h:null,l:[],bub:0,flock:[],groups:[]};
 /* fill a town with people when you arrive, keeping anyone you've met before */
 function settleFolk(h){
   if(FK.h===h)return;leaveFolk();FK.h=h;if(!h)return;h.folk=h.folk||[];const c=civOf(h);
-  if(!h.dead){let gone=0;for(const p of h.folk)if(ageOf(p)>p.end&&!p.line){Object.assign(p,newPerson(h,{age:rnd(4,40),kin:p.n}));gone++}for(const p of h.folk){p.in=0;p.st=0;p.chase=0;p.w=rnd(2);p.path=null;p.go=p.air=p.grab=p.wet=p.ent=0;p.z=0;if(!JOBS[c.era].some(j=>j[0]===p.job)&&!p.hero){const j=pick(JOBS[c.era]);p.job=j[0];p.at=j[1]}const q=rnd(TAU),r=rnd(.02,.08);p.x=Math.cos(q)*r;p.y=Math.sin(q)*r}}
+  if(!h.dead){let gone=0;for(const p of h.folk)if(ageOf(p)>p.end&&!p.line&&!p.crook){Object.assign(p,newPerson(h,{age:rnd(4,40),kin:p.n}));gone++}for(const p of h.folk){p.in=0;p.st=0;p.chase=0;p.w=rnd(2);p.path=null;p.go=p.air=p.grab=p.wet=p.ent=0;p.z=0;if(!JOBS[c.era].some(j=>j[0]===p.job)&&!p.hero&&!p.crook){const j=pick(JOBS[c.era]);p.job=j[0];p.at=j[1]}const q=rnd(TAU),r=rnd(.02,.08);p.x=Math.cos(q)*r;p.y=Math.sin(q)*r}}
   else h.folk=[];FK.l=h.folk;fitFolk(h);FK.flock=[];if(!h.dead)for(let i=0;i<7;i++)FK.flock.push({x:0,y:0,h:rnd(TAU),s:Math.random(),w:rnd(4),st:0,k:0});
   if(h.fields[0])for(const f of FK.flock){const q=h.fields[h.fields.length-1];f.x=q.x+rnd(-.014,.014);f.y=q.y+rnd(-.014,.014)}else FK.flock.length=0;
   findWoods(h);if(!h.dead){for(const p of FK.l){const q=freeSpot(h,p.x,p.y,p);if(!p.held){p.x=q[0];p.y=q[1]}}if(nightAt(h))for(const p of FK.l)if(!p.held&&!p.line&&!p.crook&&!p.jail&&!p.sheep&&p.s>.3){const k=homeOf(p,h);if(k>=0){p.in=1;p.din=k;p.w=rnd(4,30)}}setRoles(h)}}
@@ -2050,12 +2069,23 @@ function lifeOf(p,h){const c=civOf(h),a=ageOf(p),P=pron(p),L=[];const seen=h.log
    Every so often somebody does something they shouldn't. Sometimes you catch them red-handed.
    Sometimes there are three suspects and one clue, and it's up to you. */
 const LOOT=[['the good flint','the winter furs','the last of the dried fish'],['three jars of barley','the bronze razor','the scribe’s seal'],['the smith’s new ploughshare','a purse of silver','the best goat in town'],['the abbey’s silver cup','the miller’s flour','the bishop’s hat'],['a painting that was still wet','the clockmaker’s best watch','the duke’s spoons'],['a week of mill wages','the station clock','the prize marrow'],['the café’s takings','a very small car','the museum’s smallest statue'],['a jar of someone’s memories','the key to the weather','a sleeping robot']];
-/* what each kind of work leaves behind, and what they say when you point it out */
-const CLUE={field:['barley husks on the doorstep','“Husks? The wind blows them everywhere.”'],shore:['fish scales on the latch','“Plenty of people smell of fish.”'],craft:['fresh chisel marks on the lock','“Anyone can borrow a chisel. I lend mine out. Often.”'],wood:['pine needles in the empty chest','“Pine needles get into everything.”'],guard:['a watchman’s bootprint by the door','“We all wear the same boots.”'],shrine:['candle wax all over the floor','“I was praying. All night. Alone.”'],build:['stone dust on the windowsill','“Dust? This whole town’s a building site.”'],carry:['a snapped cart strap in the yard','“My strap broke today. By itself. Somewhere else.”'],stall:['chalk sums scribbled on the wall','“Chalk? I sell chalk.”'],flock:['tufts of wool on a nail','“It was the sheep. Ask the sheep.”'],sky:['a scrap of star chart on the floor','“I was watching the stars. They’ll tell you.”'],fire:['a trail of warm ash to the door','“Ash? I keep the fire. That’s my whole job.”']};
-const HONEST=['“I was asleep. Ask my mother.”','“I’ve never stolen so much as a turnip.”','“You see everything, don’t you? Then you know.”','“I’d say if I knew. I don’t.”','“I was dancing. Badly. Everyone saw.”','“Not me. I cry when I step on a snail.”'];
+/* what each trade leaves behind, and a short name for it. The clue always points at one job in the line-up, and the job is on their card. */
+const CLUES={'fire-keeper':['a trail of warm ash to the door','ash'],forager:['pine needles in the empty chest','pine needles'],hunter:['an arrow left on the step','arrow'],'flint-knapper':['sharp flakes of flint under the window','flint'],'cave painter':['a red handprint on the wall','handprint'],fisher:['fish scales on the latch','fish scales'],
+  farmer:['barley husks on the doorstep','husks'],potter:['wet clay on the door handle','clay'],'bronze-smith':['a splash of cooled bronze on the step','bronze'],herder:['goat hair on a nail','goat hair'],scribe:['ink spots on the doorstep','ink'],priest:['candle wax all over the floor','candle wax'],
+  blacksmith:['a horseshoe nail in the lock','horseshoe nail'],soldier:['a sword-belt buckle in the flower bed','buckle'],mason:['stone dust on the windowsill','stone dust'],shepherd:['tufts of wool on a nail','wool'],
+  miller:['a floury handprint on the shelf','flour'],knight:['a scrap of chain mail in the hedge','chain mail'],monk:['candle wax all over the floor','candle wax'],weaver:['a long red thread, all the way down the stairs','red thread'],merchant:['a little brass weight from a market scale','brass weight'],
+  painter:['a smear of blue paint on the door','blue paint'],astronomer:['a scrap of star chart on the floor','star chart'],sailor:['a very good knot in the curtain cord','knot'],baker:['a floury handprint on the shelf','flour'],clockmaker:['a tiny cog on the carpet','cog'],'lute player':['a snapped lute string on the floor','lute string'],
+  'mill hand':['cotton fluff on the stairs','cotton fluff'],engineer:['a smear of axle grease on the door','grease'],miner:['coal dust on the pillow','coal dust'],'railway guard':['a tin whistle on the mat','whistle'],nurse:['a neatly rolled bandage','bandage'],'newspaper seller':['inky thumbprints on the glass','ink'],docker:['a cargo hook in the yard','hook'],
+  teacher:['chalk dust on the door handle','chalk'],doctor:['a prescription nobody could read','prescription'],driver:['tyre tracks across the lawn','tyre tracks'],scientist:['a cracked test tube','test tube'],gardener:['a trail of potting soil','soil'],guitarist:['a guitar pick under the rug','guitar pick'],builder:['brick dust on the windowsill','brick dust'],shopkeeper:['a very long receipt','receipt'],
+  'ship-builder':['a heatproof tile from a hull','hull tile'],'star pilot':['a star map, folded wrong','star map'],archivist:['one spotless white glove','glove'],mender:['a tiny screwdriver on the step','screwdriver'],'weather-singer':['a small puddle, indoors','puddle'],cook:['a trail of breadcrumbs','breadcrumbs']};
+/* Everybody in the line-up talks about the clue, and guilty or not they draw from the same lines, so what they say proves nothing. # is the clue. */
+const SAYS=['#? Could be anyone’s.','I saw the # too. It gave me the shivers.','#? Don’t look at me like that.','Ask whoever left the #. I was asleep.','If I’d done it, I’d have cleaned up the #.','#? I’ve never stolen so much as a turnip.','I noticed the # first. That’s not suspicious, is it?','The #? Somebody’s trying to get me in trouble.','Everyone’s talking about the #. I was out dancing. Badly.','You see everything, don’t you? Then you know about the #.','My mother told me about the #. She thinks it was me too.','#, is it? I cry when I step on a snail.'];
+const clueOf=q=>CLUES[q.clue]||CLUES[culprit(q,byId(q.town))?.job]||['muddy footprints by the door','footprints'];
+const sayOf=(q,i)=>{const t=SAYS[q.say?.[i]??(q.id*5+i*7)%SAYS.length],w=clueOf(q)[1];return t.replace(/^#/,cap1(w)).replace('#',w)};
+const mixed=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const CRIMES={
   thief:{w:()=>3,say:(h,q)=>`A thief is loose in ${h.name}`,do:'Catch them',head:p=>`${p.n} is getting away`,text:(p,q)=>`${p.n} grabbed ${q.loot} and ran. The watch can’t keep up.`,quote:['“You’ll never catch me!”','“It was just lying there!”','“They won’t miss it!”']},
-  who:{w:()=>2.4,say:h=>`Who robbed ${h.name}?`,do:'Judge',head:p=>p.n,text:(p,q)=>`Someone took ${q.loot} in the night, and left ${CLUE[q.clue][0]}.`},
+  who:{w:()=>2.4,say:h=>`Who robbed ${h.name}?`,do:'Judge',head:p=>p.n,text:(p,q)=>`Someone took ${q.loot} in the night, and left ${clueOf(q)[0]}.`},
   arson:{w:h=>civOf(h).era>0&&h.pop>22?1.3:0,say:h=>`Someone is burning ${h.name}`,do:'Stop them',head:p=>`${p.n} has a torch`,text:p=>`${p.n} is setting fire to houses, one after another, and won’t say why.`,quote:['“It’s so pretty.”','“Bigger! It has to be bigger!”','“They laughed at my roof.”']},
   vandal:{w:h=>W.idol>=0&&civOf(h).era>0&&!civOf(h).unbowed?1.5:0,say:h=>`Your statue in ${h.name} has a moustache`,do:'Find them',head:p=>`${p.n} drew it`,text:p=>`${p.n} climbed your statue last night and gave you a moustache. The whole square has seen it.`,quote:['“I think it suits you.”','“It was going to be a beard.”','“Everyone’s a critic.”']},
   fake:{w:h=>civOf(h).era>0&&!civOf(h).unbowed?1.4:0,say:h=>`Someone in ${h.name} says they’re you`,do:'Meet them',head:p=>`${p.n}, “god”`,text:(p,q,h)=>`${p.n} is telling ${h.name} that ${pron(p).s}’s ${civOf(h).god}, and selling jars of holy tears. It’s pond water.`,quote:['“Kneel! Half price today!”','“I made the moon, you know.”','“Ah. You’re… you’re actually up there.”']}};
@@ -2065,9 +2095,9 @@ const culprit=(q,h)=>folkOfTown(h).find(p=>p.id===q.guilty);
 const suspects=(q,h)=>q.who.map(id=>folkOfTown(h).find(p=>p.id===id)).filter(Boolean);
 function startCrime(h,q){
   const c=civOf(h),l=folkOfTown(h),what=q.what||(()=>{const o=Object.keys(CRIMES).map(k=>[k,CRIMES[k].w(h)*(k===W.lastCrime?.2:1)]);let s=o.reduce((a,x)=>a+x[1],0)*Math.random();for(const[k,w]of o)if((s-=w)<=0)return k;return'thief'})();
-  q.what=W.lastCrime=what;q.loot=what==='thief'||what==='who'?pick(LOOT[c.era]):'';q.who=[];q.burnt=0;if(what==='arson')q.life=80;
-  const add=ok=>{let p=pick(l.filter(z=>{const a=ageOf(z);return a>16&&a<62&&!z.line&&!z.lost&&!z.crook&&!z.sheep&&!z.jail&&!z.hero&&(!ok||ok(z.at))}));if(!p){const j=JOBS[c.era].filter(z=>!ok||ok(z[1]));const w=pick(j.length?j:JOBS[c.era]);p=newPerson(h,{age:rnd(19,48),job:w[0],at:w[1]});const a=rnd(TAU);p.x=Math.cos(a)*.03;p.y=Math.sin(a)*.03;l.push(p)}p.crook=q.id;p.met=1;q.who.push(p.id);return p};
-  if(what==='who'){const g=add(a=>CLUE[a]);q.guilty=g.id;q.clue=g.at;const used=[g.at];for(let i=0;i<2;i++)used.push(add(a=>!used.includes(a)).at);q.who.sort(()=>Math.random()-.5)}
+  q.what=W.lastCrime=what;q.loot=what==='thief'||what==='who'?pick(LOOT[c.era]):'';q.who=[];q.names=[];q.burnt=0;if(what==='arson')q.life=80;
+  const add=ok=>{let p=pick(l.filter(z=>{const a=ageOf(z);return a>16&&a<62&&!z.line&&!z.lost&&!z.crook&&!z.sheep&&!z.jail&&!z.hero&&(!ok||ok(z)&&!q.names.includes(z.n))}));if(!p){const j=JOBS[c.era].filter(z=>!ok||ok({job:z[0],at:z[1]}));const w=pick(j.length?j:JOBS[c.era]);p=newPerson(h,{age:rnd(19,48),job:w[0],at:w[1]});if(ok&&q.names.includes(p.n))p.n=pick(TONGUE[c.temper][2].filter(n=>!q.names.includes(n)&&!l.some(z=>z.n===n)).concat(TONGUE[c.temper][2].filter(n=>!q.names.includes(n))).slice(0,6));const a=rnd(TAU);p.x=Math.cos(a)*.03;p.y=Math.sin(a)*.03;l.push(p)}p.crook=q.id;p.met=1;q.who.push(p.id);q.names.push(p.n);return p};
+  if(what==='who'){const jobs=JOBS[c.era].map(j=>j[0]),g=add(z=>CLUES[z.job]&&jobs.includes(z.job));q.guilty=g.id;q.clue=g.job;const used=[g.at],w=CLUES[g.job][1];for(let i=0;i<2;i++)used.push(add(z=>jobs.includes(z.job)&&!used.includes(z.at)&&CLUES[z.job]?.[1]!==w).at);mixed(q.who);q.say=mixed(SAYS.map((_,i)=>i)).slice(0,3)}
   else q.guilty=add().id;setRoles(h,q)}
 /* who's running, who's chasing, who's standing in line */
 function setRoles(h,q=crimeAt(h)){
@@ -2116,13 +2146,16 @@ function freeJail(h){const l=folkOfTown(h);for(const p of l)if(p.jail){p.jail=0;
 const someone=(h,lo=17,hi=60)=>{h.folk=h.folk||[];const l=FK.h===h?FK.l:h.folk;let p=l.filter(q=>{const a=ageOf(q);return a>=lo&&a<=hi&&!q.line&&!q.lost});if(p.length)return pick(p);const q=newPerson(h,{age:rnd(lo,Math.min(hi,45)),met:1});l.push(q);return q};
 const near3=h=>W.fires.some(f=>h.d[0]*dirs[f.c*3]+h.d[1]*dirs[f.c*3+1]+h.d[2]*dirs[f.c*3+2]>.955);
 
-/* prayers: k is what they ask for; hears() is the deed that answers it */
+/* prayers: k is what they ask for; hears() is the deed that answers it. Where mine() says it wasn't your doing, it just passes: no thanks, no blame */
+const sunAt=(h,p)=>{p.sun=W.distT},sunMoved=(h,p)=>Math.abs(W.distT-(p.sun??W.distT))>.004;
 const PRAY={
   rain:{tool:'rain',life:42,say:h=>`${h.name} is praying for rain`,start:h=>{h.dry=55},hears:(k,h,d)=>k==='rain'&&angle(d,h.d)<.22,yes:h=>`Rain fell on ${h.name}. They danced in it.`,no:h=>`No rain came to ${h.name}. The wells failed.`},
   heal:{tool:'heal',life:34,say:h=>`There’s plague in ${h.name}`,start:h=>{h.sick=.1;h.sickBy='nature'},hears:(k,h,d)=>k==='heal'&&angle(d,h.d)<.15,over:h=>!(h.sick>0),yes:h=>`${h.name} was spared the worst of the plague.`,no:h=>`They prayed in ${h.name}, and buried their dead alone.`},
   fire:{tool:'rain',life:30,say:h=>`The woods by ${h.name} are burning`,start:h=>{for(let i=0;i<40;i++){const d=V.norm(V.add(h.d,V.mul([rnd(-1,1),rnd(-1,1),rnd(-1,1)],.15))),g=angle(d,h.d);if(g>.085&&g<.19&&ignite(d,'nature'))break}},hears:(k,h,d)=>k==='rain'&&angle(d,h.d)<.25,over:h=>!near3(h),yes:h=>`Rain put out the fire at ${h.name}.`,no:h=>`The fire at ${h.name} burned itself out.`},
-  cold:{tool:'sun',life:60,say:h=>`${h.name} is freezing`,start(){},over:h=>!h.cold,good:1,yes:h=>`The thaw came to ${h.name}.`,no:h=>`Winter never left ${h.name}.`},
-  heat:{tool:'sun',life:60,say:h=>`${h.name} is burning up`,start(){},over:h=>!h.hot,good:1,yes:h=>`A cool wind reached ${h.name}.`,no:h=>`The heat never broke over ${h.name}.`},
+  cold:{tool:'sun',life:60,say:h=>`${h.name} is freezing`,start:sunAt,mine:sunMoved,over:h=>!h.cold,good:1,yes:h=>`The thaw came to ${h.name}.`,no:h=>`Winter never left ${h.name}.`},
+  heat:{tool:'sun',life:60,say:h=>`${h.name} is burning up`,start:sunAt,mine:sunMoved,over:h=>!h.hot,good:1,yes:h=>`A cool wind reached ${h.name}.`,no:h=>`The heat never broke over ${h.name}.`},
+  hunger:{tool:'rain',life:50,say:h=>`${h.name} is starving`,start(){},hears:(k,h,d)=>k==='rain'&&angle(d,h.d)<.22,mine:()=>false,over:h=>h.food>.5,yes:h=>`Rain fell on the bare fields of ${h.name}, and things grew.`,no:h=>`${h.name} went hungry, and nobody came.`},
+  sea:{tool:'land',life:50,say:h=>`The sea is coming into ${h.name}`,start(){},over:h=>!h.low&&heightAt(h.d)-W.sea>.003,good:1,yes:h=>`You lifted the ground under ${h.name}, and the sea went back.`,no:h=>`The sea came into ${h.name}, and nobody stopped it.`},
   peace:{tool:'sign',life:60,say:h=>`${h.name} begs you to end the war`,start(){},hears:(k,h,d)=>k==='sign'&&!warsOf(civOf(h)).length,over:h=>!warsOf(civOf(h)).length,yes:h=>`You ended the war for ${h.name}.`,no:h=>`${h.name} asked for peace and heard nothing.`},
   smite:{tool:'bolt',life:45,say:(h,p)=>`${h.name} wants you to strike ${byId(p.foe)?.name||'their enemy'}`,start(){},hears:(k,h,d,p)=>POWERS[k]?.g==='wrath'&&byId(p.foe)&&angle(d,byId(p.foe).d)<.3,yes:(h,p)=>`You struck ${byId(p.foe)?.name||'their enemy'} because ${h.name} asked.`,no:h=>`You didn’t take a side, and ${h.name} noticed.`,small:1},
   child:{tool:'',life:55,say:h=>`A child from ${h.name} is lost in the woods`,start:(h,p)=>{const w=h.woods?.length?h.woods:(findWoods(h),h.woods),far=(w||[]).filter(t=>Math.hypot(t.x,t.y)>.1),t=far.length?pick(far):{x:.12,y:.04},q=newPerson(h,{age:rnd(5,9),lost:1,met:1,held:1});q.x=t.x*.93;q.y=t.y*.93;q.st=5;(FK.h===h?FK.l:(h.folk=h.folk||[])).push(q);p.child=q.id;p.n=q.n},hears:(k,h,d,p)=>k==='sign'&&angle(d,h.d)<.25&&(foundChild(h,p,1),1),yes:(h,p)=>`${p.n} came home to ${h.name}.`,no:(h,p)=>`${p.n} was never found. ${h.name} kept a light in the window all year.`,end:(h,p)=>{for(const l of[FK.l,h.folk||[]]){const i=l.findIndex(q=>q.id===p.child&&q.lost);if(i>=0)l.splice(i,1)}}},
@@ -2130,19 +2163,23 @@ const PRAY={
   voice:{tool:'sign',life:50,say:h=>`Someone in ${h.name} is asking if you’re there`,start(){},hears:(k,h,d)=>POWERS[k]?.g==='bless'&&angle(d,h.d)<.25,yes:h=>`You answered ${h.name}.`,no:h=>`${h.name} asked if anyone was there. No one was.`},
   /* something big is coming. It arrives whether or not anyone answers, so all you can do is be ready */
   omen:{tool:'shelter',life:17,say:(h,p)=>OMENS[p.what].say(h),start:(h,p)=>OMENS[p.what].start(h,p),tick:(h,p,dt)=>{if(h.shield>0)p.safe=1;OMENS[p.what].tick?.(h,p,dt)}},
-  rebuild:{tool:'',life:45,small:1,say:h=>`${h.name} is in pieces`,start(){},over:h=>!h.b.some(b=>b.x),good:1,yes:h=>`${h.name} is on its feet again.`,no:h=>`${h.name} rebuilt what it could.`},
+  rebuild:{tool:'',life:45,small:1,say:h=>`${h.name} is in pieces`,start(){},mine:(h,p)=>p.you,over:h=>!h.b.some(b=>b.x),good:1,yes:h=>`${h.name} is on its feet again.`,no:h=>`${h.name} rebuilt what it could.`},
   crime:{tool:'',life:75,small:1,say:(h,p)=>CRIMES[p.what].say(h,p),start:startCrime,tick:(h,p,dt)=>stepCrime(p,h,dt),hears:()=>false,yes:()=>'',no:(h,p)=>p.fled?`Nobody stopped ${p.n} in ${h.name}. Doors are being locked at night.`:`The watch in ${h.name} caught ${p.n} without you.`,
-    end:(h,p,yes)=>{if(p.done)return;const g=culprit(p,h);p.n=g?.n||'them';p.fled=p.what!=='vandal'&&Math.random()<.55;h.vice=clamp(VICE(h)+(p.fled?.12:-.05));if(g&&!p.fled){h.jail={id:g.id,n:g.n,t:60};g.jail=1;townsChanged=1;h.map=1}setRoles(h)}}};
+    end:(h,p,yes)=>{if(p.done)return;const g=culprit(p,h);p.n=g?.n||'them';p.fled=p.what!=='vandal'&&Math.random()<.55;h.vice=clamp(VICE(h)+(p.fled?.2:-.05));if(p.fled&&p.loot){h.food*=.75;h.thanks=0}if(g&&!p.fled){h.jail={id:g.id,n:g.n,t:60};g.jail=1;townsChanged=1;h.map=1}setRoles(h)}}};
+/* what it costs a town when nobody answers */
+const TOLL={rain:.28,heal:.28,hunger:.28,sea:.2,fire:.12,cold:.28,heat:.28,peace:.14,rebuild:.2,child:.12,crime:.14};
 let prayId=1;
 function pray(k,h,o={}){if(W.prayers.some(p=>p.town===h.id||p.k===k)||h.dead)return null;const P=PRAY[k],p={id:prayId++,k,town:h.id,t:0,life:P.life,...o};P.start(h,p);W.prayers.push(p);h.asked=W.year;if(k==='crime')stir(h,'look',4);else if(k!=='rebuild')stir(h,'pray',8);k==='omen'?sfx.omen():k==='crime'?sfx.crime():sfx.choir?.(.6);hook.pray?.(p,h);return p}
 function answer(p,yes,quiet){const i=W.prayers.indexOf(p);if(i<0)return;W.prayers.splice(i,1);const h=byId(p.town),P=PRAY[p.k];if(!h)return;P.end?.(h,p,yes);if(h.dead)return;const c=civOf(h);
-  if(yes){const k=P.small?.6:1;c.love=clamp(c.love+.13*k);W.belief=Math.min(100,W.belief+15*k);W.answered=(W.answered||0)+1;stir(h,'cheer',10);motes(h.d,[1.7,1.2,.5,.9],30);sfx.done()}else if(!quiet)c.love=clamp(c.love-(P.small?.04:.1));
-  if(!quiet)tell((yes?P.yes:P.no)(h,p),yes?'good':'dark',c);hook.prayed?.(p,h,yes)}
+  if(yes){const k=P.small?.6:1;c.love=clamp(c.love+.13*k);W.belief=Math.min(100,W.belief+7*k);W.answered=(W.answered||0)+1;stir(h,'cheer',10);motes(h.d,[1.7,1.2,.5,.9],30);sfx.done();soothe(h,.35*k);c.last=W.year}else if(!quiet)c.love=clamp(c.love-(P.small?.04:.1));
+  const line=quiet?'':(yes?P.yes:P.no)(h,p);
+  if(!yes&&!quiet){if(p.k==='rain'){h.food*=.6;h.dry=Math.max(h.dry||0,24)}if(p.k!=='crime'||p.fled)strain(h,TOLL[p.k]||0,{rain:'hunger',hunger:'hunger',sea:'wave',heal:'plague',fire:'fire',cold:'cold',heat:'heat',peace:'war'}[p.k])}
+  if(line&&!h.dead)tell(line,yes?'good':'dark',c);hook.prayed?.(p,h,yes)}
 hook.deed=(k,d)=>{for(const p of[...W.prayers]){const h=byId(p.town);if(h&&!h.dead&&PRAY[p.k].hears?.(k,h,d,p))answer(p,true)}};
 function foundChild(h,p,quiet){for(const l of[FK.l,h.folk||[]]){const q=l.find(z=>z.id===p.child);if(q){q.lost=0;q.held=0;q.go=2;q.gx=rnd(-.01,.01);q.gy=rnd(-.01,.01);q.arr=4}}if(!quiet)answer(p,true)}
 function stepPrayers(dt){for(const p of[...W.prayers]){if(UI.crime!==p)p.t+=dt;const h=byId(p.town),P=PRAY[p.k];if(!h||h.dead){W.prayers.splice(W.prayers.indexOf(p),1);continue}P.tick?.(h,p,dt);if(!W.prayers.includes(p))continue;
   if(p.k==='omen'){if(p.t>p.life){W.prayers.splice(W.prayers.indexOf(p),1);OMENS[p.what].go(h,p)}continue}
-  if(P.over?.(h,p)&&p.t>1){answer(p,P.good||p.k==='star'&&p.caught,p.k==='star'&&!p.caught&&!p.hit);continue}if(p.t>p.life)answer(p,false)}}
+  if(P.over?.(h,p)&&p.t>1){if(P.mine&&!P.mine(h,p)){W.prayers.splice(W.prayers.indexOf(p),1);continue}answer(p,P.good||p.k==='star'&&p.caught,p.k==='star'&&!p.caught&&!p.hit);continue}if(p.t>p.life)answer(p,false)}}
 
 /* a rock from deep space, on its way to somebody. Tap it to break it up, or put a shelter over the town. */
 function wildStar(h){const n=toWorld(h.d),T=17,side=V.norm(V.add(V.mul(n,1.05),V.mul(V.any(n),rnd(.3,.7)))),b=launch('rock',V.mul(side,8.6),V.mul(side,-.12));W.stats.thrown--;b.r*=1.05;b.wild=h.id;b.free=true;b.T=T;b.t0=0;return b}
@@ -2157,7 +2194,7 @@ const MOMENTS={
   stargazer:{w:c=>c.era===4||c.era===3&&c.know>.6?4:0,make(c,h){const p=someone(h),P=pron(p);return{h,p,title:'Only rock and fire',text:`${p.n} of ${h.name} has built a telescope, and says the sky is only rock and fire. The priests want ${P.o} silenced.`,opts:[['Protect '+P.o,0,()=>{c.know=Math.min(.99,c.know+.22);c.love=clamp(c.love-.07);tell(`${p.n} was left alone to count the stars.`,'idea',c);return`${p.n} published. Half of them believe it.`}],['Side with the priests',0,()=>{c.love=clamp(c.love+.09);c.know=Math.max(0,c.know-.12);tell(`${p.n}’s telescope was broken on the temple steps.`,'dark',c);return'The telescope was broken on the temple steps.'}],['Wave back',12,()=>{c.know=Math.min(.99,c.know+.14);c.love=clamp(c.love+.12);sparkle();tell(`${p.n} looked through a telescope and saw you wave.`,'good',c);return`${p.n} never told anyone what ${P.s} saw. But ${P.s} smiles more.`}]]}}},
   offering:{w:c=>c.fear>.42&&!c.unbowed?5:0,make(c,h){return{h,title:'The whole harvest',text:`${h.name} is so afraid of you that they mean to burn this year’s whole harvest in your honour.`,opts:[['Refuse it',0,()=>{c.fear=clamp(c.fear-.34);c.love=clamp(c.love+.15);tell(`You turned down the burnt harvest of ${h.name}. They ate that winter.`,'good',c);return'The fire wouldn’t light. They ate that winter.'}],['Accept it',0,()=>{W.belief=Math.min(100,W.belief+28);h.food=.15;h.dry=14;c.fear=clamp(c.fear+.06);tell(`${h.name} burned its harvest for you, and went hungry.`,'dark',c);return'It smelled wonderful. They went hungry.'}]]}}},
   tyrant:{w:c=>c.era>1&&c.era<6?1.6:0,make(c,h){const p=someone(h,25,60),P=pron(p);return{h,p,title:'In your name',text:`${p.n} has seized ${h.name} and says you gave ${P.o} the right. The jails are full.`,opts:[['Strike '+P.o+' down',0,()=>{strikeBolt(h.at(p.x,p.y),'you',null,1);kill(p,h);c.fear=clamp(c.fear+.12);c.love=clamp(c.love+.13);tell(`You struck down ${p.n}, the tyrant of ${h.name}.`,'good',c);return'One bolt, one empty chair. The jails were open by noon.'}],['Whisper to the crowd',14,()=>{h.pop*=.95;c.love=clamp(c.love+.16);stir(h,'cheer',10);c.know=Math.min(.99,c.know+.06);tell(`The people of ${h.name} opened the jails themselves.`,'good',c);return'They did it themselves. You only started the song.'}],['Let it stand',0,()=>{c.love=clamp(c.love-.12);for(const o of people())if(o!==c)addRel(o,c,-.25);tell(`${p.n} ruled ${h.name} for years, in your name.`,'dark',c);return`${p.n} ruled for years, in your name.`}]]}}},
-  crossing:{w:c=>alive().length<11&&!warsOf(c).length?2.4:0,make(c,h){const d=findHome(null,0,c,.34,.5);if(!d||angle(d,h.d)<.5)return null;const p=someone(h,18,30);return{h,p,title:'Someone has to go first',text:`${p.n} and thirty others in ${h.name} have built boats. They want to know what’s over the horizon.`,opts:[['Guide them',8,()=>{sendSettlers(h,d,1);c.love=clamp(c.love+.06);beam(d,[1.5,1.3,.8],16,.022);tell(`${p.n} set out from ${h.name} for the far side of the world.`,'town',c);return'You lit a lamp on the far shore.'}],['Keep them home',0,()=>{c.love=clamp(c.love-.03);h.food=Math.min(1,h.food+.1);tell(`The boats of ${h.name} rotted on the beach.`,'',c);return'A storm kept them in harbour until they gave up.'}]]}}},
+  crossing:{w:c=>alive().length<11&&!warsOf(c).length?2.4:0,make(c,h){const d=findHome(null,0,c,.34,.5);if(!d||angle(d,h.d)<.5)return null;const p=someone(h,18,30);return{h,p,title:'Someone has to go first',text:`${p.n} and eight others in ${h.name} have built boats. They want to know what’s over the horizon.`,opts:[['Guide them',8,()=>{sendSettlers(h,d,1);c.love=clamp(c.love+.06);beam(d,[1.5,1.3,.8],16,.022);tell(`${p.n} set out from ${h.name} for the far side of the world.`,'town',c);return'You lit a lamp on the far shore.'}],['Keep them home',0,()=>{c.love=clamp(c.love-.03);h.food=Math.min(1,h.food+.1);tell(`The boats of ${h.name} rotted on the beach.`,'',c);return'A storm kept them in harbour until they gave up.'}]]}}},
   valley:{w:c=>rivals(c).length&&c.era>0?3.4:0,make(c){const o=pick(rivals(c));let h=townsOf(c)[0];for(const q of townsOf(c))for(const z of townsOf(o))if(angle(q.d,z.d)<angle(h.d,townsOf(o)[0].d))h=q;const give=(x,y)=>{x.love=clamp(x.love+.08);y.love=clamp(y.love-.09);addRel(c,o,-.4);for(const q of townsOf(x))q.food=Math.min(1,q.food+.15);tell(`You gave the valley to the ${x.name}. The ${y.name} won’t forget it.`,'',x);return`The ${x.name} have the valley. The ${y.name} are sharpening things.`};
     return{h,title:'Both sides of the river',text:`There’s one good valley between the ${c.name} and the ${o.name}, and both say you promised it to them.`,opts:[['Give it to the '+c.name,0,()=>give(c,o)],['Give it to the '+o.name,0,()=>give(o,c)],['Bless it for both',14,()=>{addRel(c,o,.5);for(const x of[c,o]){x.gift={...x.gift,met:1};x.love=clamp(x.love+.05)}tell(`The ${c.name} and the ${o.name} planted the valley together.`,'good',c);return'Two harvests came up, side by side.'}]]}}},
   festival:{w:c=>c.love>.56&&c.era>0?2.6:0,make(c,h){return{h,title:`Lanterns over ${h.name}`,text:`It’s your feast day. There’s a lantern in every tree in ${h.name}, and they’re all looking up.`,opts:[['Send falling stars',0,()=>{W.show=7;c.love=clamp(c.love+.09);stir(h,'cheer',14);tell(`On your feast day, ${h.name} saw the sky dance.`,'good',c);return'The sky danced for them.'}],['Go down and watch',0,()=>{stir(h,'dance',16);c.love=clamp(c.love+.03);flyTo(h.d,.085);return''}]]}}},
@@ -2185,18 +2222,19 @@ function stepStory(dt){
   if((D.born-=dt)<0){D.born=rnd(85,130);if(people().length<(D.first?2:3)&&alive().length<12){const d=findHome(null,0,null,.62,.45)||findHome(null,0,null,.42,.4);if(d){const n=newPeople(d,{era:Math.max(0,(leader()?.era||0)-(Math.random()<.5?1:0)),love:.42});if(n){D.first=0;if(!townsOf(n).length)return;tell(`Another people has lit a fire: the ${n.name}, ${TEMPER[n.temper].is}.`,'town',n);hook.town?.(townsOf(n)[0],0,n)}}}}
   if(!people().length){if((D.quiet=(D.quiet||0)+dt)>16&&W.green>.12){D.quiet=0;const d=findHome(null,0,null,.2,.35);if(d){const n=newPeople(d);if(n){tell(`Someone new has found this world: the ${n.name}.`,'town',n);if(W.line?.over){startLineAt(townsOf(n)[0])}hook.town?.(townsOf(n)[0],0,n)}}}return}
   /* trouble that comes from the world you've made */
-  for(const h of alive())if(!h.asked||W.year-h.asked>14){if(h.cold&&W.temp<9)pray('cold',h);else if(h.hot)pray('heat',h)}
+  for(const h of alive())if(h.low)pray('sea',h);else if(!h.asked||W.year-h.asked>14){if(h.cold&&W.temp<9)pray('cold',h);else if(h.hot)pray('heat',h);else if(h.food<.27&&!(h.dry>0)&&W.t7>90)pray('hunger',h)}
   for(const w of W.wars)if(!w.asked&&w.t>9){w.asked=1;const a=W.civs[w.a],b=W.civs[w.b],s=Math.random()<.5,x=s?a:b,y=s?b:a,hx=townsOf(x)[0],hy=townsOf(y)[0];if(hx&&hy&&!x.unbowed)Math.random()<.5?pray('smite',hx,{foe:hy.id}):pray('peace',hx)}
   if(W.ark?.k>=1&&!W.ark.asked&&!W.ask){W.ark.asked=1;askArk();return}
   for(const h of alive())stepThanks(h,dt);stepMiles();
   /* every couple of minutes, something enormous. Never two at once, and never without a warning */
-  if(W.open&2&&W.t7>120&&(D.big=(D.big??12)-dt)<0){if(!W.ask&&!G_.seq&&!UI.card&&!calam.length&&!W.prayers.some(p=>p.k==='omen'||p.k==='star'||p.k==='crime')){const l=alive().filter(h=>h.pop>13&&!(h.shield>0)).sort((a,b)=>b.pop-a.pop).slice(0,4);if(l.length&&omen(pick(l))){D.big=rnd(85,125);D.t=Math.max(D.t,22);return}}else D.big=3}
+  const asking=W.ask&&W.ask.k!=='ark'&&!(W.ask.t>20);   /* life goes on around a question nobody answers */
+  if(W.open&2&&W.t7>120&&(D.big=(D.big??12)-dt)<0){if(!asking&&!G_.seq&&!UI.card&&!calam.length&&!W.prayers.some(p=>p.k==='omen'||p.k==='star'||p.k==='crime'&&p.t<25)){const l=alive().filter(h=>(h.pop>13||h.worn>.4)&&!(h.shield>0)).map(h=>[h,h.pop/ERACAP[civOf(h).era]+(h.worn||0)*rnd(1.2)]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(q=>q[0]);if(l.length&&omen(pick(l))){D.big=rnd(85,125);D.t=Math.max(D.t,22);return}}else D.big=3}
   /* and there's always somebody up to something. More of them where people are hungry or unloved */
-  if(W.open&2&&(D.law=(D.law??70)-dt)<0){if(!W.ask&&!G_.seq&&!UI.card&&!W.prayers.some(p=>p.k!=='rebuild')){const l=alive().filter(h=>h.pop>11&&!h.jail),h=eye.on&&FK.h&&l.includes(FK.h)?FK.h:l[Math.random()*l.length|0];if(h&&pray('crime',h)){D.law=rnd(75,115)*(1.15-.6*VICE(h));D.t=Math.max(D.t,12);return}D.law=20}else D.law=3}
-  if((D.t-=dt)>0||W.ask||W.prayers.some(p=>p.k!=='rebuild')||calam.length||G_.seq)return;D.t=rnd(13,22)*(D.heat>.7?1.5:1);
+  if(W.open&2&&(D.law=(D.law??70)-dt)<0){if(!asking&&!G_.seq&&!UI.card&&!W.prayers.some(p=>p.k!=='rebuild')){const l=alive().filter(h=>h.pop>11&&!h.jail),h=eye.on&&FK.h&&l.includes(FK.h)?FK.h:l[Math.random()*l.length|0];if(h&&pray('crime',h)){D.law=rnd(75,115)*(1.15-.6*VICE(h));D.t=Math.max(D.t,12);return}D.law=20}else D.law=3}
+  if((D.t-=dt)>0||asking||W.prayers.some(p=>p.k!=='rebuild')||calam.length||G_.seq)return;D.t=rnd(13,22)*(D.heat>.7?1.5:1);
   const c=pick(people()),h=pick(townsOf(c));if(!h)return;const opts=[],seen=k=>W.year-(D.last[k]??-99),add=(k,w,go)=>{w*=smooth(4,34,seen(k));if(w>0)opts.push([k,w,go])};
   if(!c.unbowed&&W.year-c.last>22&&c.love<.5)add('voice',6,()=>pray('voice',h));
-  for(const k in MOMENTS)add('m-'+k,MOMENTS[k].w(c)*(D.heat>.6?1.6:1),()=>{const m=MOMENTS[k].make(c,h);if(!m)return null;W.ask={k,...m,civ:c.id};hook.ask?.(W.ask);return 1});
+  if(!W.ask)for(const k in MOMENTS)add('m-'+k,MOMENTS[k].w(c)*(D.heat>.6?1.6:1),()=>{const m=MOMENTS[k].make(c,h);if(!m)return null;W.ask={k,...m,civ:c.id};hook.ask?.(W.ask);return 1});
   if(D.heat<.9)for(const k in HAPPEN)add(k,HAPPEN[k].w(h)*(D.heat>.5?.5:1)*(people().length<2&&alive().length<2&&k!=='drought'&&k!=='child'?.25:1),()=>HAPPEN[k].go(h));
   let s=opts.reduce((a,o)=>a+o[1],0)*Math.random();for(const o of opts)if((s-=o[1])<=0){if(o[2]()){D.last[o[0]]=W.year;if(HAPPEN[o[0]])D.heat+=.42}else D.t=2;break}}
 let lineT=0;const stepLineT=dt=>{if((lineT+=dt)>1){lineT=0;stepLine()}};
@@ -2220,11 +2258,11 @@ function adopt(old){
 /* ---------- the good things ----------
    Towns that are doing well give off small lights. Gather them, and that's your belief. */
 const WORDS=[[.82,'Flourishing'],[.6,'Doing well'],[.38,'Getting by'],[.18,'Struggling'],[-1,'In trouble']],wellness=h=>WORDS.find(w=>thriving(h)>=w[0])[1];
-function stepThanks(h,dt){const c=civOf(h),j=thriving(h);if(c.unbowed||j<.3||W.t7<20&&!h.thanks){return}if((h.tk=(h.tk??rnd(3,8))-dt*(.35+1.1*j))<0&&(h.thanks||0)<3){h.thanks=(h.thanks||0)+1;h.tk=8.5}
+function stepThanks(h,dt){const c=civOf(h),j=thriving(h);if(c.unbowed||j<.3||W.t7<20&&!h.thanks){return}if((h.tk=(h.tk??rnd(3,8))-dt*(.35+1.1*j))<0&&(h.thanks||0)<3){h.thanks=(h.thanks||0)+1;h.tk=8.5*Math.max(1,alive().length/3)}
   if(j>.82){if((h.gold=(h.gold||0)+dt)>12&&!h.golden){h.golden=1;party(h,1);flag('golden');tell(`${h.name} is flourishing. People will talk about these years.`,'good',c)}}else if(j<.6){h.gold=0;h.golden=0}}
 let streak=0,streakT=0;
 /* gather everything a town is holding out to you */
-function gather(h,n=1){const k=Math.min(n,h.thanks||0);if(!k)return 0;h.thanks-=k;const c=civOf(h),now=W.time;streak=now-streakT<2.2?streak+1:0;streakT=now;const v=k*(3+Math.round(2*thriving(h))+(streak>3?1:0));W.belief=Math.min(100,W.belief+v);W.stats.lights=(W.stats.lights||0)+k;sfx.glint(streak);stir(h,'cheer',3);
+function gather(h,n=1){const k=Math.min(n,h.thanks||0);if(!k)return 0;h.thanks-=k;const c=civOf(h),now=W.time;streak=now-streakT<2.2?streak+1:0;streakT=now;const v=k*(3+Math.round(2*thriving(h))+(streak>3?1:0));W.belief=Math.min(100,W.belief+v);W.stats.lights=(W.stats.lights||0)+k;c.last=W.year;sfx.glint(streak);stir(h,'cheer',3);
   if(!eye.on)motes(h.d,[1.8,1.35,.55,.8],8*k,.05);return v}
 
 /* ---------- fireworks ---------- */
@@ -2234,7 +2272,10 @@ function stepShows(dt){for(let i=shows.length-1;i>=0;i--){const s=shows[i];if((s
   for(let k=0;k<N;k++){const q=V.norm([rnd(-1,1),rnd(-1,1),rnd(-1,1)]),w=k%3?1:.5;puff(SPARK,at,V.mul(q,sp*w*rnd(.86,1.1)),rnd(1,1.9),z*rnd(.7,1.25),[...(k%3?c:c2),1])}puff(GLOW,at,[0,0,0],.35,lerp(.12,.03,e),[...c,.5]);sfx.pop(e)}}
 
 /* ---------- putting things right ---------- */
-function rebuild(h){let n=0;for(const b of h.b)if(b.x){b.x=0;b.e=Math.max(b.e,0);b.r=.02+Math.random()*.12;n++}h.fire=0;h.pop=Math.min(ERACAP[civOf(h).era],h.pop*1.06+3);h.food=Math.max(h.food,.6);townsChanged=1;h.map=1;motes(h.d,[1.7,1.3,.6,.9],60,.08);sfx.build?.();stir(h,'cheer',9);deed('heal',h.d,{love:.06,rad:.15,good:1});return n}
+function rebuild(h){let n=0;soothe(h,.3);for(const p of W.prayers)if(p.k==='rebuild'&&p.town===h.id)p.you=1;for(const b of h.b)if(b.x){b.x=0;b.e=Math.max(b.e,0);b.r=.02+Math.random()*.12;n++}h.fire=0;h.pop=Math.min(ERACAP[civOf(h).era],h.pop*1.06+3);h.food=Math.max(h.food,.6);townsChanged=1;h.map=1;motes(h.d,[1.7,1.3,.6,.9],60,.08);sfx.build?.();stir(h,'cheer',9);deed('heal',h.d,{love:.06,rad:.15,good:1});return n}
+/* lift a town out of the sea without moving a single house */
+function raiseTown(h){near(h.d,.13,(i,g)=>{const d=(W.sea+.011-F.H[i])*smooth(.13,.088,g);if(d>0){F.edit[i]+=d;F.H[i]+=d}});levelTown(h);h.pl=h.plots.map(p=>[p.x,p.y,p.a,p.s,p.big]);h.fl=h.fields.map(p=>[p.x,p.y,p.a,p.w,p.l,p.s]);layTown(h);h.low=0;townsChanged=1;
+  if(!calm)cam.shake=Math.max(cam.shake||0,.4);sfx.build?.();deed('land',h.d,{love:.06,rad:.15,good:1})}
 /* nudge the whole world to where one town would be comfortable */
 function nudge(h){const c=cellOf(...h.d),want=clamp(14-(localT(c)-W.temp),9.5,18.5),k=278.5*Math.pow((1-(.3+.08*W.iceFrac))/.7,.25);W.distT=clamp(Math.pow(k/(want+273-9*W.air-W.inner-(W.soot||0)*1.5),2),DN,DF);if(!$('sunbox').hidden)showBand();sfx.heal()}
 
@@ -2764,8 +2805,8 @@ function drawUpDown(){const k=eye.on?'up':'down';if(UI.ud===k)return;UI.ud=k;$('
 
 /* ---------- what's being asked of you: a line of text to go and look, and a button that just does it ---------- */
 const SIGNAT=h=>invoke('sign',h.d),SHIELD=h=>invoke('shelter',h.d,12);
-const HELP={rain:['Send rain',10,h=>invoke('rain',h.d)],heal:['Heal them',16,h=>invoke('heal',h.d)],fire:['Send rain',10,h=>invoke('rain',h.d)],cold:['Warm the world',0,h=>nudge(h)],heat:['Cool the world',0,h=>nudge(h)],peace:['Stop the war',8,SIGNAT],smite:['Strike them',0,(h,p)=>{const f=byId(p.foe);return f?invoke('bolt',f.d):0}],child:['Light the way',8,SIGNAT],star:['Shield',12,SHIELD],omen:['Shield',12,SHIELD],voice:['Answer',8,SIGNAT],rebuild:['Rebuild',8,h=>{W.belief-=8;rebuild(h)}]};
-const CALLC={rain:'#7cc4ff',heal:'#a5e26e',fire:'#ff9a4d',cold:'#a7dcff',heat:'#ffb14d',star:'#ff6a55',omen:'#ff6a55',crime:'#ff8fb0',smite:'#ff7a6b',child:'#ffdf8a',rebuild:'#ffd08a'};
+const HELP={rain:['Send rain',10,h=>invoke('rain',h.d)],heal:['Heal them',16,h=>invoke('heal',h.d)],fire:['Send rain',10,h=>invoke('rain',h.d)],cold:['Warm the world',0,h=>nudge(h)],heat:['Cool the world',0,h=>nudge(h)],peace:['Stop the war',8,SIGNAT],smite:['Strike them',0,(h,p)=>{const f=byId(p.foe);return f?invoke('bolt',f.d):0}],child:['Light the way',8,SIGNAT],star:['Shield',12,SHIELD],omen:['Shield',12,SHIELD],voice:['Answer',8,SIGNAT],hunger:['Send rain',10,h=>invoke('rain',h.d)],sea:['Raise the land',8,h=>{W.belief-=8;raiseTown(h)}],rebuild:['Rebuild',8,h=>{W.belief-=8;rebuild(h)}]};
+const CALLC={rain:'#7cc4ff',heal:'#a5e26e',fire:'#ff9a4d',cold:'#a7dcff',heat:'#ffb14d',star:'#ff6a55',omen:'#ff6a55',crime:'#ff8fb0',smite:'#ff7a6b',child:'#ffdf8a',rebuild:'#ffd08a',hunger:'#e8c26a',sea:'#6fd0e0'};
 const TICK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.6 6.6 12 13 4.6"/></svg>';
 function drawCalls(){
   const k=inPlay()&&UI.card!=='crime'&&UI.card!=='told'?(W.ask&&UI.card!=='ask'?'a'+W.ask.k:'')+W.prayers.map(p=>p.id+(p.safe?'s':'')).join():'';const el=$('calls');
@@ -2797,7 +2838,7 @@ function goJudge(q){const h=byId(q.town);if(!h||q.done)return;setTool('');if(eye
 function openCrime(q,p){const h=byId(q.town);if(!h||q.done||FK.h!==h)return;const L=suspects(q,h);p=p||(q.what==='who'?L[1]||L[0]:culprit(q,h));if(!p)return;UI.crime=q;UI.who=p;openCard('crime');show('toast',false);G_.toast=0;frameOn(p,q);drawCrime()}
 /* close in on somebody, from wherever nothing is in the way */
 function frameOn(p,q){const h=FK.h;if(p.jail){dress(h);if(h.jailAt){p.x=h.jailAt[0];p.y=h.jailAt[1];p.h=h.jailAt[2]}}eye.follow=p.id;eye.vx=eye.vy=0;eye.look={u:.0345,a:p.dock&&q?.look!==undefined?q.look:clearLook(h,p.x,p.y,p.jail?p.h+PI:lookAng(h),p.jail?1.5:.35)}}
-function drawCrime(){const q=UI.crime,p=UI.who,h=byId(q.town),C=CRIMES[q.what],who=q.what==='who',i=q.who.indexOf(p.id),say2=who?(p.id===q.guilty?CLUE[q.clue][1]:HONEST[(i+q.id)%HONEST.length]):C.quote[q.id%C.quote.length];
+function drawCrime(){const q=UI.crime,p=UI.who,h=byId(q.town),C=CRIMES[q.what],who=q.what==='who',i=q.who.indexOf(p.id),say2=who?sayOf(q,i):C.quote[q.id%C.quote.length];
   fillCard(C.head(p,h),`${cap1(p.job)}, ${ageOf(p)}${who?`. Suspect ${i+1} of ${q.who.length}`:''}`,C.text(p,q,h),say2.replace(/[“”]/g,''),[tile(ICON.bolt,'Strike down',0,()=>sentence('strike')),tile(GLYPH.sheep,'Make a sheep',6,()=>sentence('sheep',6)),tile(GLYPH.jail,'The stocks',0,()=>sentence('jail')),
     who?tile(GLYPH.next,'Next suspect',0,()=>{sfx.tick();const L=suspects(q,h);openCrime(q,L[(L.indexOf(p)+1)%L.length])}):tile(GLYPH.mercy,'Forgive',0,()=>sentence('forgive'))])}
 function sentence(how,cost=0){const q=UI.crime,p=UI.who;if(!q||q.done||!p||W.belief<cost)return;W.belief-=cost;const right=p.id===q.guilty,t=judge(q,p,how);if(how==='strike')eye.follow=0;else frameOn(p);UI.crime=null;
@@ -2817,9 +2858,9 @@ function drawPerson(){const p=UI.who,h=FK.h;if(!p||!h)return closeCard();const c
     btn('Bless',()=>blessOne(p),{cost:6,main:1}),...(W.open&2?[btn('Strike down',()=>strikeOne(p))]:[]),btn(h.name,()=>openTown(h))])}
 function blessOne(p){const h=FK.h;if(!h||W.belief<6)return;W.belief-=6;const c=civOf(h),d=h.at(p.x,p.y);p.blessed=1;p.end+=8;if(p.line){W.line.end=p.end}c.love=clamp(c.love+.035);beam(d,[1.6,1.3,.7],4,.004,.3);motes(d,[1.8,1.4,.6,1],16,.008);p.st=4;p.go=0;p.w=4;sfx.heal();stir(h,'look',5);tell(`A light found ${p.n} of ${h.name}, and nobody else.`,'good',c);UI.think=9;save()}
 function strikeOne(p){const h=FK.h;if(!h)return;const c=civOf(h),d=h.at(p.x,p.y);strikeBolt(d,'you',null,1);deed('bolt',d,{rad:.25,awe:.14});c.love=clamp(c.love-.06);const n=p.n,line=p.line;closeCard();eye.follow=0;kill(p,h);tell(`You struck down ${n}, a ${p.job} of ${h.name}.`,'dark',c);if(line){const r=heir('struck');hook.line(n,r,'struck')}save()}
-function openTown(h){UI.who=null;eye.follow=0;openCard('town');const c=civOf(h),m=mood(c),L=[];if(h.sick>0)L.push('There is plague here.');if(h.dry>0)L.push('It hasn’t rained in weeks.');if(h.cold)L.push('It’s too cold to farm.');if(h.hot)L.push('It’s too hot to farm.');if(h.siege)L.push('It’s under attack.');if(VICE(h)>.5)L.push('Nobody leaves a door unlocked.');else if(VICE(h)<.07)L.push('Hardly anyone locks a door.');
+function openTown(h){UI.who=null;eye.follow=0;openCard('town');const c=civOf(h),m=mood(c),L=[];if(h.sick>0)L.push('There is plague here.');if(h.dry>0)L.push('It hasn’t rained in weeks.');if(h.cold)L.push('It’s too cold to farm.');if(h.hot)L.push('It’s too hot to farm.');if(h.siege)L.push('It’s under attack.');if(breaking(h))L.push('They can’t take much more. If the next cry for help goes unanswered, they’ll leave for good.');else if(h.worn>.4)L.push('They’re worn out, and could use a hand.');if(VICE(h)>.5)L.push('Nobody leaves a door unlocked.');else if(VICE(h)<.07)L.push('Hardly anyone locks a door.');
   const k=Object.keys(c.learn);const hist=h.log.slice(-3).reverse().map(e=>`${WOE[e.k].n}, year ${e.y}${e.n?` (${e.n} dead)`:''}`);
-  fillCard(h.name,`${wellness(h)}. ${people1(h.pop)} of the ${c.name}`,[...L,m[1],k.length?`Living through trouble has taught them ${words(k.map(x=>WOE[x]?.learn).filter(Boolean).slice(0,4))}.`:'',hist.length?`Remembered here: ${hist.join('; ')}.`:''].filter(Boolean).join(' '),'',[btn('Throw a feast',()=>feast(h),{cost:12,main:1}),btn('Back',()=>closeCard())]);const M=$('cM');M.textContent='';M.hidden=false;for(const[n,v]of[['Food',h.food],['Love',c.unbowed?0:c.love],['Safety',1-VICE(h)]]){const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('i');s.textContent=n;b.style.setProperty('--k',clamp(v).toFixed(2));d.append(s,b);M.append(d)}}
+  fillCard(h.name,`${wellness(h)}. ${people1(h.pop)} of the ${c.name}`,[...L,m[1],k.length?`Living through trouble has taught them ${words(k.map(x=>WOE[x]?.learn).filter(Boolean).slice(0,4))}.`:'',hist.length?`Remembered here: ${hist.join('; ')}.`:''].filter(Boolean).join(' '),'',[btn('Throw a feast',()=>feast(h),{cost:12,main:1}),btn('Back',()=>closeCard())]);const M=$('cM');M.textContent='';M.hidden=false;for(const[n,v]of[['Food',h.food],['Love',c.unbowed?0:c.love],['Safety',1-VICE(h)],['Hope',1-(h.worn||0)]]){const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('i');s.textContent=n;b.style.setProperty('--k',clamp(v).toFixed(2));d.append(s,b);M.append(d)}}
 function feast(h){if(W.belief<12)return;W.belief-=12;const c=civOf(h);c.love=clamp(c.love+.06);c.last=W.year;h.vice=Math.max(0,VICE(h)-.06);h.thanks=Math.min(3,(h.thanks||0)+1);closeCard();party(h,1);stir(h,'dance',16);sfx.done();tell(`You lit up the sky over ${h.name}, and they danced until morning.`,'good',c);UI.q.pop();save()}
 const words=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 for(const b of $('tabs').children)b.onclick=()=>{sfx.tick();setTab(b.dataset.t)};
@@ -2831,7 +2872,7 @@ hook.tell=(t,k,c)=>{if(G_.mode!=='play'||W.chapter<7)return;const l=LOUD[k]??1;i
 function stepNews(){if(!UI.q.length||G_.toast||G_.msg)return;const n=UI.q.shift();toast(n.t,2400+n.t.length*32,n.c)}
 hook.age=c=>{if(!inPlay())return;if(c===leader()||c.era>5){sfx.age();sparkle();say(ERAS[c.era],ARRIVE[c.era],5600);hud.k=null}else toast(`The ${c.name} enter the ${ERAS[c.era]}`,3600,HUECSS[c.hue]);if(people().every(q=>q.era>6)&&c.era===7)flag('allages');save()};
 hook.pray=(p,h)=>{if(!inPlay())return;setSpeed(1);if(p.k==='omen'){say(OMENS[p.what].title,p.what==='stars'?'Tap them out of the sky, or shield the town.':p.what==='quake'?`Shield ${h.name} before the ground gives way.`:p.what==='lava'?`Shield ${h.name} before it blows.`:`Shield ${h.name} before it gets there.`,5200);if(!eye.on)G_.look={d:h.d,zoom:Math.min(G_.user,1),till:2.4}}};
-hook.mile=n=>{if(!inPlay())return;W.belief=Math.min(100,W.belief+15);sfx.age();say(`${people1(n)} people`,`That’s how many now call ${W.name||'this world'} home.`,5000);for(const h of alive().slice(0,3))party(h,1);sparkle();save()};
+hook.mile=n=>{if(!inPlay())return;for(const h of alive())if(!civOf(h).unbowed)h.thanks=3;sfx.age();say(`${people1(n)} people`,`That’s how many now call ${W.name||'this world'} home.`,5000);for(const h of alive().slice(0,3))party(h,1);sparkle();save()};
 hook.landed=(p,h,wet)=>{if(!p.flung)return;p.flung=0;const c=civOf(h),q=p.crook&&crimeAt(h);if(wet)flag('fling');if(q){const t=judge(q,p,'fling');UI.q.unshift({t,l:3,c:HUECSS[c.hue]});return}
   const kid=ageOf(p)<13;c.fear=clamp(c.fear+.015);c.love=clamp(c.love+(kid?.01:-.012));speak(p,p.sheep?'Baa!':pick(wet?['It’s freezing!','I can’t swim! Oh. I can.','My good shoes!']:kid?['Again! Again!','I was flying!','Do it again!']:['What was that for?','I saw my own house!','Never again.','I think I left my stomach up there.']))};
 /* thrown too hard, or caught by a falling star */
@@ -2842,6 +2883,7 @@ hook.unbowed=c=>{if(!inPlay())return;flag('unbowed');sfx.ill();say('The Unbowed'
 hook.gone=c=>{if(inPlay()){sfx.toll();say(`The ${c.name} are gone`,'Only their stones are left.',5200)}};
 hook.fall=(h,k)=>{if(!inPlay())return;sfx.toll();if(UI.card)closeCard()};
 hook.fallen=(h,i,k)=>{const p=h.plots[i],d=h.at(p.x,p.y),n=toWorld(d),at=V.mul(n,radius()*(1+surfH(d)+.006));for(let q=0;q<(eye.near>.3?7:2);q++)puff(SMOKE,at,V.mul(cone(n,1),rnd(.01,.04)),2.2,rnd(.008,.018),[.5,.45,.4,.34])};
+hook.breaking=h=>{if(!inPlay())return;sfx.toll();setSpeed(1);if(!eye.on&&!UI.card)G_.look={d:h.d,zoom:Math.min(G_.user,1),till:2.2}};
 hook.war=()=>{if(inPlay()){setSpeed(1);sfx.drum()}};
 hook.peace=(a,b,why)=>{if(inPlay()&&why==='you')sfx.done()};
 hook.battle=h=>{if(inPlay()){sfx.drum();toast(`An army has reached ${h.name}`,3600,HUECSS[civOf(h).hue])}};
@@ -2867,7 +2909,7 @@ function drawGems(dt){
       if(g.length<(h.thanks||0)&&(UI.gT=(UI.gT||0)-dt)<0){UI.gT=.5;const o=FK.l.filter(p=>!p.in&&!p.glad&&!p.crook&&!p.sheep&&!p.jail&&!p.air&&!p.held),v=o.filter(p=>{const s=headAt(p,h,1.75);return s[2]>0&&s[0]>30&&s[0]<CW-30&&s[1]>190&&s[1]<CH-190}),p=pick(v.length?v:o);if(p)p.glad=1}
       for(const p of g){const s=overHead(p,h);if(s[2]>0)L.push({s,k:'light',id:'g'+p.id,n:1,use(){const v=gather(h,1);p.glad=0;p.go=0;p.path=null;p.st=4;p.w=1.6;if(v)flyLight(s,v)}})}}}
   else if(on&&!low&&!UI.card)for(const t of alive())if(t.thanks>0){const w=toWorld(t.d);if(V.dot(w,cam.z)<.35)continue;const s=toScreen(V.mul(w,R*(1.02+surfH(t.d))));if(s[2]>0){s[1]-=8;L.push({s,k:'light',id:'t'+t.id,n:t.thanks,use(){const v=gather(t,3);if(v)flyLight(s,v)}})}}
-  const top=(UI.hdr?.[1]||60)+4,used=[];let n=0;for(const o of L){if(n>=GEMN)break;const[x,y]=o.s;if(x<14||x>CW-14||y>CH-(low?130:150)||y<(o.k==='light'&&x-26<(UI.hdr?.[0]||0)?top:o.k==='light'?64:104)||used.some(u=>Math.hypot(u[0]-x,u[1]-y)<30))continue;used.push([x,y]);const b=gems[n++];b.use=o.use;
+  const top=(UI.hdr?.[1]||60)+4,used=[];let n=0;for(const o of L){if(n>=GEMN)break;const[x,y]=o.s;if(x<14||x>CW-14||y>CH-(low?130:150)||y<(x-26<(UI.hdr?.[0]||0)?top:o.k==='light'?64:104)||used.some(u=>Math.hypot(u[0]-x,u[1]-y)<30))continue;used.push([x,y]);const b=gems[n++];b.use=o.use;
     if(b.k!==o.k){b.k=o.k;b.dataset.k=o.k;b.firstChild.innerHTML=o.k==='light'?PIP:BADGE[o.k];b.setAttribute('aria-label',o.k==='light'?'Gather belief':'Judge them')}if(b.id2!==o.id){b.id2=o.id;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
     b.classList.toggle('on',!!o.on);if(b.n!==o.n){b.n=o.n;b.style.setProperty('--s',o.n>1?1+.16*(o.n-1):1)}b.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;b.classList.remove('off')}
   for(;n<GEMN;n++)if(!gems[n].classList.contains('off')){gems[n].classList.add('off');gems[n].id2=0;gems[n].use=null}}
@@ -2880,7 +2922,7 @@ function drawTags(dt){
   if((UI.sdT=(UI.sdT||0)-dt)<0){UI.sdT=.3;UI.solid=[$('goal'),$('toast'),...$('calls').children,$('say').querySelector('h2'),$('say').querySelector('p')].filter(e=>!e.closest('.off')).map(e=>e.getBoundingClientRect()).filter(r=>r.height)}
   const on=inPlay()&&!UI.card&&!pull.on&&$('almanac').classList.contains('off'),R=radius(),T=pool(16,'tag',UI.tags);let n=0;
   if(on&&(!eye.on||eye.near<.55)){const used=[],hs=alive().map(h=>{const w=toWorld(h.d);return{h,w,f:V.dot(w,cam.z)}}).filter(o=>o.f>.3).sort((a,b)=>b.h.pop-a.h.pop);
-    for(const{h,w,f}of hs){if(n>=T.length)break;const s=toScreen(V.mul(w,R*(1.01+surfH(h.d)))),y=s[1]+12;if(s[2]<0||y<150||y>CH-150||under(s[0],y)||s[0]<20||s[0]>CW-20||used.some(u=>Math.abs(u[0]-s[0])<82&&Math.abs(u[1]-y)<20))continue;used.push([s[0],y]);const e=T[n++];if(e.h!==h.id||e.civ!==h.civ){e.h=h.id;e.civ=h.civ;e.textContent=h.name;e.style.setProperty('--c',HUECSS[civOf(h).hue])}const j=Math.round(thriving(h)*20)/20;if(e.j!==j){e.j=j;e.style.setProperty('--k',j)}e.style.transform=`translate(${s[0].toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,0)`;e.style.opacity=(smooth(.3,.55,f)*(eye.on?1-eye.near:1)*.92).toFixed(2);e.classList.remove('off')}}
+    for(const{h,w,f}of hs){if(n>=T.length)break;const s=toScreen(V.mul(w,R*(1.01+surfH(h.d)))),y=s[1]+12;if(s[2]<0||y<150||y>CH-150||under(s[0],y)||s[0]<20||s[0]>CW-20||used.some(u=>Math.abs(u[0]-s[0])<82&&Math.abs(u[1]-y)<20))continue;used.push([s[0],y]);const e=T[n++];if(e.h!==h.id||e.civ!==h.civ){e.h=h.id;e.civ=h.civ;e.textContent=h.name;e.style.setProperty('--c',HUECSS[civOf(h).hue])}const j=Math.round(thriving(h)*20)/20;if(e.j!==j){e.j=j;e.style.setProperty('--k',j)}const br=breaking(h);if(e.br!==br){e.br=br;e.classList.toggle('worn',br)}e.style.transform=`translate(${s[0].toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,0)`;e.style.opacity=(smooth(.3,.55,f)*(eye.on?1-eye.near:1)*.92).toFixed(2);e.classList.remove('off')}}
   for(;n<T.length;n++)T[n].classList.add('off');
   const B=pool(CW>700?3:2,'bub',UI.bubs),h=FK.h;UI.bubT-=dt;
   if((UI.hdT=(UI.hdT||0)-dt)<0){UI.hdT=.5;let r=0,y=60;for(const id of['chap','goal','meter','toast','calls']){const q=$(id).getBoundingClientRect();if(q.height&&!$(id).classList.contains('off')&&q.left<CW*.4){y=Math.max(y,q.bottom);r=Math.max(r,q.right)}}UI.hdr=[r,y]}
@@ -2900,7 +2942,8 @@ function goalNow(){
     return{t:h.name,g:h.siege?'Under attack.':h.sick>0?`Plague. ${people1(h.pop)} people still standing.`:`${people1(h.pop)} of the ${c.name}, ${TEMPER[c.temper].is}. ${m[1]}`,p:c.era>6&&W.ark?.civ!==c.id?1:c.know,v:ERAS[c.era],e:c.era}}
   const c=leader();if(!c)return{t:W.name||'Your world',g:'Nobody lives here now. Keep the land green and mild, and someone will come.',p:-1,e:-1};
   let g;if(c.era>6)g=W.ark?.gone?'An ark has left for another star. This world is still yours to tend.':W.ark?`The ${civOf({civ:W.ark.civ}).name} are building an ark, to carry an ember to another star.`:`The ${c.name} have begun to look past the sky.`;
-  else if(c.waiting&&c.know>.12)g=NEED[c.era].ask(c);else g=c.unbowed?`The ${c.name} lead the world now, and they don’t pray.`:`The ${c.name} are learning. Next, the ${ERAS[c.era+1]}.`;
+  else if(alive().some(breaking)){const h=alive().filter(breaking).sort((a,b)=>b.worn-a.worn)[0];g=`${h.name} is close to breaking. Heal it, rebuild it or answer its next call, or its people will leave.`}
+  else if(c.waiting&&c.know>.12)g=NEED[c.era].ask(c);else g=c.unbowed?`The ${c.name} lead the world now, and they don’t pray.`:c.care<.62?`The ${c.name} feel forgotten, and they’re learning slowly. Answer their calls and gather their lights.`:`The ${c.name} are learning. Next, the ${ERAS[c.era+1]}.`;
   return{t:W.name||'Your world',g,p:c.know,v:ERAS[c.era],e:c.era}}
 
 /* ---------- the almanac ---------- */
@@ -3286,7 +3329,7 @@ const unpack=(s,a,k)=>{const t=atob(s),b=new Uint8Array(t.length);for(let i=0;i<
 let saveSoon=0;
 function save(now){saveSoon=now?-1:Math.max(saveSoon,1.2);if(now)writeSave()}
 const LIVING=['civs','nextId','year','belief','chron','line','rel','truce','wars','movers','idol','ark','soot','open','t7','dir','legacy','did','wrath','answered','taughtPray','taughtAsk','taughtLights','taughtHold','mile','just','lastCrime'];
-const TOWN=['id','d','seed','civ','name','pop','food','sick','safe','shield','dead','born','log','graves','next','b','cap','dry','last','asked','sickBy','sickLost','yard','work','flat','jail','vice','thanks','gold','golden'];
+const TOWN=['id','d','seed','civ','name','pop','food','sick','safe','shield','dead','born','log','graves','next','b','cap','dry','last','asked','sickBy','sickLost','yard','work','flat','jail','vice','thanks','gold','golden','worn','brk'];
 const PERSON=['id','n','g','b','end','job','at','s','x','y','home','line','hero','met','lost','held','st','blessed','kin','crook','sheep','jail'];
 const to5=v=>Math.round(v*1e5)/1e5;
 const pickKeys=(o,l)=>{const r={};for(const k of l)if(o[k]!==undefined)r[k]=o[k];return r};
@@ -3373,7 +3416,7 @@ addEventListener('pagehide',writeSave);
 /* keep the naming panel above the phone's keyboard */
 visualViewport?.addEventListener('resize',()=>{const k=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);$('naming').style.bottom=(k>80?k:0)+'px'});
 raf=requestAnimationFrame(loop);boot();
-window.worldling={dbg,headAt,gems,hold,closeCard,openTown,openPerson,omen,startCrime,crimeAt,judge,openCrime,goJudge,help,HELP,OMENS,CRIMES,thriving,party,gather,rebuild,navOf,solids,gapTo,traffic,folkAt,pickUp,putDown,sentence,setTier,PR,PRAY,heir,wild(){HAPPEN.star.go(alive()[0])},moment(k){const c=people()[0],h=townsOf(c)[0],m=MOMENTS[k].make(c,h);if(!m)return"";W.ask={k,...m,civ:c.id};hook.ask(W.ask);return m.title},touchTowns(){townsChanged=1;for(const h of W.hearths)h.map=1},get G(){return G},lit,eye,UI,FK,hook,flyTo,rise,invoke,pray,tell,openAsk,openPerson,openTown,loc,alive,people,newPeople,newTown,ageUp,startWar,showpiece,readyWorld,adopt,shatter,writeSave,townsOf,civOf,byId,visitLine,setTab,enterLive(){enter(7,true)},step,stepUI,habit,get launching(){return launching},get W(){return W},F,cam,frame,G_,bodies,P,launch,predict,enter,store,S,stop(){cancelAnimationFrame(raf)},perf_,near,cellOf,localT,moons,get quality(){return quality},set quality(v){quality=v},tapAt,toScreen,toWorld,held,setTool,begin,get ripples(){return ripples},fitDist,redo(){G.first=1}};
+window.worldling={dbg,headAt,gems,hold,closeCard,openTown,openPerson,omen,startCrime,crimeAt,judge,openCrime,goJudge,help,HELP,OMENS,CRIMES,thriving,party,gather,rebuild,navOf,solids,gapTo,traffic,folkAt,pickUp,putDown,sentence,setTier,PR,strain,breaking,suspects,sayOf,clueOf,CLUES,JOBS,TONGUE,rudeName,raiseTown,settleFolk,drawCrime,PRAY,heir,wild(){HAPPEN.star.go(alive()[0])},moment(k){const c=people()[0],h=townsOf(c)[0],m=MOMENTS[k].make(c,h);if(!m)return"";W.ask={k,...m,civ:c.id};hook.ask(W.ask);return m.title},touchTowns(){townsChanged=1;for(const h of W.hearths)h.map=1},get G(){return G},lit,eye,UI,FK,hook,flyTo,rise,invoke,pray,tell,openAsk,openPerson,openTown,loc,alive,people,newPeople,newTown,ageUp,startWar,showpiece,readyWorld,adopt,shatter,writeSave,townsOf,civOf,byId,visitLine,setTab,enterLive(){enter(7,true)},step,stepUI,habit,get launching(){return launching},get W(){return W},F,cam,frame,G_,bodies,P,launch,predict,enter,store,S,stop(){cancelAnimationFrame(raf)},perf_,near,cellOf,localT,moons,get quality(){return quality},set quality(v){quality=v},tapAt,toScreen,toWorld,held,setTool,begin,get ripples(){return ripples},fitDist,redo(){G.first=1}};
 }
 </script>
 </body>

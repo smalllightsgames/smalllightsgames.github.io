@@ -41,6 +41,8 @@ export function weekStreak() { let n = 0; const d = new Date(); if (weekDays(d).
 export function setRating(kind, next) { S[kind] = { r: next.r, rd: next.rd, t: next.t }; const h = S.hist[kind]; h.push([Date.now(), Math.round(next.r), Math.round(next.rd)]); if (h.length > 600) h.splice(1, 200, ...h.slice(1, 201).filter((_, i) => i % 2)); save(); }
 export function addCard(id, kind, data) { if (!S.cards[id]) S.cards[id] = srs.newCard(id, kind, data); save(); return S.cards[id]; }
 export function gradeCard(id, g) { if (S.cards[id]) { S.cards[id] = srs.review(S.cards[id], g); save(); } }
+/** Everything that comes back for review: puzzles, moments from your games, opening lines, lesson questions. */
+export const REVIEW = ['pz', 'mine', 'op', 'ls'];
 export const due = kinds => srs.dueCards(S.cards).filter(c => !kinds || kinds.includes(c.kind));
 export function trimCards() { const c = Object.values(S.cards); if (c.length > 900) c.filter(srs.isMastered).sort((a, b) => a.last - b.last).slice(0, c.length - 900).forEach(x => delete S.cards[x.id]); }
 export function markSeen(id) { S.seen.push(id); if (S.seen.length > 3000) S.seen.splice(0, 600); }

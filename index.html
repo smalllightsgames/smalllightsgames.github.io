@@ -150,6 +150,8 @@ html.opening{overflow:hidden;scrollbar-gutter:stable}
 #pull span{position:relative;display:block;transform-origin:0 50%}#pull b{font-size:21px;font-weight:700}
 #dark.ask #pull{opacity:1;visibility:visible}
 .pulled #dark{cursor:grabbing}
+#hop{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);padding:10px 18px;border-radius:22px;background:#04161bd9;color:#fff0cc;font-weight:600;font-size:16px;white-space:nowrap;opacity:0;transition:opacity .5s;pointer-events:none}
+#dark.going #hop{opacity:1}
 /* shown only when the device asks for less motion, because then the opening doesn't play */
 .still{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:24px 72px -14px;padding:14px 16px;border-radius:8px;background:#ffc99b;color:#3b1c22}
 .still p{flex:1 1 230px}
@@ -225,7 +227,7 @@ details p{max-width:62ch;margin-bottom:12px}
 #play iframe{flex:1;width:100%;border:0;display:block;background:#06191d}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><radialGradient id="bulbglow"><stop stop-color="#fff6d8" stop-opacity=".95"/><stop offset=".4" stop-color="#ffe3a0" stop-opacity=".5"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></svg>
-<div id="dark" hidden><button id="pull" type="button"><span><b>Click the rope</b><br>to turn on the lights</span></button></div>
+<div id="dark" hidden><button id="pull" type="button"><span><b>Click the rope</b><br>to turn on the lights</span></button><p id="hop"></p></div>
 
 <div id="play" hidden>
   <header><a href="#games"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>Games</a><h2 id="name"></h2><span></span></header>
@@ -441,7 +443,7 @@ function humOff(ease=.12){if(drone){drone.stop(ease);drone=null}}
    (a tap works too). If nobody pulls it, the lights come on by themselves without sound. A tap while it plays skips to the end.
    No window flashes more than three times in a second. With Reduce Motion on, none of this plays and a note says how to turn it off. */
 const FLICK=[[[0,.55],[.13,0],[.31,.8],[.47,.08],[.7,1]],[[0,.4],[.1,0],[.36,.7],[.55,.06],[.78,1]],[[0,.7],[.17,.04],[.45,.5],[.54,.05],[.72,1]]],SIGN=[[0,.7],[.12,0],[.38,.9],[.52,.12],[.82,1]];
-const root=document.documentElement,BEAT=.82,FIRST=1,app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+const root=document.documentElement,BEAT=.82,FIRST=1;
 let opening=null,left=0;
 const steps=(f,frame)=>{const end=f.at(-1)[0];return[f.map(([t,v])=>({offset:t/end,easing:'steps(1,end)',...frame(v)})),{duration:end*1000,fill:'both'}]};
 function reveal(win,wait){
@@ -466,7 +468,7 @@ function openUp(){
   o.go=(from=0)=>{
     if(o.live)return;o.live=true;o.timers.forEach(clearTimeout);o.timers=[];
     const t0=o.t0=performance.now(),wins=[...$('wins').querySelectorAll('.win')],h=climb();
-    root.classList.add('pulled');if(from>=0)spring(from);later(from<0?.4:from>14?.72:.86,()=>o.anims.push(hoist()));later(.1,()=>dark.classList.remove('ask'));
+    root.classList.add('pulled');if(from>=0)spring(from);later(from<0?.4:from>14?.72:.86,()=>o.anims.push(hoist()));later(.1,()=>dark.classList.remove('ask'));later(1.3,()=>{hop();dark.classList.add('going')});
     /* bottom floor first, left or right at random */
     const rank=new Map(wins.map(w=>[w,-w.offsetTop*10+Math.random()]));wins.sort((a,b)=>rank.get(a)-rank.get(b));
     const plan=wins.map((w,i)=>({w,at:FIRST+i*BEAT,f:o.pats[i].f,buzz:o.pats[i],n:pitch(w.hash.slice(1))})),sign=FIRST+wins.length*BEAT;
@@ -496,7 +498,7 @@ function openUp(){
     later(sign+.95,lightsUp);
     o.sing=()=>{
       if(opening!==o||o.sung||ac.state!=='running')return;
-      o.sung=true;
+      o.sung=true;hop();
       const now=ac.currentTime+.01,zero=now-(performance.now()-t0)/1000,due=(t,f)=>zero+t>=now-.02&&f(Math.max(now,zero+t));
       if(now-zero<.5)clunk(Math.max(now,zero+(from<0||from>14?0:.17)));
       const glow=hang();
@@ -548,6 +550,8 @@ function spring(from){
 const hoist=()=>$('rope').animate([{transform:y0(0)},{transform:y0(-$('rope').offsetHeight)}],{duration:1700,easing:'cubic-bezier(.55,0,.8,.7)',fill:'forwards'});
 /* Try to start the sound. Safari can be fussy about which touch counts, so this is called again on later ones and joins in part way. */
 function join(o){const up=wake();if(up)up.then(()=>o.sing&&o.sing()).catch(()=>{})}
+/* the first tap brings in the sound if it couldn't start by itself, and after that a tap skips */
+const hop=()=>{const o=opening;if(o)$('hop').textContent=sound&&AC&&!o.sung&&!o.tried?'Tap for sound':'Tap to skip'};
 function letGo(from){
   const o=opening;if(!o)return;
   if(!o.live){
@@ -560,7 +564,7 @@ function letGo(from){
     o.wait();return;
   }
   if(performance.now()-o.t0<500)return;
-  if(sound&&AC&&!o.sung&&!o.tried){o.tried=true;join(o)}else lightsUp();
+  if(sound&&AC&&!o.sung&&!o.tried){o.tried=true;join(o);hop()}else lightsUp();
 }
 const D=$('dark');
 D.addEventListener('pointerdown',e=>{
@@ -596,10 +600,12 @@ $('snd').addEventListener('click',()=>{
   if(!sound){hush();humOff(.05);if(ac)doze(400);return}
   const up=wake();if(up)up.then(()=>{const t=ac.currentTime+.005;note(t,587.33,.16);note(t+.11,880,.14);humOn();doze(2500)}).catch(()=>{});
 });
-/* Phones keep the app in memory, so coming back to it counts as opening it again. */
+/* Phones keep the app in memory, so coming back after a while counts as opening it again. A quick look at something else doesn't:
+   the page stays as you left it, windows in the same order. */
+const GONE=6e5;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){left=Date.now();if(opening&&opening.live)lightsUp();if(ac){hush();humOff(.01);doze(0)}return}
-  if(!now&&!opening&&left&&Date.now()-left>(app?4e3:3e5))openUp();else humOn();
+  if(!now&&!opening&&left&&Date.now()-left>GONE)openUp();else humOn();
 });
 /* If the hum couldn't start by itself, the next tap on the page starts it. */
 document.addEventListener('click',e=>{if(!e.target.closest('.win,#dark'))humOn()});

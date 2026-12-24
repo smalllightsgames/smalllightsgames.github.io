@@ -8,6 +8,7 @@ import { ENDGAMES, endgameById } from '../content/endgames.js';
 import { pick } from '../bank.js';
 import { analyse } from '../engine.js';
 import { uciToMove } from '../core/tactics.js';
+import { ask } from '../ask.js';
 import { gameFromPuzzle } from '../core/rating.js';
 import { win, mateIn } from '../core/evalmath.js';
 import { nextLesson, level } from '../plan.js';
@@ -22,6 +23,8 @@ export default function (root, [id], q, kind) {
   const st = stage(root, { title: L.title, back, right: '<div class="bar" style="width:110px"><i style="width:0"></i></div>' }); let i = 0, alive = true, slips = 0, run = 0; const { board, coach } = st, bar = st.right.querySelector('i');
   const nextBtn = (t = 'Continue') => [['next', t, 'pri', () => step(i + 1)]];
   const right = (s, sq) => { sfx('good'); if (sq) board.badge(sq, 'good'); coach.say('That’s it', s.ok || 'Exactly right.', 'good'); board.allow(null); st.acts(nextBtn()); };
+  /** A missed question goes into review, once per run through the lesson. */
+  const kept = new Set(); function keep(s) { const id = `l:${E ? 'end' : 'lesson'}:${L.id}:${L.steps.indexOf(s)}`; if (kept.has(id)) return; kept.add(id); addCard(id, 'ls', { l: L.id, e: E ? 1 : 0, q: s.q }); gradeCard(id, 0); }
   async function step(n) {
     const me = ++run; if (n >= steps.length) return finish(); i = n; const s = steps[n]; bar.style.width = `${n / steps.length * 100}%`; board.stop(); board.badge(); board.marks([]); board.stars([]); board.tapMode(null); board.allow(null); st.body.innerHTML = ''; coach.steps = null;
     const prev = n ? [['prev', '', 'prevb', () => step(n - 1), 'back']] : [];
@@ -29,30 +32,10 @@ export default function (root, [id], q, kind) {
     else if (!board.fen) board.set(START);
     if (s.t) { coach.say(n ? '' : L.title, s.t, 'info'); board.marks(s.marks || []); board.arrows(AR(s.arrows)); st.acts([...prev, ...nextBtn()]); return; }
     if (s.stars) return stars(s);
-    if (s.move) return findMove(s);
-    if (s.tap) return tapAll(s);
-    if (s.choices) return choose(s);
+    if (s.move || s.tap || s.choices) return ask(st, s, { live: () => alive && me === run, right: sq => right(s, sq), miss: () => { slips++; keep(s); }, shown: () => keep(s) });
     if (s.bank) return bank(s, me);
     if (s.drill) return drill(s, me);
     if (s.end) return playEnd(s.end, me);
-  }
-  function findMove(s) {
-    let miss = 0; coach.say('Your turn', s.q, 'info'); st.acts([['hint', 'Hint', '', () => { board.marks([s.move[0].slice(0, 2)]); coach.say('A nudge', 'The marked piece makes the move.', 'info'); }, 'hint']]);
-    const go = () => board.allow(new Chess(s.fen).turn(), async m => {
-      if (s.move.includes(m.lan)) return right(s, m.to); miss++; slips++; board.badge(m.to, 'bad'); board.shake(); sfx('bad'); board.allow(null);
-      const again = () => { board.set(s.fen); coach.say('Your turn', s.q, 'info'); findMoveAgain(); }, findMoveAgain = () => { if (miss > 1) board.marks([s.move[0].slice(0, 2)]); go(); st.acts([['hint', 'Hint', '', () => board.marks([s.move[0].slice(0, 2)]), 'hint'], ...(miss > 1 ? [['show', 'Show me', '', show]] : [])]); };
-      const show = async () => { board.set(s.fen); await board.playLine(s.fen, [s.move[0]]); right({ ok: s.ok }); };
-      st.acts([['again', 'Try again', 'pri', again]]); if (s.no) return coach.say('Not quite', s.no, 'warn'); coach.busy(); const e = await explain(s.fen, m.lan).catch(() => null); if (!alive || board.o.move) return; const why = e?.steps.filter(x => !x.reveal) || [];
-      if (e && e.tone === 'bad' && why.length) coach.walk(e, { steps: why }); else coach.say('Not quite', `${m.san} is legal, but it is not the move this lesson is after. ${s.q}`, 'warn');
-    }); go();
-  }
-  function tapAll(s) {
-    const got = new Set(); coach.say('Your turn', s.q, 'info'); const left = () => s.tap.length - got.size; st.acts([['show', 'Show me', '', () => { board.tapMode(null); board.marks(s.tap.map(x => [x, 'good'])); right(s); }]]);
-    board.tapMode(sq => { if (got.has(sq)) return; if (s.tap.includes(sq)) { got.add(sq); sfx('tick'); board.marks([...got].map(x => [x, 'good'])); if (!left()) { board.tapMode(null); right(s); } } else { slips++; board.marks([...[...got].map(x => [x, 'good']), [sq, 'bad']]); board.shake(); } });
-  }
-  function choose(s) {
-    coach.say('Your turn', s.q, 'info'); if (s.arrows) board.arrows(AR(s.arrows)); if (s.marks) board.marks(s.marks); st.acts([]); st.body.innerHTML = s.choices.map((c, k) => `<button class="opt" data-ch="${k}">${esc(c)}</button>`).join('');
-    st.body.onclick = e => { const b = e.target.closest('[data-ch]'); if (!b || b.disabled) return; if (+b.dataset.ch === s.a) { b.classList.add('right'); st.body.onclick = null; right(s); } else { slips++; b.classList.add('wrong'); b.disabled = true; sfx('bad'); coach.say('Not that one', 'Have another look and try again.', 'warn'); } };
   }
   function stars(s) {
     let left = [...s.stars]; coach.say('Your turn', s.q, 'info'); st.acts([['reset', 'Start over', '', () => step(i), 'undo']]); board.stars(left);
@@ -60,7 +43,7 @@ export default function (root, [id], q, kind) {
   }
   async function bank(s, me) {
     const { th, r, n } = s.bank; coach.say('Your turn', s.q, 'info'); let list; try { list = await pick({ rating: (r[0] + r[1]) / 2, theme: th, n, spread: (r[1] - r[0]) / 2, lo: r[0] - 60, hi: r[1] + 60 }); } catch { coach.say('Puzzles are not on this device yet', 'Connect once and they will be saved for next time.', 'warn'); st.acts(nextBtn('Skip for now')); return; }
-    for (let k = 0; k < list.length && alive && me === run; k++) { const p = list[k]; st.h1.textContent = `${L.title}: ${k + 1} of ${list.length}`; const res = await runPuzzle(st, p, { prompt: { title: `${p.side === 'w' ? 'White' : 'Black'} to move`, text: k ? 'Find the best move.' : s.q } }); if (!res || !alive || me !== run) return; log('p'); S.seen.push(p.id); if (!res.ok) { slips++; addCard('p:' + p.id, 'pz', { line: p.line }); gradeCard('p:' + p.id, 0); } skillUp('tactics', gameFromPuzzle(p.r + (res.ok ? 150 : -250)), .06); await new Promise(z => st.acts([['next', k < list.length - 1 ? 'Next one' : 'Continue', 'pri', z]])); }
+    for (let k = 0; k < list.length && alive && me === run; k++) { const p = list[k]; st.h1.textContent = `${L.title}: ${k + 1} of ${list.length}`; const res = await runPuzzle(st, p, { prompt: { title: `${p.side === 'w' ? 'White' : 'Black'} to move`, text: k ? 'Find the best move.' : s.q } }); if (!res || !alive || me !== run) return; log('p'); S.seen.push(p.id); if (!res.ok) { slips++; kept.add(p.id); addCard('p:' + p.id, 'pz', { line: p.line }); gradeCard('p:' + p.id, 0); } skillUp('tactics', gameFromPuzzle(p.r + (res.ok ? 150 : -250)), .06); await new Promise(z => st.acts([['next', k < list.length - 1 ? 'Next one' : 'Continue', 'pri', z]])); }
     st.h1.textContent = L.title; if (alive && me === run) step(i + 1);
   }
   async function drill(s, me) { const res = await drillRound(st, s.drill, 6, () => alive && me === run, s.q); if (!alive || me !== run || !res) return; coach.say(res.ok === res.n ? 'Perfect' : 'Good practice', `${res.ok} of ${res.n} right. ${res.ok > 4 ? 'That habit is taking hold.' : 'It gets quicker each time you do it.'}`, 'good'); st.acts(nextBtn()); }
@@ -81,7 +64,7 @@ export default function (root, [id], q, kind) {
   function finish() {
     bar.style.width = '100%'; const first = !(E ? S.ends : S.lessons)[id]; (E ? S.ends : S.lessons)[id] = { t: Date.now(), slips }; log('l'); sfx('win'); feathers(slips ? 8 : 16); if (!E && ['plans', 'strong', 'expert'].includes(L.c)) skillUp('strategy', Math.max(courseOf(L)?.min || 0, S.game.r) + (slips ? 0 : 150), .1); if (L.id === 'opening-rules') skillUp('openings', S.game.r + 60, .15);
     if (first && !E && Object.keys(S.lessons).length === 1) award('lesson1', 'First lesson'); const list = E ? ENDGAMES : LESSONS, n = E ? ENDGAMES[ENDGAMES.indexOf(L) + 1] : nextLesson(); save();
-    board.allow(null); coach.say(slips ? 'Lesson done' : 'Lesson done, no slips', slips ? `${plural(slips, 'slip')} on the way, which is how it sticks. The positions you missed will come back for another look.` : 'Clean work. Now look for this in your own games.', 'good'); st.body.innerHTML = '';
+    board.allow(null); coach.say(slips ? 'Lesson done' : 'Lesson done, no slips', slips ? `${plural(slips, 'slip')} on the way, which is how it sticks. ${kept.size ? `The ${kept.size > 1 ? 'ones' : 'one'} you missed will come back for another look.` : 'Try it again in a few days and see if it feels easier.'}` : 'Clean work. Now look for this in your own games.', 'good'); st.body.innerHTML = '';
     st.acts([['back', 'All lessons', '', () => { location.hash = back; }], n ? ['go', 'Next: ' + n.title, 'pri', () => { location.hash = `#/${E ? 'end' : 'lesson'}/${n.id}`; }] : ['go', 'Today', 'pri', () => { location.hash = '#/today'; }]]);
   }
   step(0); return () => { alive = false; st.stopPuzzle?.(); st.end(); };

@@ -76,6 +76,7 @@ export function standing(cp) {
     : w >= 42 ? 'the game is level' : w >= 27 ? 'you are a little worse' : w >= 10 ? 'you are in trouble' : 'you are losing badly';
 }
 
+const still = s => s.replace(' are ', ' are still ').replace(' is ', ' is still ').replace(' have ', ' still have ');
 /** Describe a line and what it wins. Returns null when nothing concrete happens. */
 function lineStory(fen, ucis, mine, level) {
   const L = playLine(fen, ucis, 9);
@@ -115,6 +116,19 @@ function whyItFailed(fenAfter, reply, me, level) {
   const strong = mo.list.find(x => ['fork', 'pin', 'skewer', 'discovered', 'discoveredcheck', 'trapped', 'promotion'].includes(x.id));
   if (strong && wins >= 1) return { tag: strong.id, text: `It allows a trick. ${motifText(strong, m, false)} ${story.text}`, arrows: [...arrows, ...motifArrows(strong, m)], play: reply.pv.slice(0, story.shown) };
   if (wins >= 1) return { tag: 'tactic', text: `${m.san} is strong here. ${story.text}`, arrows, play: reply.pv.slice(0, story.shown) };
+  return null;
+}
+
+/** One thing their best reply does after a small slip, read straight off the board. Null when there is nothing plain to point at. */
+function whatItAllows(fenAfter, reply, me) {
+  if (!reply?.pv?.length) return null;
+  const c = new Chess(fenAfter), them = other(me), home = undeveloped(c, them), mo = motifs(fenAfter, uciToMove(reply.pv[0])), m = mo.move, lead = `Their best answer is ${m.san}, which`;
+  if (m.san.startsWith('O-O')) return `${lead} gets their king to safety.`;
+  if (m.captured) return new Chess(mo.after).attackers(m.to, me).length ? `${lead} swaps a ${NAME[m.piece]} for your ${NAME[m.captured]} at a moment that suits them.` : null;
+  const top = mo.list.find(x => ['fork', 'pin', 'skewer', 'discovered', 'discoveredcheck', 'trapped', 'pressure', 'threat', 'check'].includes(x.id));
+  if (top) { const t = motifText(top, m, false, false); return t.startsWith(m.san) ? `Look out: ${t}` : `Look out for ${m.san}. ${t}`; }
+  if (home.includes(m.from)) return `${lead} brings a new ${NAME[m.piece]} into the game.`;
+  if (m.piece === 'p' && 'cdef'.includes(m.to[0]) && '45'.includes(m.to[1])) return `${lead} takes space in the centre.`;
   return null;
 }
 
@@ -255,6 +269,7 @@ export function coachMove({ fen, uci, lines, reply, level = 600, book = false, p
   const bw = whyItWorks(fen, best.uci, best, me, level, false, prev), br = bw.reasons[0];
   const missMate = mateIn(best.cp) > 0 && !(mateIn(after) > 0);
   const missWin = !missMate && bw.story?.swing >= 2;
+  const moved = standing(before) !== standing(after);
   const already = hanging(c, me, 2).find(h => reply && uciToMove(reply.pv[0]).to === h.square && h.square !== m.from);
   if (done.isStalemate()) {
     out.tag = 'stalemate'; out.title = `${m.san} is stalemate`;
@@ -270,13 +285,16 @@ export function coachMove({ fen, uci, lines, reply, level = 600, book = false, p
   } else {
     const q = quietReason(fen, m, me);
     out.tag = missMate ? 'missmate' : missWin ? 'misstactic' : q?.tag || 'general';
-    out.title = missMate ? 'You had a checkmate here' : missWin ? 'There was something to win here' : `${m.san} lets some of your edge slip`;
-    if (!missMate && !missWin) out.steps.push({ text: q?.text || `Nothing is lost at once, but it makes their job easier. Before this move ${standing(before).replace(' are ', ' were ').replace(' is ', ' was ').replace(' have ', ' had ')}. Now ${standing(after)}.`, fen, play: [uci], arrows: [] });
+    out.title = missMate ? 'You had a checkmate here' : missWin ? 'There was something to win here' : win(before) > 58 ? `${m.san} lets some of your edge slip` : win(before) >= 42 ? `${m.san} gives them an easier game` : `${m.san} makes a hard game harder`;
+    // "It was level, now it is level" explains nothing. When the picture has not changed, say what the move allows, or how much it cost.
+    const slip = () => (moved ? `Nothing is lost at once, but it makes their job easier. Before this move ${standing(before).replace(' are ', ' were ').replace(' is ', ' was ').replace(' have ', ' had ')}. Now ${standing(after)}.`
+      : `Nothing is lost at once, and ${still(standing(after))}. ${whatItAllows(done.fen(), reply, me) || `It costs a little, though: your chances slip from about ${Math.round(win(before))} to ${Math.round(win(after))} in 100.`}`);
+    if (!missMate && !missWin) out.steps.push({ text: q?.text || slip(), fen, play: [uci], arrows: [] });
   }
   if (missMate || missWin) out.missed = true;
   const bs = bw.m.san;
   out.steps.push({
-    reveal: true, text: br?.text.startsWith(bs) ? `${out.steps.length ? 'Here is the better move.' : 'Here it is.'} ${br.text}` : `${out.steps.length ? 'Better was' : 'The move was'} ${bs}. ${br ? br.text : mateIn(best.cp) > 0 ? `It keeps the win on track: ${standing(best.cp)}.` : `It keeps things solid, and ${standing(best.cp)}.`}`,
+    reveal: true, text: br?.text.startsWith(bs) ? `${out.steps.length ? 'Here is the better move.' : 'Here it is.'} ${br.text}` : `${out.steps.length ? 'Better was' : 'The move was'} ${bs}. ${br ? br.text : mateIn(best.cp) > 0 ? `It keeps the win on track: ${standing(best.cp)}.` : moved ? `It keeps things solid, and ${standing(best.cp)}.` : 'It keeps things solid.'}`,
     fen, play: [best.uci], arrows: [A(...ft(best.uci)), ...(br?.arrows || [])],
   });
   if (bw.story?.text && (bw.story.swing >= 1 || bw.story.mate) && bw.story.L.moves.length > 1) out.steps.push({ reveal: true, text: bw.story.text, fen, play: bw.story.L.moves.slice(0, bw.story.mate ? 9 : Math.max(2, bw.story.shown || 2)).map(x => x.lan), arrows: [] });

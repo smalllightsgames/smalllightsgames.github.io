@@ -1,6 +1,6 @@
 // Decides what is worth doing today. Order of priority: old mistakes that are due, one new idea,
 // puzzles aimed at the weakest theme, then a real game where it all gets used.
-import { S, today, save, due, skillOf } from './store.js';
+import { S, today, save, due, skillOf, REVIEW } from './store.js';
 import { dayKey } from './ui.js';
 import { LESSONS, COURSES, courseOf } from './content/lessons.js';
 import { ENDGAMES } from './content/endgames.js';
@@ -22,9 +22,9 @@ export const TAGS = { hanging: 'leaving pieces unprotected', badtrade: 'trades t
 export const topTag = () => { const e = Object.entries(S.tags || {}).filter(([k]) => k !== 'general').sort((a, b) => b[1] - a[1])[0]; return e && e[1] >= 3 ? e[0] : null; };
 export function buildPlan() {
   const key = dayKey(); if (S.plan?.day === key) return S.plan;
-  const r = level(), items = [], n = due(['pz', 'mine', 'op']).length, max = S.goal.mins <= 5 ? 2 : S.goal.mins <= 10 ? 3 : S.goal.mins <= 20 ? 4 : 5, dayNo = Math.floor(Date.now() / 864e5);
+  const r = level(), items = [], n = due(REVIEW).length, max = S.goal.mins <= 5 ? 2 : S.goal.mins <= 10 ? 3 : S.goal.mins <= 20 ? 4 : 5, dayNo = Math.floor(Date.now() / 864e5);
   const L = nextLesson(), lesson = L && { k: 'lesson', id: L.id };
-  if (S.isNew && !courseDone('first')) { items.push(lesson); const L2 = LESSONS.find(x => x.c === 'first' && x.id !== L.id && !S.lessons[x.id]); if (L2) items.push({ k: 'lesson', id: L2.id }); if (Object.keys(S.lessons).length >= 4) items.push({ k: 'puzzles', n: 5 }); if (Object.keys(S.lessons).length >= 6) items.push({ k: 'game' }); }
+  if (S.isNew && !courseDone('first')) { if (n) items.push({ k: 'review', n: Math.min(n, max * 4) }); items.push(lesson); const L2 = LESSONS.find(x => x.c === 'first' && x.id !== L.id && !S.lessons[x.id]); if (L2) items.push({ k: 'lesson', id: L2.id }); if (Object.keys(S.lessons).length >= 4) items.push({ k: 'puzzles', n: 5 }); if (Object.keys(S.lessons).length >= 6) items.push({ k: 'game' }); }
   else {
     if (n) items.push({ k: 'review', n: Math.min(n, max * 4) });
     if (r < 700 && dayNo % 2) items.push({ k: 'drill', id: dayNo % 4 === 1 ? 'spot' : 'safe' });
@@ -38,7 +38,7 @@ export function buildPlan() {
 export function describe(i) {
   const t = today(), b = S.plan?.base || { p: 0, rv: 0, g: 0 };
   switch (i.k) {
-    case 'review': { const d = t.rv - b.rv; return { title: 'Fix old mistakes', sub: `${i.n} position${i.n > 1 ? 's' : ''} you missed before, back for another look`, to: '#/solve/review', ic: 'repeat', mins: Math.ceil(i.n * .5), done: d >= i.n || !due(['pz', 'mine', 'op']).length, prog: Math.min(1, d / i.n) }; }
+    case 'review': { const d = t.rv - b.rv; return { title: 'Fix old mistakes', sub: `${i.n} thing${i.n > 1 ? 's' : ''} you missed before, back for another look`, to: '#/solve/review', ic: 'repeat', mins: Math.ceil(i.n * .5), done: d >= i.n || !due(REVIEW).length, prog: Math.min(1, d / i.n) }; }
     case 'lesson': { const l = LESSONS.find(x => x.id === i.id); return { title: l.title, sub: `Lesson. ${l.sum}`, to: '#/lesson/' + l.id, ic: 'learn', mins: l.mins, done: !!S.lessons[l.id] }; }
     case 'puzzles': { const d = t.p - b.p; return { title: i.th ? `${i.n} puzzles: ${THEMES[i.th][0].toLowerCase()}` : `${i.n} puzzles`, sub: i.th ? 'Your least reliable theme lately' : 'Picked to be a fair fight at your level', to: '#/solve/' + (i.th ? 'theme?t=' + i.th : 'rated'), ic: 'puzzle', mins: Math.ceil(i.n * .6), done: d >= i.n, prog: Math.min(1, d / i.n) }; }
     case 'game': return { title: 'Play one game', sub: 'The coach talks you through it, move by move', to: '#/play', ic: 'play', mins: 8, done: t.g > b.g };

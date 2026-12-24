@@ -1,4 +1,4 @@
-import { S, due } from '../store.js';
+import { S, due, REVIEW } from '../store.js';
 import { icon, plural, dayKey } from '../ui.js';
 import { THEMES } from '../content/themes.js';
 import { bust } from '../chars.js';
@@ -6,7 +6,7 @@ import { level, weakTheme } from '../plan.js';
 import { confidence } from '../core/rating.js';
 const HUE = { repeat: 'sun', target: 'rose', puzzle: 'blue', calendar: 'mint', zap: 'gold', clock: 'blue', heart: 'rose', flame: 'sun', shield: 'mint', eye: 'violet', grid: 'gold' };
 export default function (root) {
-  const n = due(['pz', 'mine', 'op']).length, r = level(), mine = Object.values(S.cards).filter(c => c.kind === 'mine').length, weak = weakTheme(), day = S.best.daily?.[dayKey()];
+  const n = due(REVIEW).length, r = level(), mine = Object.values(S.cards).filter(c => c.kind === 'mine').length, weak = weakTheme(), day = S.best.daily?.[dayKey()];
   const tile = (to, ic, t, s) => `<a class="tile" href="${to}"><span class="tic ${HUE[ic] || 'blue'}">${icon(ic, 22)}</span><b>${t}</b><span>${s}</span></a>`, th = Object.entries(THEMES).filter(([, [, m]]) => m <= r + 500), more = Object.entries(THEMES).filter(([, [, m]]) => m > r + 500);
   const row = ([k, [t]]) => { const x = S.themes[k]; return `<a class="item" href="#/solve/theme?t=${k}"><span class="t"><b>${t}</b></span>${k === weak ? '<span class="chip warn">Needs work</span>' : ''}<span class="soft small" style="width:7.5em;text-align:right">${x?.n ? `${Math.round(x.ok / x.n * 100)}% of ${x.n}` : 'Not tried yet'}</span></a>`; };
   root.innerHTML = `<div class="page"><header><h1>Puzzles</h1></header><div class="two"><div class="stack" style="gap:28px"><section class="card sky pzhead">${bust('wN', 'cheeky', 'art')}<div><p class="soft">Your puzzle rating</p><p class="big" style="margin-top:4px">${Math.round(S.puzzle.r)}</p><p class="soft small" style="margin-top:6px">give or take ${Math.round(S.puzzle.rd)}. ${confidence(S.puzzle.rd)}</p></div><a class="btn pri full mt2" href="#/solve/rated">Solve rated puzzles</a></section>
