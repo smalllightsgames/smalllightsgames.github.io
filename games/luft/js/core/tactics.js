@@ -169,9 +169,9 @@ export function motifs(fen, move) {
 }
 
 /**
- * Play a line of UCI moves. `swing` is the material `col` has gained at `at`, the earliest
- * quiet point from which the gain is kept for the rest of the line. Half-finished
- * exchanges are never counted.
+ * Play a line of UCI moves. `swing` is the material `col` has gained by `at`, the earliest
+ * quiet point from which the gain is kept for the rest of the line, and `count` is how far
+ * ahead (or behind) `col` really is there. Half-finished exchanges are never counted.
  */
 export function playLine(fen, ucis, max = 8) {
   const c = new Chess(fen), col = c.turn(), start = balance(c, col), moves = [], quiet = [];
@@ -185,12 +185,11 @@ export function playLine(fen, ucis, max = 8) {
   });
   let swing = 0, at = 0;
   if (quiet.length) {
-    const last = quiet.at(-1).v;
-    swing = last; at = quiet.at(-1).at;
-    for (let i = quiet.length - 1; i >= 0; i--) { if (last > 0 ? quiet[i].v >= last : quiet[i].v === last) at = quiet[i].at; else break; }
-    swing = quiet.find(q => q.at === at).v;
+    swing = quiet.at(-1).v;
+    // Earliest point that already shows the final count and never drops below it afterwards.
+    for (let i = quiet.length - 1; i >= 0 && (swing > 0 ? quiet[i].v >= swing : quiet[i].v === swing); i--) if (quiet[i].v === swing) at = quiet[i].at;
   }
-  return { moves, swing, at, mate: c.isCheckmate(), end: c.fen(), side: col };
+  return { moves, swing, at, count: start + swing, mate: c.isCheckmate(), end: c.fen(), side: col };
 }
 const hangingNow = c => pieces(c).some(p => p.color !== c.turn() && exchange(c, p.square).gain >= 1);
 
@@ -216,3 +215,87 @@ export const worth = n => {
   n = Math.abs(Math.round(n));
   return n >= 9 ? 'a queen' : n >= 7 ? 'far more than a rook' : n >= 5 ? 'a rook' : n >= 3 ? 'a whole piece' : n === 2 ? 'a rook for a smaller piece, or two pawns' : 'a pawn';
 };
+
+const fileOpen = (c, f, col) => !pieces(c).some(p => p.type === 'p' && p.color === col && p.square[0] === f);
+/** No enemy pawn can block or take this pawn on its way up. */
+export function passed(c, s, col) {
+  const [x, y] = xy(s), up = col === 'w' ? 1 : -1;
+  return !pieces(c).some(p => { if (p.type !== 'p' || p.color === col) return false; const [a, b] = xy(p.square); return Math.abs(a - x) <= 1 && (b - y) * up > 0; });
+}
+const reach = (c, s, col) => { const o = withTurn(c, col); return o ? o.moves({ square: s, verbose: true }).length : 0; };
+
+/**
+ * What a quiet move does, as plain facts read off the board, most telling first.
+ * Each entry is { id, ... } with the squares involved. The coach turns them into words.
+ */
+export function purposes(fen, move) {
+  const b = new Chess(fen), me = b.turn(), them = other(me), c = new Chess(fen), m = c.move(move), out = [];
+  if (c.isGameOver()) return out;
+  const n = b.moveNumber(), ph = phase(b), und = undeveloped(b, me);
+  const mt = !c.inCheck() && mateThreat(c, them), had = mateThreat(b, them);
+  if (mt && !had) out.push({ id: 'matethreat', san: mt.san, from: mt.from, to: mt.to });
+  // Something now has more attackers than defenders.
+  if (!c.inCheck()) for (const p of pieces(c)) if (p.color === them && p.type !== 'k' && c.attackers(p.square, me).includes(m.to)) {
+    const w = b.attackers(p.square, me).length, a = c.attackers(p.square, me).length, d = c.attackers(p.square, them).length;
+    if (a >= 2 && a > d && a > w && exchange(withTurn(c, me) || c, p.square).gain >= 1) { out.push({ id: 'outnumbers', type: p.type, square: p.square, a, d }); break; }
+  }
+  if (m.san.startsWith('O-O')) out.push({ id: 'castle' });
+  if (m.piece === 'p' && passed(c, m.to, me)) out.push({ id: passed(b, m.from, me) ? 'pushpasser' : 'makepasser', steps: me === 'w' ? 8 - +m.to[1] : +m.to[1] - 1 });
+  // A pawn or piece of ours that was short of defenders and now has enough.
+  const loose = hanging(b, me, 1).filter(h => h.square !== m.from), still = hanging(c, me, 1).map(h => h.square), held = loose.find(h => !still.includes(h.square) && c.get(h.square)?.color === me);
+  if (held && m.captured && held.by.from === m.to) out.push({ id: 'removes', type: held.type, square: held.square });
+  else if (held && !m.captured) out.push({ id: 'guards', type: held.type, square: held.square, by: held.by.from });
+  if (hanging(b, me, 1).some(h => h.square === m.from) && !still.includes(m.to)) out.push({ id: 'escapes', type: m.piece, square: m.from });
+  if (m.piece === 'p') {
+    const hit = pieces(c).filter(p => p.color === them && c.attackers(p.square, me).includes(m.to));
+    const big = hit.find(p => !'pk'.includes(p.type)); if (big) out.push({ id: 'kicks', type: big.type, square: big.square });
+    const pawn = hit.find(p => p.type === 'p'); if (pawn) out.push({ id: 'break', square: pawn.square });
+  }
+  if (m.piece === 'n' && (me === 'w' ? +m.to[1] >= 4 : +m.to[1] <= 5)) {
+    const [x, y] = xy(m.to), up = me === 'w' ? 1 : -1, chased = pieces(c).some(p => { if (p.type !== 'p' || p.color === me) return false; const [a, d] = xy(p.square); return Math.abs(a - x) === 1 && (d - y) * up > 0; });
+    if (!chased && c.attackers(m.to, me).some(s => c.get(s).type === 'p')) out.push({ id: 'outpost' });
+  }
+  if (und.includes(m.from) && n <= 20) out.push({ id: 'develops' });
+  const bare = !m.captured && pieces(c).find(p => p.color === them && p.type === 'p' && !out.some(o => o.square === p.square) && c.attackers(p.square, me).includes(m.to) && !b.attackers(p.square, me).includes(m.from) && !c.attackers(p.square, them).length);
+  if (bare) out.push({ id: 'hits', type: 'p', square: bare.square });
+  if (m.piece === 'n' && ['d4', 'e4', 'd5', 'e5'].includes(m.to) && !out.some(o => o.id === 'outpost')) out.push({ id: 'central' });
+  if (m.piece === 'r' && m.from[0] !== m.to[0] && fileOpen(c, m.to[0], me) && !(fileOpen(b, m.from[0], me))) out.push({ id: 'openfile', half: !fileOpen(c, m.to[0], them) });
+  if (m.piece === 'k' && ph === 'endgame' && !b.inCheck()) {
+    const mid = s => { const [x, y] = xy(s); return Math.max(Math.abs(3.5 - x), Math.abs(3.5 - y)); }; if (mid(m.to) < mid(m.from)) out.push({ id: 'activeking' });
+  }
+  // One more attacker on something already under fire.
+  for (const p of pieces(c)) if (p.color === them && p.type !== 'k' && !out.some(o => o.square === p.square)) {
+    const was = b.attackers(p.square, me), now = c.attackers(p.square, me); if (now.includes(m.to) && !was.includes(m.from) && now.length > c.attackers(p.square, them).length - 1 && now.length >= 2) { out.push({ id: 'aims', type: p.type, square: p.square, n: now.length }); break; }
+  }
+  // A piece behind the moved one that suddenly sees much more of the board.
+  if (!b.inCheck() && !c.inCheck()) for (const p of pieces(c)) if (p.color === me && 'brq'.includes(p.type) && p.square !== m.to && b.get(p.square)?.type === p.type) {
+    const g = reach(c, p.square, me) - reach(b, p.square, me); if (g >= 3) { out.push({ id: 'opens', type: p.type, square: p.square, g }); break; }
+  }
+  if (m.piece === 'p' && n <= 12 && 'cdef'.includes(m.to[0]) && '45'.includes(m.to[1])) out.push({ id: 'centre' });
+  if (!b.inCheck() && !c.inCheck() && 'nbrq'.includes(m.piece)) { const a = reach(b, m.from, me), d = reach(c, m.to, me); if (d >= a + 3) out.push({ id: 'freer', type: m.piece, was: a, now: d }); }
+  return out;
+}
+
+/**
+ * Compare where two lines lead, for `me`. Only differences you can point at on the board.
+ */
+export function contrast(fenA, fenB, me) {
+  const a = new Chess(fenA), b = new Chess(fenB), them = other(me), out = [];
+  const runners = (c, col) => pieces(c).filter(p => p.type === 'p' && p.color === col && passed(c, p.square, col));
+  const doubled = (c, col) => { const f = {}; pieces(c).forEach(p => { if (p.type === 'p' && p.color === col) f[p.square[0]] = (f[p.square[0]] || 0) + 1; }); return Object.keys(f).filter(k => f[k] > 1); };
+  const cover = (c, col) => { const k = c.findPiece({ type: 'k', color: col })[0], [x, y] = xy(k), up = col === 'w' ? 1 : -1; return [-1, 0, 1].filter(d => [1, 2].some(e => { const s = sq(x + d, y + up * e); const p = s && c.get(s); return p && p.type === 'p' && p.color === col; })).length; };
+  const queens = c => pieces(c).some(p => p.type === 'q' && p.color === them);
+  const castled = c => { const k = c.findPiece({ type: 'k', color: me })[0]; return 'gcb'.includes(k[0]) && k[1] === (me === 'w' ? '1' : '8') || k[0] === 'h' && k[1] === (me === 'w' ? '1' : '8'); };
+  const free = (c, col) => { const o = withTurn(c, col); return o ? o.moves().length : null; };
+  const far = (p, col) => (col === 'w' ? +p.square[1] >= 4 : +p.square[1] <= 5);
+  const ra = runners(a, them), rb = runners(b, them), ma = runners(a, me), mb = runners(b, me);
+  const np = ra.find(p => far(p, them) && !rb.some(q => q.square[0] === p.square[0])); if (np) out.push({ id: 'theirpasser', square: np.square });
+  const nm = mb.find(p => far(p, me) && !ma.some(q => q.square[0] === p.square[0])); if (nm) out.push({ id: 'mypasser', square: nm.square });
+  if (castled(b) && !castled(a) && phase(a) !== 'endgame') out.push({ id: 'uncastled' });
+  if (queens(a) && phase(a) !== 'endgame' && cover(a, me) < cover(b, me) && cover(a, me) <= 1) out.push({ id: 'openking', square: a.findPiece({ type: 'k', color: me })[0], n: cover(a, me) });
+  const ua = undeveloped(a, me).length, ub = undeveloped(b, me).length; if (ua > ub && phase(a) !== 'endgame') out.push({ id: 'behind', n: ua, m: ub });
+  const da = doubled(a, me), db = doubled(b, me); if (da.length > db.length) out.push({ id: 'doubled', file: da.find(f => !db.includes(f)) });
+  const fa = free(a, me), fb = free(b, me), ta = free(a, them), tb = free(b, them);
+  if (fa !== null && fb !== null && ta !== null && tb !== null && fa < ta && fb - tb - (fa - ta) >= 8) out.push({ id: 'cramped', me: fa, them: ta, me2: fb, them2: tb });
+  return out;
+}

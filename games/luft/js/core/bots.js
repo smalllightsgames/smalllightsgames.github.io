@@ -12,15 +12,17 @@ const lerp = (a, b, t) => a + (b - a) * t;
 export const skill = k => ({
   see: 0.26 + 0.73 * k ** 0.75,
   noise: 17 * (1 - k) ** 1.7 + 0.5,
-  depth: Math.round(k > 0.9 ? 12 : lerp(4, 9, k)),
-  width: k > 0.9 ? 12 : 60, // weak bots must be able to consider weak moves
+  // Deeper search over fewer moves is worth about 600 points on its own, so it is kept for skills no bot uses.
+  depth: Math.round(k > 0.97 ? 12 : lerp(4, 9, k)),
+  width: k > 0.97 ? 12 : 60, // weak bots must be able to consider weak moves
 });
 
-// Pairs of [skill k, rating]. Two measurements pin this down:
-//  - tests/ladder.mjs plays neighbouring skills against each other, which sets the gaps;
+// Pairs of [skill k, rating]. Three measurements pin this down:
+//  - tests/anchor.mjs plays the strong end against Stockfish 17.1 with UCI_Elo set, one curve fitted through about 300 games;
+//  - tests/ladder.mjs plays neighbouring skills against each other, which sets the gaps lower down;
 //  - around 1200-1700, average win chance lost per move was matched to people on the same positions.
-// Below 1100 the scale is extrapolated, so treat low bot ratings as approximate.
-export const LADDER = [[0, 100], [0.35, 190], [0.5, 340], [0.6, 620], [0.68, 920], [0.74, 1190], [0.8, 1580], [0.87, 1900], [0.96, 2300], [1, 2500]];
+// Below about 1000 every estimate has a margin of 200-300 points, so treat low bot ratings as approximate.
+export const LADDER = [[0, 100], [0.35, 190], [0.5, 340], [0.6, 620], [0.68, 920], [0.74, 1190], [0.8, 1580], [0.848, 1800], [0.872, 2000], [0.9035, 2300], [0.95, 2740], [1, 3000]];
 export const kFromRating = r => {
   const L = LADDER;
   if (r <= L[0][1]) return L[0][0];

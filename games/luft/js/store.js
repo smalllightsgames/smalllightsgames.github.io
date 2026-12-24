@@ -38,7 +38,7 @@ export function weekDays(base = new Date()) { const m = new Date(base); m.setDat
 export function weekStreak() { let n = 0; const d = new Date(); if (weekDays(d).filter(x => x.on).length >= S.goal.days) n++; for (let i = 1; i < 200; i++) { const w = new Date(); w.setDate(w.getDate() - 7 * i); if (weekDays(w).filter(x => x.on).length >= S.goal.days) n++; else break; } return n; }
 
 // ---- ratings, cards ----
-export function setRating(kind, next) { S[kind] = { r: next.r, rd: next.rd, t: next.t }; const h = S.hist[kind]; h.push([Date.now(), Math.round(next.r), Math.round(next.rd)]); if (h.length > 600) h.splice(1, 200, ...h.slice(1, 201).filter((_, i) => i % 2)); save(); }
+export function setRating(kind, next) { S[kind] = { r: next.r, rd: next.rd, t: next.t, s: next.s || 0 }; const h = S.hist[kind]; h.push([Date.now(), Math.round(next.r), Math.round(next.rd)]); if (h.length > 600) h.splice(1, 200, ...h.slice(1, 201).filter((_, i) => i % 2)); save(); }
 export function addCard(id, kind, data) { if (!S.cards[id]) S.cards[id] = srs.newCard(id, kind, data); save(); return S.cards[id]; }
 export function gradeCard(id, g) { if (S.cards[id]) { S.cards[id] = srs.review(S.cards[id], g); save(); } }
 /** Everything that comes back for review: puzzles, moments from your games, opening lines, lesson questions. */

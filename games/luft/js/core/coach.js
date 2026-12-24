@@ -7,7 +7,7 @@
 //   4. Match the depth of the words to the player's level.
 import { Chess } from '../chess.js';
 import { win, accuracy, mateIn, VAL, NAME, MATE } from './evalmath.js';
-import { motifs, mateThreat, playLine, hanging, exchange, phase, undeveloped, uciToMove, say, other, pieces } from './tactics.js';
+import { motifs, mateThreat, playLine, hanging, exchange, phase, undeveloped, uciToMove, say, other, pieces, purposes, contrast } from './tactics.js';
 
 export const VERDICT = {
   best: { label: 'Best move', tone: 'good' }, great: { label: 'Great find', tone: 'good' }, good: { label: 'Good move', tone: 'good' },
@@ -53,7 +53,7 @@ export function motifText(mo, m, mine = true, sure = true) {
       : `${m.san} is a skewer. ${cap(T(mo.front))} is attacked, and if it moves, the ${NAME[mo.back.type]} behind it is lost.`;
     case 'promotion': return `The pawn reaches the last row and becomes a ${NAME[m.promotion]}.`;
     case 'trapped': return `${cap(T(mo.target))} is attacked and has no safe square to go to.${sure ? ' It is trapped.' : ''}`;
-    case 'threat': return `${m.san} attacks ${T(mo.targets[0])}${mo.targets[0].gain >= VAL[mo.targets[0].type] ? ', which nothing is defending' : ', which is worth more than the piece attacking it'}.`;
+    case 'threat': return `${m.san} attacks ${T(mo.targets[0])}${VAL[mo.targets[0].type] > VAL[m.promotion || m.piece] ? ', which is worth more than the piece attacking it' : ', which nothing is defending'}.`;
     case 'check': return `${m.san} gives check, so ${mine ? 'they have' : 'you have'} to respond right away.${mo.also ? ` It also adds an attacker to ${T(mo.also)}.` : ''}`;
   }
   return who + ' moved.';
@@ -66,6 +66,13 @@ const motifArrows = (mo, m) => {
   if (mo.king) return [A(m.to, mo.king, 'hit')];
   return [];
 };
+
+/** How the engine's view of the game changed, without repeating itself when the label is the same. */
+function shift(before, after) {
+  const a = standing(before), b = standing(after);
+  if (a !== b) return `Before this move ${a.replace(' are ', ' were ').replace(' is ', ' was ').replace(' have ', ' had ')}. Now ${b}.`;
+  return `${cap(still(b))}, but it costs a little: your chances slip from about ${Math.round(win(before))} to ${Math.round(win(after))} in 100.`;
+}
 
 /** Plain description of where the game stands, for the reader. */
 export function standing(cp) {
@@ -84,15 +91,26 @@ function lineStory(fen, ucis, mine, level) {
   const sans = L.moves.map(m => m.san);
   const first = L.moves[0];
   if (L.mate) return { L, text: L.moves.length === 1 ? null : `The line runs ${sans.join(' ')}, and it is checkmate.`, mate: true, first };
-  const shown = L.at, gain = `${mine ? 'you come' : 'they come'} out ${worthText(L.swing)} ahead`;
+  const shown = L.at, gain = outcome(mine, L.swing, L.count);
   // Beginners get the outcome; longer lines are played on the board rather than listed.
-  if (L.swing >= 1) return { L, shown, swing: L.swing, first, text: level < 900 && shown > 4 ? `Play the next few moves through and ${gain}.` : `After ${sans.slice(0, Math.max(1, shown)).join(' ')} ${gain}.` };
+  if (L.swing >= 1) return { L, shown, swing: L.swing, first, gain, text: level < 900 && shown > 4 ? `Play the next few moves through and ${gain}.` : `After ${sans.slice(0, Math.max(1, shown)).join(' ')} ${gain}.` };
   return { L, first, swing: L.swing };
 }
-const worthText = n => (n >= 9 ? 'a queen' : n >= 5 ? `about a rook (${n} points)` : n >= 3 ? `a piece (${n} points)` : n === 1 ? 'a pawn' : `${n} points`);
+const worthText = n => (n === 1 ? '1 point' : `${n} points`);
+const like = n => ({ 1: ', the value of a pawn', 3: ', the value of a knight or bishop', 5: ', the value of a rook', 9: ', the value of a queen' })[n] || '';
+/**
+ * Where a line leaves the material count. `count` is read off the final position, so taking
+ * back in an even trade is reported as level and never as a win.
+ */
+function outcome(mine, swing, count) {
+  const who = mine ? 'you' : 'they';
+  if (count >= 1) return `${who} are ${worthText(count)} ahead${like(count)}`;
+  if (count === 0) return 'material is level again';
+  return `${who} have won ${worthText(swing)} back, but are still ${worthText(-count)} behind`;
+}
 
 /** Why did the opponent's reply work? Finds the concrete reason a move failed. */
-function whyItFailed(fenAfter, reply, me, level) {
+function whyItFailed(fenAfter, reply, me, level, gave = 0, took = '') {
   const c = new Chess(fenAfter), u = uciToMove(reply.pv[0]);
   const mo = motifs(fenAfter, u), m = mo.move;
   const story = lineStory(fenAfter, reply.pv, false, level);
@@ -103,37 +121,66 @@ function whyItFailed(fenAfter, reply, me, level) {
       : `It allows ${m.san}, and there is no way to stop checkmate. ${story?.text || ''}`;
     return { tag: 'mate', text, arrows, play: reply.pv.slice(0, 9) };
   }
-  const wins = story?.swing ?? 0;
+  // `gave` is what the reader's own move captured. Only a loss beyond that is a loss.
+  const wins = (story?.swing ?? 0) - gave, got = took ? ` You had taken ${took} first, so that is ${worthText(wins)} lost overall.` : '';
   if (m.captured && wins >= 1) {
     const t = { type: m.captured, square: m.to };
-    const loose = c.attackers(m.to, me).length === 0;
-    const text = loose
-      ? `${cap(your(t, true))} has no defender, so ${m.san} simply takes it.`
-      : VAL[m.captured] > VAL[m.piece] ? `${m.san} takes ${your(t, true)} with a ${NAME[m.piece]}. You can take back, but you have swapped a ${NAME[m.captured]} for a ${NAME[m.piece]}.`
+    const loose = c.attackers(m.to, me).length === 0, d = new Chess(mo.after), back = !loose && exchange(d, m.to).gain >= 1;
+    const text = loose ? `${cap(your(t, true))} has no defender, so ${m.san} simply takes it.${wins + gave <= VAL[m.captured] ? got : ''}`
+      : back && VAL[m.captured] > VAL[m.piece] ? `${m.san} takes ${your(t, true)} with a ${NAME[m.piece]}. You can take back, but you have swapped a ${NAME[m.captured]} for a ${NAME[m.piece]}.`
+      : back ? `${m.san} starts a run of captures that ends badly for you.`
       : `${m.san} takes ${your(t, true)}, and you cannot take back without losing more.`;
-    return { tag: loose ? 'hanging' : 'badtrade', text: text + (wins < VAL[m.captured] || !loose ? ` ${story.text}` : ''), arrows, play: reply.pv.slice(0, story.shown || 1), marks: [m.to] };
+    return { tag: loose ? 'hanging' : 'badtrade', text: text + (wins + gave > VAL[m.captured] || !loose ? ` ${story.text}` : ''), arrows, play: reply.pv.slice(0, story.shown || 1), marks: [m.to] };
   }
   const strong = mo.list.find(x => ['fork', 'pin', 'skewer', 'discovered', 'discoveredcheck', 'trapped', 'promotion'].includes(x.id));
   if (strong && wins >= 1) return { tag: strong.id, text: `It allows a trick. ${motifText(strong, m, false)} ${story.text}`, arrows: [...arrows, ...motifArrows(strong, m)], play: reply.pv.slice(0, story.shown) };
-  if (wins >= 1) return { tag: 'tactic', text: `${m.san} is strong here. ${story.text}`, arrows, play: reply.pv.slice(0, story.shown) };
+  if (wins >= 1) { const x = mo.list[0]; return { tag: 'tactic', text: `${x ? motifText(x, m, false) : `${m.san} is strong here.`} ${story.text}`, arrows: x ? [...arrows, ...motifArrows(x, m)] : arrows, play: reply.pv.slice(0, story.shown) }; }
   return null;
 }
 
-/** One thing their best reply does after a small slip, read straight off the board. Null when there is nothing plain to point at. */
-function whatItAllows(fenAfter, reply, me) {
-  if (!reply?.pv?.length) return null;
-  const c = new Chess(fenAfter), them = other(me), home = undeveloped(c, them), mo = motifs(fenAfter, uciToMove(reply.pv[0])), m = mo.move, lead = `Their best answer is ${m.san}, which`;
-  if (m.san.startsWith('O-O')) return `${lead} gets their king to safety.`;
-  if (m.captured) return new Chess(mo.after).attackers(m.to, me).length ? `${lead} swaps a ${NAME[m.piece]} for your ${NAME[m.captured]} at a moment that suits them.` : null;
-  const top = mo.list.find(x => ['fork', 'pin', 'skewer', 'discovered', 'discoveredcheck', 'trapped', 'pressure', 'threat', 'check'].includes(x.id));
-  if (top) { const t = motifText(top, m, false, false); return t.startsWith(m.san) ? `Look out: ${t}` : `Look out for ${m.san}. ${t}`; }
-  if (home.includes(m.from)) return `${lead} brings a new ${NAME[m.piece]} into the game.`;
-  if (m.piece === 'p' && 'cdef'.includes(m.to[0]) && '45'.includes(m.to[1])) return `${lead} takes space in the centre.`;
-  return null;
+/** Plain words for a board fact from purposes(). `mine` = the reader's move. Reads on from "It ". */
+function purposeText(p, mine) {
+  const my = mine ? 'your' : 'their', yr = mine ? 'their' : 'your', N = NAME[p.type];
+  switch (p.id) {
+    case 'matethreat': return `threatens ${p.san}`;
+    case 'castle': return `tucks ${my} king away and brings a rook towards the centre`;
+    case 'makepasser': return `makes a passed pawn: none of ${yr} pawns can stop it any more`;
+    case 'pushpasser': return `pushes a passed pawn, now ${p.steps === 1 ? 'one step' : `${p.steps} steps`} from becoming a queen`;
+    case 'guards': return `looks after ${my} ${N} on ${p.square}, which was in danger`;
+    case 'removes': return `takes the piece that was attacking ${my} ${N} on ${p.square}`;
+    case 'outnumbers': return `attacks ${yr} ${N} on ${p.square} with ${p.a} pieces, and it has ${p.d ? `only ${p.d === 1 ? 'one defender' : `${p.d} defenders`}` : 'no defender'}`;
+    case 'hits': return `attacks ${yr} pawn on ${p.square}, which nothing is defending`;
+    case 'central': return `puts a knight in the middle of the board, where it reaches the most squares`;
+    case 'escapes': return `moves ${my} ${N} out of danger`;
+    case 'kicks': return `attacks ${yr} ${N} on ${p.square} with a pawn, so it has to move`;
+    case 'break': return `challenges ${yr} pawn on ${p.square}, which opens lines for ${my} pieces`;
+    case 'outpost': return `puts a knight on a strong square: a pawn protects it, and none of ${yr} pawns can chase it away`;
+    case 'develops': return `brings a new piece into the game`;
+    case 'openfile': return p.half ? `puts a rook on a file with none of ${my} own pawns in the way` : `takes over an open file with a rook`;
+    case 'activeking': return `brings ${my} king towards the middle, where it is strongest once few pieces are left`;
+    case 'aims': return `adds another attacker to ${yr} ${N} on ${p.square}`;
+    case 'opens': return `opens the way for ${my} ${N} on ${p.square}`;
+    case 'centre': return `claims space in the centre`;
+    case 'freer': return `gives ${my} ${N} more room: ${p.now} squares to go to instead of ${p.was}`;
+  }
+}
+const purposeArrows = (p, m, c = 'good') => (p.id === 'matethreat' ? [A(p.from, p.to, c)] : ['guards', 'kicks', 'break', 'aims', 'outnumbers', 'hits'].includes(p.id) ? [A(m.to, p.square, c)] : []);
+
+/** What is different on the board a few moves later. `a` = after the reader's move, `b` = after the better one. */
+function contrastText(x, san) {
+  switch (x.id) {
+    case 'theirpasser': return `they end up with a passed pawn on ${x.square}, which none of your pawns can stop`;
+    case 'mypasser': return `you miss out on a passed pawn. After ${san} you get one on ${x.square}`;
+    case 'uncastled': return `your king is still in the middle. After ${san} it gets castled`;
+    case 'openking': return `your king on ${x.square} has ${x.n ? 'only one pawn' : 'no pawns'} in front of it while their queen is still on the board`;
+    case 'behind': return `${x.n === 1 ? 'one of your knights and bishops is' : `${x.n} of your knights and bishops are`} still at home. After ${san} it is ${x.m || 'none'}`;
+    case 'doubled': return `you have two pawns stuck on the same file, the ${x.file} file, where they cannot protect each other`;
+    case 'cramped': return `their pieces have more room than yours: ${x.them} possible moves to your ${x.me}. After ${san} it is ${x.them2} to ${x.me2}`;
+  }
 }
 
 /** Positional reasons, used only when nothing is won or lost by force. */
-function quietReason(fen, m, me) {
+function quietReason(fen, m, me, best) {
   const c = new Chess(fen), n = c.moveNumber(), ph = phase(c), und = undeveloped(c, me);
   if (ph === 'opening' || (n <= 14 && und.length)) {
     if (m.piece === 'q' && n <= 6 && und.length >= 3) return { tag: 'development', text: 'The queen came out before the smaller pieces. They can now chase it and get developed for free while you spend moves running.' };
@@ -141,8 +188,33 @@ function quietReason(fen, m, me) {
     if ('nb'.includes(m.piece) && !und.includes(m.from) && und.length >= 2) return { tag: 'development', text: `That ${NAME[m.piece]} had already moved, while ${und.length} of your knights and bishops are still at home. Bringing out a new piece does more.` };
     if (m.piece === 'p' && 'ah'.includes(m.from[0]) && und.length >= 2) return { tag: 'development', text: 'A pawn move on the edge does not help a piece come out or fight for the centre. Early on, each move should do one of those.' };
   }
-  if (ph === 'endgame' && m.piece !== 'k' && m.piece !== 'p') return { tag: 'endgame', text: 'With few pieces left, the king is a strong piece and passed pawns decide games. The better move uses one of those.' };
+  const b = c.get(best.slice(0, 2)).type;
+  if (ph === 'endgame' && m.piece !== 'k' && m.piece !== 'p' && 'kp'.includes(b)) return { tag: 'endgame', text: `With few pieces left, ${b === 'k' ? 'the king is a strong piece. The better move uses it' : 'pawns decide games. The better move is a pawn move'}.` };
   return null;
+}
+
+const DRIFT = {
+  theirpasser: { habit: 'Before you trade pawns, check whether it leaves one of theirs with a clear run.' }, mypasser: { habit: 'Look for pawn moves that leave one of yours with a clear run.' },
+  uncastled: { tag: 'kingsafety' }, openking: { tag: 'kingsafety', habit: 'Think twice before moving the pawns in front of your king.' }, behind: { tag: 'development' },
+  doubled: { habit: 'When you take back with a pawn, look at the pawn shape it leaves.' }, cramped: { habit: 'With nothing to attack, find the piece with the fewest moves and give it a better square.' },
+};
+/**
+ * No material changes hands, so say what the move allows. Their best answer first, because it is
+ * on the board next; otherwise what is different a few moves down each line.
+ */
+function whyItDrifts(fen, m, after, reply, best, bs, me) {
+  if (!reply?.pv?.length) return null;
+  const u = uciToMove(reply.pv[0]), mo = motifs(after, u), r = mo.move, x = mo.list.find(o => o.id !== 'check' && (o.id !== 'threat' || o.targets[0].type !== 'p') && (o.id !== 'pin' || o.front.type !== 'p')), wins = (playLine(after, reply.pv, 9).swing || 0) >= 1;
+  if (x && !['mate', 'backrank', 'smothered'].includes(x.id)) return { tag: ['fork', 'pin', 'skewer', 'discovered', 'discoveredcheck', 'trapped'].includes(x.id) ? x.id : null, text: `Their best answer is ${r.san}. ${motifText(x, r, false, wins)}`, fen: after, play: [reply.pv[0]], arrows: motifArrows(x, r) };
+  const p = purposes(after, u)[0];
+  if (p && !['freer', 'aims', 'centre', 'opens', 'develops', 'central', 'escapes', 'guards'].includes(p.id)) return { text: `It allows ${r.san}, their best answer. It ${purposeText(p, false)}.`, fen: after, play: [reply.pv[0]], arrows: purposeArrows(p, r, 'bad') };
+  // Same number of moves down each line, so the two positions can fairly be compared.
+  const n = Math.min(6, reply.pv.length, (best.pv?.length || 1) - 1), a = new Chess(after), b = new Chess(fen);
+  if (n >= 2) { for (const v of reply.pv.slice(0, n)) a.move(uciToMove(v)); for (const v of best.pv.slice(0, n + 1)) b.move(uciToMove(v)); }
+  const d = n >= 2 && !a.isGameOver() && !b.isGameOver() ? contrast(a.fen(), b.fen(), me).find(x => x.id !== 'behind' || !undeveloped(new Chess(fen), me).includes(m.from)) : null;
+  if (d) return { ...DRIFT[d.id], text: `Play a few moves on and ${contrastText(d, bs)}.`, fen, play: [m.lan, ...reply.pv.slice(0, n)], arrows: [] };
+  if (p) return { text: `It allows ${r.san}, their best answer. It ${purposeText(p, false)}.`, fen: after, play: [reply.pv[0]], arrows: purposeArrows(p, r, 'bad') };
+  return r.captured ? { text: `Their best answer is ${r.san}. It is a fair trade, but it suits them more than you.`, fen: after, play: [reply.pv[0]], arrows: [] } : null;
 }
 
 /**
@@ -164,7 +236,7 @@ function whyItWorks(fen, uci, line, me, level, did = true, prev = null) {
     const free = !before.attackers(m.to, other(me)).length, gain = exchange(before, m.to).gain, what = NAME[m.captured];
     if (prev?.captured && prev.to === m.to) out.unshift({ tag: 'recapture', text: `${v('took', 'takes')} back on ${m.to}. When a trade starts, finishing it keeps the material even.`, arrows: [] });
     else if (free) out.unshift({ tag: 'free', text: `The ${what} on ${m.to} had no defender, so ${did ? 'you took it' : 'this takes it'} for free.`, arrows: [A(m.from, m.to)] });
-    else if (gain >= 1 && VAL[m.captured] > VAL[m.piece]) out.unshift({ tag: 'goodtrade', text: `${v('gave', 'gives')} a ${NAME[m.piece]} for a ${what}. Even if they take back, you come out ahead.`, arrows: [A(m.from, m.to)] });
+    else if (gain >= 1 && VAL[m.captured] > VAL[m.piece]) out.unshift({ tag: 'goodtrade', text: `${v('gave', 'gives')} a ${NAME[m.piece]} for a ${what}. Even if they take back, you gain by the trade.`, arrows: [A(m.from, m.to)] });
     else if (gain >= 1) out.unshift({ tag: 'capture', text: `${v('took', 'takes')} the ${what} on ${m.to}. They cannot take back without losing more, so the capture is safe.`, arrows: [A(m.from, m.to)] });
     else if (!out.length) out.push({ tag: 'trade', text: `This is an even trade on ${m.to}. Nobody loses anything by it.`, arrows: [] });
   }
@@ -190,10 +262,13 @@ function whyItWorks(fen, uci, line, me, level, did = true, prev = null) {
     else if (m.piece === 'r' && !pieces(before).some(p => p.type === 'p' && p.color === me && p.square[0] === m.to[0]) && m.from[0] !== m.to[0]) r = { tag: 'openfile', text: 'The rook now stands on a file with none of your own pawns in the way, so it can see down the board.' };
     else if (m.piece === 'k' && phase(before) === 'endgame' && !before.inCheck()) r = { tag: 'activeking', text: 'In the endgame the king is a fighting piece. Walking it towards the action is the right idea.' };
     if (r) out.unshift({ arrows: [], ...r });
+    else if (!out.length && !mo.list.some(x => x.id === 'check')) { const tactical = story && (story.mate || story.swing >= 1), p = purposes(fen, uciToMove(uci)).find(x => !tactical || !['freer', 'opens', 'develops', 'centre', 'activeking', 'openfile'].includes(x.id)); if (p) out.push({ tag: PTAG[p.id] || p.id, text: `${did ? m.san : 'It'} ${purposeText(p, true)}.`, arrows: purposeArrows(p, m) }); }
   }
   const ck = !out.length && mo.list.find(x => x.id === 'check'); if (ck) out.push({ tag: 'check', text: motifText(ck, m), arrows: ck.also ? [A(m.to, ck.also.square)] : [] });
   return { m, after: mo.after, reasons: out, story };
 }
+
+const PTAG = { develops: 'develop', escapes: 'saved', guards: 'saved', aims: 'pressing', kicks: 'threat', opens: 'freer', matethreat: 'threat', outnumbers: 'pressing', hits: 'threat', removes: 'saved', central: 'develop', centre: 'centre' };
 
 const HABIT = {
   hanging: 'Before you let go of a piece, ask: can anything take this, and what am I leaving behind?',
@@ -228,6 +303,7 @@ const PRAISE = {
   smothered: 'A crowded king is a target for a knight.', openfile: 'Rooks need open files. Look for them once pawns are traded.', activeking: 'Active kings win endgames.',
   promotion: 'Passed pawns are worth more with every step.', general: 'Calm, useful moves add up.',
   stopmate: 'You asked what they were threatening. That question saves more games than any other.', sacrifice: 'You looked past the first capture to what came after it. That is real calculation.',
+  pressing: 'Attack things more times than they are defended. It is the simplest way to win material.', freer: 'With nothing to attack, giving a piece more squares is a useful move.', break: 'Pawns open the lines your pieces need.', outpost: 'Look for squares their pawns can no longer guard.', makepasser: 'Passed pawns are worth more with every step.', pushpasser: 'Passed pawns are worth more with every step.',
   recapture: 'Finish every trade that starts. Forgetting to take back is a common way to lose a piece.', trade: 'Even trades are fine. When you are ahead they are better than fine.',
   threat: 'A threat makes them answer you. Good moves often do two jobs like this.', check: 'Checks are strongest when they also improve your position.',
 };
@@ -265,11 +341,14 @@ export function coachMove({ fen, uci, lines, reply, level = 600, book = false, p
   }
 
   // Errors: consequence first, then the better idea, then the habit.
-  const fail = reply && !done.isGameOver() ? whyItFailed(done.fen(), reply, me, level) : null;
+  const gave = (m.captured ? VAL[m.captured] : 0) + (m.promotion ? VAL[m.promotion] - 1 : 0);
+  const fail = reply && !done.isGameOver() ? whyItFailed(done.fen(), reply, me, level, gave, m.captured && !m.promotion ? `a ${NAME[m.captured]}` : '') : null;
   const bw = whyItWorks(fen, best.uci, best, me, level, false, prev), br = bw.reasons[0];
   const missMate = mateIn(best.cp) > 0 && !(mateIn(after) > 0);
-  const missWin = !missMate && bw.story?.swing >= 2;
-  const moved = standing(before) !== standing(after);
+  // Something was there to win only if the better line really ends with more material than this one.
+  const mine = reply && !done.isGameOver() ? playLine(done.fen(), reply.pv, 9) : null, had = playLine(fen, best.pv || [best.uci], 9);
+  const extra = mine ? had.count + mine.count : 0, missWin = !missMate && had.swing >= 1 && extra >= 1;
+  const takeBack = missWin && prev?.captured && prev.to === best.uci.slice(2, 4);
   const already = hanging(c, me, 2).find(h => reply && uciToMove(reply.pv[0]).to === h.square && h.square !== m.from);
   if (done.isStalemate()) {
     out.tag = 'stalemate'; out.title = `${m.san} is stalemate`;
@@ -283,21 +362,24 @@ export function coachMove({ fen, uci, lines, reply, level = 600, book = false, p
     if (already && ['hanging', 'badtrade'].includes(fail.tag)) out.steps.push({ text: `Look at the position before your move. Your ${NAME[already.type]} on ${already.square} was already under attack, and ${m.san} did not deal with it.`, fen, play: [], arrows: [A(already.by.from, already.square, 'bad')], marks: [already.square] });
     out.steps.push({ text: fail.text, fen: done.fen(), play: fail.play, arrows: fail.arrows, marks: fail.marks });
   } else {
-    const q = quietReason(fen, m, me);
+    const q = quietReason(fen, m, me, best.uci);
     out.tag = missMate ? 'missmate' : missWin ? 'misstactic' : q?.tag || 'general';
-    out.title = missMate ? 'You had a checkmate here' : missWin ? 'There was something to win here' : win(before) > 58 ? `${m.san} lets some of your edge slip` : win(before) >= 42 ? `${m.san} gives them an easier game` : `${m.san} makes a hard game harder`;
-    // "It was level, now it is level" explains nothing. When the picture has not changed, say what the move allows, or how much it cost.
-    const slip = () => (moved ? `Nothing is lost at once, but it makes their job easier. Before this move ${standing(before).replace(' are ', ' were ').replace(' is ', ' was ').replace(' have ', ' had ')}. Now ${standing(after)}.`
-      : `Nothing is lost at once, and ${still(standing(after))}. ${whatItAllows(done.fen(), reply, me) || `It costs a little, though: your chances slip from about ${Math.round(win(before))} to ${Math.round(win(after))} in 100.`}`);
-    if (!missMate && !missWin) out.steps.push({ text: q?.text || slip(), fen, play: [uci], arrows: [] });
+    out.title = missMate ? 'You had a checkmate here' : takeBack ? 'You could have taken back' : missWin ? `There ${extra === 1 ? 'was a point' : extra === 2 ? 'were 2 points' : 'was something'} to win here` : win(before) > 73 && win(after) < 60 ? `${m.san} lets a winning position slip` : win(before) > 58 ? `${m.san} lets some of your edge slip` : win(before) >= 42 ? `${m.san} gives them an easier game` : `${m.san} makes a hard game harder`;
+    if (!missMate && !missWin) {
+      const why = q || whyItDrifts(fen, m, done.fen(), reply, best, bw.m.san, me);
+      if (why?.tag) out.tag = why.tag;
+      if (why?.habit) out.habit = why.habit;
+      out.steps.push({ text: why?.text || `Nothing is lost at once. ${shift(before, after)}`, fen: why?.fen || fen, play: why?.play || [uci], arrows: why?.arrows || [] });
+      if (why && !q) out.steps.push({ text: shift(before, after), fen: done.fen(), play: [], arrows: [] });
+    }
   }
   if (missMate || missWin) out.missed = true;
   const bs = bw.m.san;
   out.steps.push({
-    reveal: true, text: br?.text.startsWith(bs) ? `${out.steps.length ? 'Here is the better move.' : 'Here it is.'} ${br.text}` : `${out.steps.length ? 'Better was' : 'The move was'} ${bs}. ${br ? br.text : mateIn(best.cp) > 0 ? `It keeps the win on track: ${standing(best.cp)}.` : moved ? `It keeps things solid, and ${standing(best.cp)}.` : 'It keeps things solid.'}`,
+    reveal: true, text: br?.text.startsWith(bs) ? `${out.steps.length ? 'Here is the better move.' : 'Here it is.'} ${br.text}` : `${out.steps.length ? 'Better was' : 'The move was'} ${bs}. ${br ? br.text : missWin ? 'Watch what follows.' : mateIn(best.cp) > 0 ? `It keeps the win on track: ${standing(best.cp)}.` : `It keeps things solid, and ${standing(best.cp)}.`}`,
     fen, play: [best.uci], arrows: [A(...ft(best.uci)), ...(br?.arrows || [])],
   });
-  if (bw.story?.text && (bw.story.swing >= 1 || bw.story.mate) && bw.story.L.moves.length > 1) out.steps.push({ reveal: true, text: bw.story.text, fen, play: bw.story.L.moves.slice(0, bw.story.mate ? 9 : Math.max(2, bw.story.shown || 2)).map(x => x.lan), arrows: [] });
+  if (bw.story?.text && (bw.story.swing >= 1 || bw.story.mate) && (bw.story.L.moves.length > 1 || missWin)) out.steps.push({ reveal: true, text: bw.story.text + (missWin ? ` After ${m.san}, ${mine.count === 0 ? 'material is level' : mine.count < 0 ? `you are ${worthText(-mine.count)} ahead` : `you are ${worthText(mine.count)} behind`}.` : ''), fen, play: bw.story.L.moves.slice(0, bw.story.mate ? 9 : Math.max(2, bw.story.shown || 2)).map(x => x.lan), arrows: [] });
   if (!out.habit) out.habit = missWin && br?.tag === 'free' ? HABIT.missfree : HABIT[out.tag] || HABIT.general;
   out.better = best.uci;
   return out;
@@ -310,6 +392,7 @@ const TITLES = {
   fork: () => 'A fork: two targets, one move', pin: () => 'You pinned a piece', skewer: () => 'A skewer', discovered: () => 'A discovered attack', discoveredcheck: () => 'A discovered check',
   pressure: () => 'More pressure on a pinned piece', saved: () => 'You spotted the threat', castle: () => 'King to safety', develop: m => `The ${NAME[m.piece]} joins the game`, centre: () => 'Space in the centre',
   mate: () => 'Checkmate', backrank: () => 'Back-rank checkmate', smothered: () => 'Smothered mate', promotion: () => 'A new queen', trapped: () => 'Nowhere to run',
+  pressing: () => 'You added pressure', freer: () => 'More room for your pieces', break: () => 'A pawn break', outpost: () => 'A strong square for a knight', makepasser: () => 'You made a passed pawn', pushpasser: () => 'The passed pawn moves up',
   threat: () => 'You made a real threat', openfile: () => 'A rook with a view', activeking: () => 'Your king steps up', check: () => 'Check with a purpose',
 };
 
@@ -333,7 +416,7 @@ export function coachPuzzle({ fen, solution, themes = [], level = 600 }) {
     }
   });
   const fin = new Chess(line.end), won = !fin.isGameOver() && hanging(fin, fin.turn(), 2)[0], lastTop = motifs(...lastArgs).list[0]?.id;
-  const end = line.mate ? 'The game ends in checkmate.' : line.swing >= 1 ? `Count it up: you finish ${worthText(line.swing)} ahead of where you started.` : won && ['fork', 'pin', 'skewer', 'trapped', 'discovered', 'discoveredcheck'].includes(lastTop) ? `They cannot hold everything. The ${NAME[won.type]} on ${won.square} is about to fall.` : 'The position is now clearly in your favour.';
+  const end = line.mate ? 'The game ends in checkmate.' : line.swing >= 1 ? `Count it up: you finish ${worthText(line.swing)} better off than you started.` : won && ['fork', 'pin', 'skewer', 'trapped', 'discovered', 'discoveredcheck'].includes(lastTop) ? `They cannot hold everything. The ${NAME[won.type]} on ${won.square} is about to fall.` : 'The position is now clearly in your favour.';
   steps.push({ text: end, fen: line.end, play: [], arrows: [] });
   const tag = motifs(fen, uciToMove(solution[0])).list[0]?.id;
   return { tone: 'good', verdict: 'best', label: 'Solved', steps, tag, habit: PUZZLE_HABIT(themes, tag) };
