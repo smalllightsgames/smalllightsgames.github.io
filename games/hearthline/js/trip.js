@@ -237,9 +237,13 @@ export function leave(s){
 export const blowing=t=>!!t&&!t.free&&(t.phase==='dig'||!!t.turned&&t.h>=t.turn-.01);
 /* caught by a squall: sit it out behind the sled with the stove lit, or indoors if the boiler there is going. It costs a day and a half, and nobody is hurt. */
 export function sitWhy(s){
-  const t=s.trip,fire=t.phase==='site'&&place(s,t.site).fire;if(t.storm)return'This is the big storm, and it will stay for days';if(!t.turned||t.free||t.phase==='dig')return'There is no squall to wait for';
+  const t=s.trip;if(!t.storm&&(!t.turned||t.free||t.phase==='dig'))return'There is no squall to wait for';return holdWhy(s);
+}
+/* could they sit a squall out if one came? The same rules, before it has come. o: what they would have by then */
+export function holdWhy(s,{coal=s.trip.coal,fire=s.trip.phase==='site'&&place(s,s.trip.site).fire}={}){
+  const t=s.trip;if(t.storm)return'This is the big storm, and it will stay for days';
   const st=nextStorm(s.t,true);if(st&&(st.at-.25-s.t)*24<SIT.h+way(s,t).h)return'The big storm would be here before this one is over';
-  return fire||t.coal>=SIT.coal?'':`The stove needs ${SIT.coal} coal, and you have ${t.coal}`;
+  return fire||coal>=SIT.coal?'':`The stove needs ${SIT.coal} coal, and you have ${coal}`;
 }
 export function sit(s){
   if(sitWhy(s))return false;const t=s.trip,fire=t.phase==='site'&&place(s,t.site).fire;if(t.phase==='site')[0,1].forEach(p=>recall(s,p));if(!fire)t.coal-=SIT.coal;
