@@ -22,7 +22,7 @@ export const BUILDINGS={
   salvage:{n:'Salvage yard',max:2,out:{scrap:12},cost:{wood:15},labour:1,group:'Work',about:'Picks over the wreckage for scrap. A quarter more beside the wreck.'},
   workshop:{n:'Workshop',max:2,inside:true,heat:7,out:{study:4},cost:{wood:25,scrap:10},labour:1.5,group:'Work',about:'Turns time into ideas, and makes coats and kits.'},
   trailhead:{n:'Trailhead',cost:{wood:15,scrap:5},labour:1,group:'Work',one:true,about:'A gate, a lamp and a place to pack. Expeditions leave from here.'},
-  hall:{n:'Great Hall',size:2,inside:true,heat:12,cost:{wood:60,scrap:25},labour:4,group:'Work',one:true,about:'Room for the whole town. Turns a camp into a hamlet.',need:{pop:16}},
+  hall:{n:'Great Hall',size:2,inside:true,heat:12,cost:{wood:60,scrap:25},labour:4,group:'Work',one:true,about:'Room for the whole town. Turns a camp into a hamlet, and lifts Resolve while it is warm.',need:{pop:16}},
   coalpit:{n:'Coal pit',max:2,inside:true,heat:5,out:{coal:16},cost:{wood:35,scrap:20},labour:2.5,group:'Work',stage:1,where:'seam',about:'One coal burns as long as two and a half wood. It has to stand on the seam.'},
   smelter:{n:'Smelter',max:2,inside:true,heat:3,out:{metal:6},uses:{scrap:12},cost:{wood:35,scrap:30},labour:2.5,group:'Work',stage:1,soot:true,about:'Turns 2 scrap into 1 metal. Warms its neighbours, but its smoke drifts east.'},
   glasshouse:{n:'Glasshouse',max:2,inside:true,heat:14,out:{food:17},cost:{wood:35,metal:18},labour:3,group:'Work',tech:'seeds',about:'Fresh food in any weather. Needs a lot of heat.'},
@@ -87,11 +87,12 @@ export const CALM=[[0,-17],[4,-20],[9,-22],[16,-25],[25,-29],[32,-32],[37,-28],[
 export const STOP=-49;                  // colder than this, outdoor work stops
 /* What the cold can do to people who are not ready for it.
    freeze: days without heat in a storm before a workplace freezes. thaw: crew-days to thaw it again.
+   refill: crew-days to fill the pipes of one that was shut in a storm, before it can work again.
    chill: how fast somebody falls ill in a home with no heat, and in a banked one (they are ill at 3). bitter: the same in a storm.
    offer: with Resolve under this nobody offers to go far, and nobody new stays. stay: under this, people leave until it is better.
    sick: with more than this share of the town ill, nobody can be spared to go far.
    floor: what a night on the Hall floor does to Resolve, and how much worse each night after it is. */
-export const HARM={freeze:.5,thaw:2,chill:[2.5,1],bitter:[4,2],offer:40,stay:25,sick:.25,floor:[6,8]};
+export const HARM={freeze:.5,thaw:2,refill:.5,chill:[2.5,1],bitter:[4,2],offer:40,stay:25,sick:.25,floor:[6,8]};
 
 /* Things that happen in town. when(s) says when. Each choice says what it costs before you pick it. */
 export const EVENTS=[
@@ -101,10 +102,10 @@ export const EVENTS=[
   {id:'snowman',when:s=>s.t>3.4&&s.homes>=2,t:'Somebody has built a snowman',
     x:'He is standing beside the main with a coal scuttle for a hat. He is already leaning.',
     c:[{t:'Find him a scarf',s:'1 felt',cost:{felt:1},do:s=>{s.flags.snowman=2;s.lift+=3;return'The snowman has a scarf. People go the long way round to look at him.'}},{t:'Leave him as he is',do:s=>{s.flags.snowman=1;s.lift+=1;return'The snowman stays, hatted and leaning.'}}]},
-  {id:'tomas',when:s=>s.stage>0&&s.t>8,t:'A man with a doctor’s bag',
+  {id:'tomas',when:s=>s.stage>0&&s.t>8&&!stormy(s),t:'A man with a doctor’s bag',
     x:'Tomas came up the line with three others. He trained at Halden, across the lake, before it went dark. “Somebody lit a fire there last week,” he says. “I saw the smoke.”',
     c:[{t:'Give them beds, and ask about Halden',do:s=>{s.pop+=4;s.people.tomas={at:'home'};s.sites.halden.seen=true;s.res.med+=3;return'Tomas joined, and Halden is on the map.'}}],pic:'tomas'},
-  {id:'lowgate',when:s=>s.t>9.6&&s.stage>0&&s.flags.tomasDone,t:'Two strangers on skis',
+  {id:'lowgate',when:s=>s.t>9.6&&s.stage>0&&s.flags.tomasDone&&!stormy(s),t:'Two strangers on skis',
     x:'They are from Lowgate, down in the old town, and they have a sledge of smoked fish. “We thought we were the only ones left,” the older one says.',
     c:[{t:'Trade scrap for fish',s:'12 scrap for 30 food',cost:{scrap:12},do:s=>{s.res.food+=30;s.low=1;s.flags.lowgate=1;return'Lowgate traded 30 food for scrap.'}},
        {t:'Feed them and let them sleep by the fire',s:'8 food',cost:{food:8},do:s=>{s.low=2;s.flags.lowgate=1;s.lift+=3;return'Lowgate’s two skiers stayed the night. They left you a net and their address.'}}],pic:'low'},

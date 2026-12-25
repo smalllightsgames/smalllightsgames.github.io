@@ -11,6 +11,7 @@ import {Sound} from './audio.js';
 import {bakeThumbs} from './thumbs.js';
 import {$} from './dom.js';
 
+const HURRY=24;                         // how much faster a wait goes by once it is skipped
 const SAVE='hearthline.save',SET='hearthline.set',HOUR=2.5;              // seconds for an hour on the trail
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 /* a save that has been cut short or changed by hand should start a new winter, not a broken one */
@@ -61,7 +62,7 @@ class Game{
   step(dt,now){
     const s=this.s;
     if(this.mode==='town'&&!this.waiting&&!s.trip&&!this.fading){s.run(dt*this.speed/DAY);this.syncSoon=true}
-    else if((this.mode==='trail'||this.mode==='site')&&!this.paused&&!this.card&&!this.fading&&s.trip&&!this.tripUI.load&&!(this.mode==='site'&&this.tripUI.room)){if(advance(s,dt*this.speed/HOUR))this.moved=true}
+    else if((this.mode==='trail'||this.mode==='site')&&!this.paused&&!this.card&&!this.fading&&s.trip&&!this.tripUI.load&&!(this.mode==='site'&&this.tripUI.room)){if(this.hurry&&s.trip.phase!=='dig')this.hurry=false;if(advance(s,dt*(this.hurry?HURRY:this.speed)/HOUR))this.moved=true}
     const heard=s.hear();if(heard.length){for(const n of heard)this.react(n);this.syncAt=0;this.uiAt=0}
     if(this.mode==='town'&&!this.card&&!this.ui.panel&&!this.placing&&!this.fading&&!s.trip){const e=s.event();if(e&&(this.eventWait=(this.eventWait||0)+dt)>.8){this.eventWait=0;this.show({kind:'event',e})}else if(!e)this.warn(now)}
     if((this.mode==='town'||this.mode==='title')&&now>this.syncAt){this.syncAt=now+300;this.town.sync(s)}
@@ -101,7 +102,8 @@ class Game{
       case'arrive':S('arrive');this.town.folk.welcome(4);if(at==='town')say(n.back?'Four of the people who left have come back.':'Four people came up the track to stay.','crew');break;
       case'left':S('low');say('Four people packed and went down the valley. They will be back when things are better.','crew','',{act:'panel',v:'town'});break;
       case'froze':S('hiss');say(`${cap(named(n.l))} froze. ${n.l.length>1?'Each one takes':'It takes'} a crew two days to thaw.`,'flake','',{act:'panel',v:'heat'});break;
-      case'thawed':S('built');this.town.pop(n.b);if(at==='town')say(`The ${B[n.b.type].n.toLowerCase()} has thawed out.`,'heat');break;
+      case'refill':S('hiss');say(`${cap(named(n.l))} ${n.l.length>1?'have':'has'} empty pipes. A crew needs half a day to fill ${n.l.length>1?'each one':'them'}.`,'heat','',at==='town'?{act:'panel',v:'crews'}:{});break;
+      case'thawed':S('built');this.town.pop(n.b);if(at==='town')say(`The ${B[n.b.type].n.toLowerCase()} ${n.dry?'is working again':'has thawed out'}.`,'heat');break;
       case'idea':S('idea');say(`Worked out: ${TECH[n.id].n.toLowerCase()}.`,'idea','good',at==='town'?{act:'panel',v:'ideas',ms:7000}:{});break;
       case'ill':S('low');say(`${people(n.n)} fell ill from the cold.${n.med?' There was medicine for them.':''}`,'flake','',{act:'panel',v:'heat'});break;case'well':say('The sick are up and about again.','hands');break;case'healed':say(`${PEOPLE[n.id]?.n||'Somebody'} is well again.`,'hands');break;
       case'relief':S('arrive');say('Lowgate sent food. We owe them.','food');break;case'lagged':S('built');say('The mains are lagged, so they leak half as much.','heat');break;case'coats':S('built');say('Four felt coats are ready for the trail.','check');break;
@@ -109,7 +111,7 @@ class Game{
       case'stormIn':{const q=nextStorm(s.t);S('storm');say(q.small?'The cold snap is here.':q.great?'The Great Front is here.':'The storm is here.','storm','big',at==='town'?{act:'panel',v:'heat'}:{});break}
       case'stormOut':{S('clear');const h=[n.ill&&`${people(n.ill).toLowerCase()} fell ill`,n.ice&&`${word(n.ice)} workplace${n.ice>1?'s':''} froze`].filter(Boolean);
         say(`${n.q.great?'The Great Front has passed.':n.q.small?'The cold snap is over.':'The storm has blown itself out.'}${n.well?' Nothing froze, and nobody fell ill.':h.length?` ${cap(list(h))}.`:''}`,'check','big good');
-        if(n.open?.length)say(`${cap(named(n.open))} ${n.open.length>1?'are':'is'} open again.`,'heat','good');break}
+        if(n.open?.length&&!n.open.some(b=>b.drained))say(`${cap(named(n.open))} ${n.open.length>1?'are':'is'} open again.`,'heat','good');break}
       case'goal':S('goal');ui.goalOpen=null;ui.freshGoal=GOALS[s.goal]?.id;setTimeout(()=>{ui.freshGoal=null},900);break;
       case'end':S('end');this.town.sunMoved();break;
       /* the trail */
@@ -151,7 +153,7 @@ class Game{
     this.card=c;const s=this.s,ui=this.ui;if(c.kind==='event')ui.ask(c.e);
     else if(c.kind==='intro')ui.modal(`<div class="ask sign" role="dialog" aria-modal="true" aria-label="Day 1"><h2 style="margin-bottom:10px">The train stopped in the night</h2><p>There is no more track worth the name, and the pipes that used to warm this valley went cold seventy years ago. Behind you: one locomotive and one carriage. In it: eight people, and forty days of winter to come.</p><div class="picks"><button class="btn wide" data-act="introdone">Get out and look</button></div></div>`);
     else if(c.kind==='wind')ui.modal(windCard(s));
-    else if(c.kind==='warn'){const P=c.P,h=fate(s,P);ui.modal(`<div class="ask sign" role="dialog" aria-modal="true" aria-label="A storm is coming"><h2 style="margin-bottom:10px">${P.q.great?'The Great Front is coming':'A storm is coming'}</h2><p>It will be here in ${days(P.comes)} and stay for ${days(P.q.len)}. As things stand, ${clauses(h)}.</p><p style="margin-top:8px">There is still time to do something about it.</p><div class="picks two"><button class="btn wide" data-act="plan">See what would help</button><button class="btn alt wide" data-act="stayon">Carry on</button></div></div>`)}
+    else if(c.kind==='warn'){const P=c.P,h=fate(s,P);ui.modal(`<div class="ask sign" role="dialog" aria-modal="true" aria-label="A storm is coming"><h2 style="margin-bottom:10px">${P.q.great?'The Great Front is coming':'A storm is coming'}</h2><p>It will be here in ${days(P.comes)} and stay for ${days(P.q.len)}. As things stand, ${clauses(h)}.${P.news.length?` That counts ${named(P.news)}, which will be finished ${P.news.every(n=>!n.during)?'before it comes':'by the time it ends'} and need${P.news.length>1?'':'s'} heat too.`:''}</p><p style="margin-top:8px">There is still time to do something about it.</p><div class="picks two"><button class="btn wide" data-act="plan">See what would help</button><button class="btn alt wide" data-act="stayon">Carry on</button></div></div>`)}
     else if(c.kind==='back')ui.modal(homecoming(s,c.out),'home');else if(c.kind==='end')ui.modal(this.ending(),'home');this.ui.draw();
   }
   unshow(){this.card=null;this.ui.modal('');this.eventWait=0;this.ui.draw()}
@@ -172,8 +174,8 @@ class Game{
       case'close':ui.close();this.town.select(null);S('tick');break;case'menu':ui.panel==='menu'?ui.close():ui.open('menu');S('page');break;
       case'pause':this.paused=!this.paused;S('tick');ui.draw();break;case'speed':this.setSpeed(this.speed===1?2:this.speed===2?4:1);break;
       case'goal':ui.goalOpen=!(ui.goalOpen??s.goal<9);S('tick');ui.draw();break;
-      case'burn':s.burn=v;S('tick');again();break;case'shed':s.shed=v;S('tick');again();break;case'huddle':s.huddle=!s.huddle;S('door');again();break;
-      case'bankwork':for(const q of s.b)if(B[q.type].heat&&!B[q.type].home&&!q.left&&q.set==='warm')s.set(q,'banked');S('hiss');again();break;case'shutice':{const P=stormPlan(s),l=P?P.ice:[];s.shut(l);S('hiss');again();if(l.length)ui.toast(`${cap(named(l))} ${l.length>1?'are':'is'} shut, and can’t freeze.`,{icon:'check',cls:'good'});break}case'openwork':{const l=s.reopen();S('door');again();if(l.length)ui.toast(`${cap(named(l))} ${l.length>1?'are':'is'} open again.`,{icon:'heat',cls:'good'});break}
+      case'burn':s.burn=v;S('tick');again();break;case'shed':s.shed=v;S('tick');again();break;case'huddle':s.gather();S('door');again();break;
+      case'bankwork':for(const q of s.b)if(B[q.type].heat&&!B[q.type].home&&!q.left&&q.set==='warm')s.set(q,'banked');S('hiss');again();break;case'shutice':{const P=stormPlan(s),l=P?P.ice:[];s.shut(l);S('hiss');again();if(l.length)ui.toast(`${cap(named(l))} ${l.length>1?'are':'is'} shut, and can’t freeze.`,{icon:'check',cls:'good'});break}case'leavecold':{const q=b();if(q){s.shut([q]);S('hiss');again();ui.toast(`${cap(named([q]))} will stay unheated until the storm has passed.`,{icon:'check',cls:'good'})}break}case'openwork':{const l=s.reopen();S('door');again();if(l.length)ui.toast(`${cap(named(l))} ${l.length>1?'are':'is'} open again.`,{icon:'heat',cls:'good'});break}
       case'plan':this.unshow();ui.open('heat');S('page');break;case'stayon':this.unshow();S('tick');break;case'unbank':for(const q of s.b)if(q.set==='banked')s.set(q,'warm');S('hiss');again();break;
       case'lag':if(s.lagAll())S('place');again();break;case'sew':s.sew();again();break;case'learn':if(s.learn(v))S('page');again();break;case'stock':s.stock();again();break;
       case'crew':{const q=b();s.crew(q,q.crew+ +d.n);S('step');again();break}case'share':{const k=s.share();S('step');again();ui.toast(k?`Shared out, with ${many(k,'crew')} left to build.`:'Shared out.',{icon:'crew',cls:'good'});break}
@@ -200,7 +202,7 @@ class Game{
       case'pickup':if(assign(s,T.sel,'pile',0)){T.note=null;if(!(s.trip.pairs[1-T.sel].left>0))T.sel=1-T.sel}ui.draw();break;case'wait':{const p=s.trip.pairs.findIndex(q=>!(q.left>0));if(p>=0)wait(s,p);T.note=null;S('tick');ui.draw();break}
       case'cargo':T.load=!T.load;S('tick');ui.draw();break;case'drop':drop(s,v,10);S('undo');ui.draw();break;
       case'leave':{const busy=s.trip.pairs.some(q=>q.left>0);if((busy||margin(s).due<-.02&&!s.trip.free||!s.trip.did.length&&!s.trip.free)&&T.sure!=='leave'){T.sure='leave';ui.draw();break}leave(s);break}
-      case'push':this.unshow();if(s.trip&&s.trip.phase!=='home')leave(s);else S('step');break;case'sit':if(this.card)this.unshow();if(!sit(s))ui.draw();break;
+      case'push':this.unshow();if(s.trip&&s.trip.phase!=='home')leave(s);else S('step');break;case'sit':if(this.card)this.unshow();if(!sit(s))ui.draw();break;case'skip':if(s.trip?.phase==='dig'){this.hurry=true;this.paused=false;S('tick')}ui.draw();break;
       case'turn':if(T.sure!=='turn'){T.sure='turn';ui.draw();break}leave(s);break;case'settle':settle(s,+v);ui.draw();break;
     }
   }

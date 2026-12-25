@@ -21,7 +21,7 @@ const I={
   more:'<path d="M4 6h16v2.200H4zM4 11h16v2.200H4zM4 16h16v2.200H4z"/>',
   lock:'<path d="M5.5 10.500h13V20h-13z"/><path d="M8.2 11V8a3.8 3.8 0 0 1 7.6 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/>',
   flake:'<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v18M4.2 7.500l15.6 9M19.8 7.500l-15.6 9"/><path d="m9.5 4.5 2.5 2.3 2.5-2.300M9.5 19.500l2.5-2.3 2.5 2.300M4 11l3.2-1-.8-3.300M20 13l-3.2 1 .8 3.300M20 11l-3.2-1 .8-3.300M4 13l3.2 1-.8 3.3"/></g>',
-  storm:'<path d="M7 14.500a4.3 4.3 0 0 1-.3-8.5 5.6 5.6 0 0 1 10.7 1.3 3.7 3.7 0 0 1 .1 7.200z"/><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m8 17-1.5 3M12.5 17 11 20M17 17l-1.5 3"/></g>',
+  storm:'<path d="M7 14.500a4.3 4.3 0 0 1-.3-8.5 5.6 5.6 0 0 1 10.7 1.3 3.7 3.7 0 0 1 .1 7.200z"/><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M7 17v4M5.300 18l3.400 2M8.700 18l-3.400 2M16.500 17v4M14.800 18l3.400 2M18.200 18l-3.400 2M12 19.500v.01"/></g>',
   clock:'<circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5.300l3.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
   weight:'<path d="M9.2 7.500a3 3 0 1 1 5.6 0H18l2.5 12.500h-17L6 7.500z"/><circle cx="12" cy="6.3" r="1.2" fill="var(--hole,#f3e7c9)"/>',
   temp:'<path d="M9.5 5a2.5 2.5 0 0 1 5 0v8.300a4.7 4.7 0 1 1-5 0z"/><circle cx="12" cy="17.2" r="2.3" fill="var(--hole,#f3e7c9)"/><path d="M11.2 9h1.600v7h-1.600z" fill="var(--hole,#f3e7c9)"/>',

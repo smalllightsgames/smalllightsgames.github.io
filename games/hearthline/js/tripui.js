@@ -1,7 +1,7 @@
 /* What you see and press while the party is out: the hours left, the walk, the rooms and the choices in them. */
 import {SITES,DANGERS,GROUND_NAMES} from './sites.js';
 import {PEOPLE,GOODS} from './data.js';
-import {place as standing,options,searched,finished,open,known,frozen,hours,blocked,preview,margin,ahead,price,way,length,legs,speed,gear,weight,dangerWhy,pile,hallsWarm,coalFor,odds,sitWhy,SIT} from './trip.js';
+import {place as standing,options,searched,finished,open,known,frozen,hours,blocked,preview,margin,ahead,price,way,length,legs,speed,gear,weight,dangerWhy,pile,hallsWarm,coalFor,odds,sitWhy,holdWhy,SIT} from './trip.js';
 import {ic,face} from './icons.js';
 import {morph,$} from './dom.js';
 import {hrs,goods,many,clamp,list} from './ui.js';
@@ -12,7 +12,14 @@ const BRIEF={'Signal mast':'Mast','Lever room':'Levers','Lamp room':'Lamp','Bunk
 const fits=(n,w,k)=>n.length*k*.56+16<=w?n:BRIEF[n]||n;
 const kg=n=>Math.round(n),cap1=x=>x[0].toUpperCase()+x.slice(1),low1=x=>/^Tomas/.test(x)?x:x[0].toLowerCase()+x.slice(1);
 /* what staying past the sure hours means: a chance until the wind turns, and a certainty after that */
-const gamble=(s,m)=>{const P=price(s,m.worst);return m.late||!P?P?`${P.t}.`:'':`A ${odds(m.risk)} chance of a squall before you are home. At worst, ${low1(P.t)}.`};
+const gamble=(s,m,o)=>{const P=price(s,m.worst);return m.late||!P?P?`${P.t}.`:'':`A ${odds(m.risk)} chance of a squall before you are home. At worst, ${low1(P.t)}.${refuge(s,o)}`};
+/* and the way out of it, when they have one: with coal they can stop anywhere, with only a lit boiler they have to be indoors when it comes */
+const refuge=(s,o={})=>{
+  const coal=o.coal??s.trip.coal,fire=o.fire??(s.trip.phase==='site'&&!!standing(s,s.trip.site).fire);if(!holdWhy(s,{coal,fire:false}))return` Or you could sit it out${fire?'':` with ${SIT.coal} coal`}: a day and a half, and nobody hurt.`;
+  return fire&&!holdWhy(s,{coal,fire})?' If it comes while you are still here, you could sit it out by the boiler: a day and a half, and nobody hurt.':'';
+};
+/* "Too late" once, even when the price begins with it */
+const tooLate=x=>/^Too late/.test(x)?x:`Too late. ${x}`;
 
 export class TripUI{
   constructor(ui){this.ui=ui;this.g=ui.g;this.el=$('#trip');this.sel=0;this.room=null;this.note=null;this.load=false;this.sure=null}
@@ -51,7 +58,7 @@ export class TripUI{
     const togo=out?ahead(s,t).go:way(s,t).h;let x=0;const seg=L.map(([g,l])=>{const a=x/D*300;x+=l;return`<path d="M${a.toFixed(1)} 20H${(x/D*300).toFixed(1)}" stroke="${{rails:'#c9a46a',pines:'#5f9a78',lake:'#8fc3ea',ridge:'#e6eef8',street:'#c08a72'}[g]}" stroke-width="5" ${g==='rails'?'stroke-dasharray="5 3"':''}/>`}).join('');
     const strip=`<div class="way"><svg viewBox="-8 0 316 40" preserveAspectRatio="none"><g>${seg}</g></svg><svg viewBox="-8 0 316 40" style="position:absolute;inset:0"><g fill="#ffce6b" stroke="#14234a" stroke-width="2"><path d="M-6 26v-8l8-7 8 7v8z"/><path d="M291 26V13h15v13z"/></g><g style="transform:translateX(${(t.at/D*300).toFixed(1)}px);transition:transform .25s linear"><circle cx="0" cy="20" r="8.5" fill="#ffce6b" stroke="#14234a" stroke-width="2.5"/><circle cx="0" cy="20" r="3" fill="#c2402c"/></g></svg></div>`;
     const say=t.phase==='dig'?t.inside?'Everyone is in round the boiler, with the dogs asleep against it.':`Dug in behind ${t.sled?'the sled':'a drift'}, with the stove lit and ${t.sled?'the dogs on top of everyone':'everyone very close together'}.`:t.delay>0&&this.note?this.note.x:`${cap1(GROUND_NAMES[here])}. ${hrs(togo)} to go.`;
-    return`<div class="low night"><h3>${out?`On the way to ${SITES[t.site].n.replace(/^The /,'the ')}`:t.phase==='dig'?'Waiting out the storm':'On the way home'}</h3><p>${say}</p>${t.inside&&t.phase==='dig'?'':strip}${this.g.flat?this.risk(s,t,out?ahead(s,t).m:margin(s,t)):''}${out||this.can(s)?`<div class="go2">${this.can(s)?`<button class="btn alt" data-act="sit">Dig in and sit it out</button>`:''}${out?`<button class="btn alt" data-act="turn">${this.sure==='turn'?'Yes, turn back':'Turn back'}</button>`:''}</div>`:''}</div>`;
+    return`<div class="low night"><h3>${out?`On the way to ${SITES[t.site].n.replace(/^The /,'the ')}`:t.phase==='dig'?'Waiting out the storm':'On the way home'}</h3><p>${say}</p>${t.inside&&t.phase==='dig'?'':strip}${this.g.flat?this.risk(s,t,out?ahead(s,t).m:margin(s,t)):''}${t.phase==='dig'?`<div class="go2"><button class="btn alt" data-act="skip" ${this.g.hurry?'disabled':''}>${this.g.hurry?'The hours go by…':'Skip the wait'}</button></div>`:''}${out||this.can(s)?`<div class="go2">${this.can(s)?`<button class="btn alt" data-act="sit">Dig in and sit it out</button>`:''}${out?`<button class="btn alt" data-act="turn">${this.sure==='turn'?'Yes, turn back':'Turn back'}</button>`:''}</div>`:''}</div>`;
   }
   /* a squall can be waited out at any moment, not only when it arrives */
   can(s){return margin(s).due<-.02&&!sitWhy(s)}
@@ -75,7 +82,7 @@ export class TripUI{
     const head=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><button class="key" data-act="unroom" aria-label="Back" style="flex:none">${ic('back')}</button><div style="flex:1"><h3>${r.n}</h3><p class="soft" style="font-size:14.5px">${other||mine?'Somebody is in there now.':searched(s,id,k)&&!O.length?'Nothing left here.':`For ${pairName(t,p).replace(/^T(?=he |wo )/,'t')}`}</p></div></div>`;
     if(!kn&&!is)return`<div class="low night">${head}<p>Nobody can see into it from here. Search a room beside it first.</p></div>`;
     let x='';if(!is)x+=`<p style="margin-bottom:8px">You can see in, but not get in. Search a room beside it first.</p>`;if(fr&&is)x+=`<p style="margin-bottom:8px">${ic('flake')} The door is frozen shut. Thawing it with a stove takes 1 coal and 30 minutes more.</p>`;if(r.hint&&!searched(s,id,k))x+=`<p style="margin-bottom:8px">${r.hint}</p>`;
-    x+=`<div class="picks">${O.map((o,i)=>{const no=mine?'You are already in there':blocked(s,t,p,k,o),v=preview(s,t,p,k,o),m=v.m.m,part=standing(s,id).part[k]?.o===o.t,c=v.coal;return`<button class="pick" data-act="choose" data-v="${i}" ${no?'disabled':''}><b>${o.t}</b>${o.s?`<small>${o.s}</small>`:''}<div class="facts"><span>${ic('clock')}${hrs(v.h)}${part?' left':''}</span>${o.gives?goods(o.gives,null,1):''}${o.load?`<span>${ic('weight')}${o.load} kg</span>`:''}${c?`<span>${ic('coal')}uses ${c}</span>`:''}</div>${no?`<small class="bad">${no}</small>`:v.full?`<small class="bad">Only ${kg(v.fit)} kg will fit. The rest can wait by the door</small>`:''}${!no&&!o.end&&!t.free?`<small class="${m<-.02?'bad':''}">${m<-.02?v.m.late?`Too late. ${gamble(s,v.m)}`:`${hrs(-m)} past safe. ${gamble(s,v.m)}`:`Leaves you ${hrs(m)} to spare`}</small>`:''}</button>`}).join('')}</div>`;
+    x+=`<div class="picks">${O.map((o,i)=>{const no=mine?'You are already in there':blocked(s,t,p,k,o),v=preview(s,t,p,k,o),m=v.m.m,part=standing(s,id).part[k]?.o===o.t,c=v.coal;return`<button class="pick" data-act="choose" data-v="${i}" ${no?'disabled':''}><b>${o.t}</b>${o.s?`<small>${o.s}</small>`:''}<div class="facts"><span>${ic('clock')}${hrs(v.h)}${part?' left':''}</span>${o.gives?goods(o.gives,null,1):''}${o.load?`<span>${ic('weight')}${o.load} kg</span>`:''}${c?`<span>${ic('coal')}uses ${c}</span>`:''}</div>${no?`<small class="bad">${no}</small>`:v.full?`<small class="bad">Only ${kg(v.fit)} kg will fit. The rest can wait by the door</small>`:''}${!no&&!o.end&&!t.free?`<small class="${m<-.02?'bad':''}">${m<-.02?v.m.late?tooLate(gamble(s,v.m)):`${hrs(-m)} past safe. ${gamble(s,v.m,{coal:t.coal-c,fire:!!standing(s,id).fire||!!o.fire})}`:`Leaves you ${hrs(m)} to spare`}</small>`:''}</button>`}).join('')}</div>`;
     return`<div class="low night">${head}${x}</div>`;
   }
   cargo(s,t){
