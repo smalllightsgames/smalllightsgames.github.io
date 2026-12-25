@@ -92,7 +92,7 @@ export const STOP=-49;                  // colder than this, outdoor work stops
    offer: with Resolve under this nobody offers to go far, and nobody new stays. stay: under this, people leave until it is better.
    sick: with more than this share of the town ill, nobody can be spared to go far.
    floor: what a night on the Hall floor does to Resolve, and how much worse each night after it is. */
-export const HARM={freeze:.5,thaw:2,refill:.5,chill:[2.5,1],bitter:[4,2],offer:40,stay:25,sick:.25,floor:[6,8]};
+export const HARM={freeze:.5,thaw:2,refill:.5,chill:[2.5,1],bitter:[4,2],offer:40,stay:25,sick:.25,floor:[6,5]};
 
 /* Things that happen in town. when(s) says when. Each choice says what it costs before you pick it. */
 export const EVENTS=[
