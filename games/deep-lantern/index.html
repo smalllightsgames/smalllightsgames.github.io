@@ -145,7 +145,7 @@ function tutorial(done){let i=0;const fin=()=>{SV('dl-tut',1);done()};
    else{const a=tm*1.2,dx=Math.cos(a)*22,dy=Math.sin(a)*14;g.strokeStyle='rgba(127,240,208,.5)';g.lineWidth=2;g.beginPath();g.arc(70,70,28,0,6.283);g.stroke();g.fillStyle='rgba(127,240,208,.6)';g.beginPath();g.arc(70+dx,70+dy,12,0,6.283);g.fill();g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(70+dx+4,70+dy+10,7,0,6.283);g.fill();fishAt(185+dx*1.6,65+dy*1.6,a+1.57,40)}
    requestAnimationFrame(fr2)})()};page()}
 function play(m,l){if(ST('dl-tut'))begin(m,l);else tutorial(()=>begin(m,l))}
-function menu(){S='menu';show('Deep Lantern','Keep your light alive. Eat plankton, avoid what hides in the dark.',[['Levels',picker],['Endless',endlessMenu],['Skins',shop,1],['Friends',friends,1],['Settings',settings,1]])}
+function menu(){S='menu';show('Deep Lantern','Keep your light alive. Eat plankton, avoid what hides in the dark.',[['Levels',picker],['Endless',endlessMenu],['Skins',shop,1],['Friends',friends,1],['Settings',settings,1],...(FA&&!SO.me&&!ST('dl-in')?[['Sign in',()=>login(),1]]:[])])}
 function settings(){show('Settings',SO.me?'Signed in as '+SO.me.name+'. Friend code: '+SO.me.code+'.':'Playing as a guest. Sign in to save scores and add friends.',[['Touch controls: '+['drag','stick','follow'][ctl],()=>{ctl=(ctl+1)%3;SV('dl-c4',ctl+1);settings()}],[mute?'Sound: off':'Sound: on',()=>{setMute(mute?0:1);settings()}],['How to play',()=>tutorial(settings),1],[SO.me?'Sign out':(FA?'Sign in':'Sign in unavailable'),()=>{if(SO.me)FA.signOut();else if(FA)login()}],['Back',menu,1]])}
 const WD=()=>mode=='endless'||lv>30,DM=[{s:26,c:.75,d:.85},{s:18,c:1,d:1},{s:11,c:1.35,d:1.15}],DN=['Calm','Normal','Frenzy'],D=()=>mode=='endless'?DM[eo.dif]:DM[1];
 function endlessMenu(){show('Endless','Survive as long as you can and earn relics for skins. '+['Slower pace and fewer hazards.','The standard pace.','Hazards pile on fast.'][eo.dif],[['Start',()=>play('endless',1)],['Upgrades: '+(eo.upg?'on':'off'),()=>{eo.upg^=1;endlessMenu()},1],['Difficulty: '+DN[eo.dif],()=>{eo.dif=(eo.dif+1)%3;endlessMenu()},1],['Back',menu,1]])}
@@ -198,10 +198,14 @@ const nm=v=>String(v||'').replace(/[<>&"']/g,'').slice(0,16)||'Player';
 const $=i=>document.getElementById(i);
 function inp(id,ph,ty){const i=document.createElement('input');i.id=id;i.placeholder=ph;i.type=ty||'text';return i}
 function boot(){try{if(FB_CONFIG.apiKey.startsWith('PASTE'))return;firebase.initializeApp(FB_CONFIG);FA=firebase.auth();SO.db=firebase.firestore();
- FA.onAuthStateChanged(async u=>{if(!u){SO.id=null;SO.me=null;SO.fr=[];if(S=='menu')login();return}SO.id=u.uid;await load();if(S!='menu')return;SO.me?menu():nameScr()})}catch(e){}}
+ /* Everyone starts on the menu. dl-in remembers that somebody is signed in here, so the menu doesn't offer Sign in while that is being checked. */
+ const at=()=>$('t').textContent;
+ FA.onAuthStateChanged(async u=>{if(!u){const was=ST('dl-in');SV('dl-in',0);SO.id=null;SO.me=null;SO.fr=[];if(was&&S=='menu'&&/^(Deep Lantern|Settings|Friends)$/.test(at()))menu();return}
+  SV('dl-in',1);SO.id=u.uid;await load();if(S!='menu')return;
+  if(!SO.me)nameScr();else if(/^(Deep Lantern|Sign in)$/.test(at()))menu();else if(at()=='Settings')settings();else if(at()=='Friends')friends()})}catch(e){}}
 async function load(){try{const[p,f]=await Promise.all([SO.db.doc('players/'+SO.id).get(),SO.db.doc('friends/'+SO.id).get()]);const fd=f.exists?f.data():{};SO.fr=fd.ids||[];if(fd.w){WL=Object.assign(defW(),fd.w);SV('dl-w',JSON.stringify(WL))}else saveW();SO.me=p.exists?p.data():null;if(SO.me){SO.me.s=SO.me.s||{};SO.me.d=SO.me.d||{};if(SO.me.skin!==WL.eq){SO.me.skin=WL.eq;sv()}}}catch(e){}}
 function sv(){if(SO.db&&SO.id&&SO.me)SO.db.doc('players/'+SO.id).set(SO.me).catch(()=>{})}
-function login(m){show('Sign in',m||'Sign in to save scores and add friends. You stay signed in on this device.',[['Sign in',()=>auth(0)],['Create account',()=>auth(1),1],['Play as guest',menu,1]]);B.prepend(inp('pw','Password','password'));B.prepend(inp('em','Email','email'))}
+function login(m){show('Sign in',m||'Sign in to save scores and add friends. You stay signed in on this device.',[['Sign in',()=>auth(0)],['Create account',()=>auth(1),1],['Back',menu,1]]);B.prepend(inp('pw','Password','password'));B.prepend(inp('em','Email','email'))}
 async function auth(m){const e=$('em').value.trim(),p=$('pw').value;try{m?await FA.createUserWithEmailAndPassword(e,p):await FA.signInWithEmailAndPassword(e,p)}catch(x){$('d').textContent=x.code=='auth/weak-password'?'Password needs at least 6 characters.':x.code=='auth/email-already-in-use'?'That email already has an account. Tap Sign in.':'Could not sign in. Check your email and password.'}}
 function nameScr(){show('Pick a player name','Friends will see this on the leaderboard.',[['Continue',()=>{const n=nm($('pn').value);SO.me={name:n,nameLower:n.toLowerCase(),code:SO.id.slice(0,6).toUpperCase(),s:{},d:{},skin:WL.eq};sv();menu()}]]);const i=inp('pn','Player name');i.maxLength=16;B.prepend(i)}
 async function friends(){if(!SO.me)return show('Friends','Sign in to add friends and compare endless scores.',[['Sign in',()=>FA?login():menu()],['Back',menu,1]]);
@@ -227,10 +231,11 @@ function resume(){if(S!='paused')return;S='play';ov.classList.add('hide')}
 const PZ=document.getElementById('pz');PZ.onclick=pause;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!e.repeat)S=='paused'?resume():pause()});
-function lose(){S='over';let d;if(mode=='endless'){const bk='dl-best'+eo.upg+eo.dif;best=ST(bk);if(score>best){best=score;SV(bk,best)}if(SO.me){const k=eo.upg+''+eo.dif;let ch=0;SO.me.d=SO.me.d||{};if(score>(SO.me.s[k]||0)){SO.me.s[k]=score;ch=1}if(lv>(SO.me.d[k]||0)){SO.me.d[k]=lv;ch=1}if(ch)sv()}let rw=0;if(t>=15){rw=Math.max(1,Math.round((Math.floor(score/10)+Math.floor(lv/2))*[.6,1,1.5][eo.dif]*(eo.upg?1:1.25)));WL.re+=rw;saveW()}d='You ate '+score+' plankton and reached depth '+lv+'. Best: '+best+'.'+(rw?' +'+rw+' relics.':'')}else d='Depth '+lv+': '+score+' of '+goal+' plankton eaten.'+(gsRun?' The glowstone'+(gsRun>1?'s':'')+' you found sank back into the dark.':'');
+const some=(n,w)=>n+' '+w+(n==1?'':'s');
+function lose(){S='over';let d;if(mode=='endless'){const bk='dl-best'+eo.upg+eo.dif;best=ST(bk);if(score>best){best=score;SV(bk,best)}if(SO.me){const k=eo.upg+''+eo.dif;let ch=0;SO.me.d=SO.me.d||{};if(score>(SO.me.s[k]||0)){SO.me.s[k]=score;ch=1}if(lv>(SO.me.d[k]||0)){SO.me.d[k]=lv;ch=1}if(ch)sv()}let rw=0;if(t>=15){rw=Math.max(1,Math.round((Math.floor(score/10)+Math.floor(lv/2))*[.6,1,1.5][eo.dif]*(eo.upg?1:1.25)));WL.re+=rw;saveW()}d='You ate '+score+' plankton and reached depth '+lv+'. Best: '+best+'.'+(rw?' +'+some(rw,'relic')+'.':'')}else d='Depth '+lv+': '+score+' of '+goal+' plankton eaten.'+(gsRun?' The glowstone'+(gsRun>1?'s':'')+' you found sank back into the dark.':'');
  show('Light out',d,[mode=='endless'?['Dive again',()=>begin('endless',1)]:['Retry',()=>begin('level',lv)],['Menu',menu,1]])}
 function win(){S='won';if(lv<60&&lv+1>maxLv){maxLv=lv+1;SV('dl-lv',maxLv)}
- let rw=1,gw=1+gsRun*2;const first=!WL.cl.includes(lv);if(first){rw=4+Math.floor(lv/4)+(lv%30==0?15:0);gw=2+Math.floor(lv/6)+(lv%30==0?10:0)+gsRun*2;WL.cl.push(lv)}WL.sh+=rw;WL.gs=(WL.gs||0)+gw;saveW();const rt=' +'+rw+' shells and +'+gw+' glowstones'+(first?'.':' (replay).');
+ let rw=1,gw=1+gsRun*2;const first=!WL.cl.includes(lv);if(first){rw=4+Math.floor(lv/4)+(lv%30==0?15:0);gw=2+Math.floor(lv/6)+(lv%30==0?10:0)+gsRun*2;WL.cl.push(lv)}WL.sh+=rw;WL.gs=(WL.gs||0)+gw;saveW();const rt=' +'+some(rw,'shell')+' and +'+some(gw,'glowstone')+(first?'.':' (replay).');
  if(lv>=60)show('You surfaced','All 60 depths cleared. The sky is bright up here.'+rt,[['Menu',menu]]);
  else show('Depth '+lv+' clear','Next depth is harder.'+rt,[['Next depth',()=>begin('level',lv+1)],['Menu',menu,1]])}
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.startsWith('Arrow')||e.key==' ')e.preventDefault()});
@@ -382,7 +387,7 @@ function draw(){
   x.shadowColor='rgba(255,207,107,.9)';x.shadowBlur=14;x.fillStyle='#ffe3a3';ln.forEach((l,k)=>x.fillText(l,W/2,top+9+k*26));x.restore()}}
 }
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(S!='paused')upd(dt);if(PZ.hidden!=(S!='play'))PZ.hidden=S!='play';draw();requestAnimationFrame(loop)}
-menu();requestAnimationFrame(loop);boot();
+boot();menu();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
