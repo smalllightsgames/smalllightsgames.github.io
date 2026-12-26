@@ -213,9 +213,9 @@ export class Town{
       for(const k in d.out)k==='study'?this.think(d.out[k]*f*dt):add(k,d.out[k]*f);
       if(d.out.study)this.make.study=(this.make.study||0)+d.out.study*f;
     }
-    /* everyone else builds. With nothing to build they gather wood by hand. */
+    /* everyone else builds. With nothing to build they gather wood by hand, and while the engine is short of fuel they all do that first. */
     let hands=idle*v*(stop?.5:1)*dt;this.builders=0;
-    for(const j of this.jobs()){
+    if(!this.heat.low)for(const j of this.jobs()){
       if(hands<=0||idle<=0)break;const most=j.all<=1?2:j.all<=2.6?3:4,use=Math.min(idle,most),did=Math.min(use*v*(stop?.5:1)*dt,j.left);idle-=use;hands-=did;this.builders+=use;this.labour(j,did);
     }
     const hand=idle>0&&(r.wood<90||this.heat.low)?idle*HAND(stop)*v:0,least=this.heat.low?SCRAPS(stop):0;if(hand||least)add('wood',hand+least);
@@ -419,7 +419,7 @@ export class Town{
   }
 }
 /* wood that a free crew gathers by hand in a day. In a storm it is far too little to live on. SCRAPS: what a town with an empty bin finds on top of that, however busy it is */
-export const HAND=stop=>stop?2:7,SCRAPS=stop=>stop?8:18;
+export const HAND=stop=>stop?2:7,SCRAPS=stop=>stop?8:9;
 /* how fast a home goes from warm to somebody falling ill, which happens at 3 */
 const CHILL=(heat,bitter)=>heat>=1?-1:(bitter?HARM.bitter:HARM.chill)[heat>=.6?1:0];
 const SKIP=new Set(['last','grid','hot','now','dirty','heat','make','why','free','idle','builders','cut','fireHeat','waiting']);
@@ -428,6 +428,7 @@ export {GOODS,B,TECH,TECH_ORDER,PEOPLE,GOALS,EVENTS,BOILER,F as FEATURES,N,ALL a
 
 /* What the crews will have finished by the end of the next storm, and when, if nobody changes anything. at: days from now. */
 function finishing(s,start,end,stop){
+  if(s.heat.low&&start<=0)return[];      // everyone is out looking for wood
   const v=s.speed(),l=s.jobs().map(j=>({...j})),done=[];let t=0,idle=Math.max(0,s.crews-s.b.reduce((n,b)=>n+(b.on||0),0));
   for(let guard=0;guard<99&&l.length&&t<end;guard++){
     const wild=stop&&t>=start,pace=v*(wild?.5:1);let hands=idle,step=(wild||start<=t?end:Math.min(start,end))-t;
@@ -451,6 +452,19 @@ function built(s,done,more){
   }
   f.net();f.pop+=more;return f;
 }
+/* how many of the crews without a job would be building, if the engine had fuel */
+const wanted=(s,idle)=>{let n=0;for(const j of s.jobs()){if(n>=idle)break;n+=Math.min(idle-n,j.all<=1?2:j.all<=2.6?3:4)}return n};
+/* The wood and coal that will be left after so many days, hour by hour, by the same rules as flow() and work(). extra: more crews at the woodlots */
+function burnDown(s,days,towns,extra){
+  const v=s.speed(),r={wood:s.res.wood,coal:s.res.coal},idle=Math.max(0,s.crews-s.b.reduce((n,b)=>n+(b.on||0),0)-extra),free=idle-wanted(s,idle),H=1/24;
+  const cut=s.b.reduce((n,b)=>n+(b.type==='woodlot'?b.on||0:0),0)+extra,pit=s.make?.coal||0;
+  for(let t=0;t<days-1e-6;t+=H){
+    const d=Math.min(H,days-t),T=tempAt(s.t+t),stop=T<STOP,q=towns.filter(q=>q.at<=t+1e-9).pop(),p=q.town.plan(T,windAt(s.t+t)),want=Math.min(p.fire,Math.max(0,p.need-p.free)),fuel=r.wood*TH.wood+r.coal*TH.coal,fire=Math.min(p.fire,fuel/EMBER),low=fire<want-.5;
+    let left=Math.min(want,fire)*d;for(const [k,keep] of s.burn==='coal'?[['coal',KEEP],['wood',0],['coal',0]]:[['wood',0],['coal',0]]){const u=Math.max(0,Math.min(r[k]-keep,left/TH[k]));r[k]-=u;left-=u*TH[k]}
+    r.wood=Math.min(CAP,r.wood+d*((stop?0:cut*B.woodlot.out.wood*v)+(low?idle*HAND(stop)*v+SCRAPS(stop):r.wood<90?free*HAND(stop)*v:0)));r.coal=Math.min(CAP,r.coal+d*(stop&&!s.tech.pits?0:pit));
+  }
+  return r.wood*TH.wood+r.coal*TH.coal;
+}
 /* The plan for the next storm: what it will ask for, what the town can give, and what would help.
    It counts whatever will be finished before the storm or during it, because a new building takes heat from the others. */
 export function stormPlan(s){
@@ -461,24 +475,32 @@ export function stormPlan(s){
   const hard=parts.reduce((a,c)=>c.p.need-c.p.all>a.p.need-a.p.all+.01?c:a),p=hard.p,w=hard.town.plan(worst-SWING,force),short=Math.max(0,p.need-p.all),shortW=Math.max(0,w.need-w.all);
   const acc=s.acc*(inDays>0?Math.pow(.95,inDays):1);
   /* what will be in the store by then, at the rate things come in and go out now */
-  const mk=s.make||{},then=(have,net,top)=>clamp(have+net*comes,0,top),fuel=then(s.res.wood*TH.wood+s.res.coal*TH.coal,(mk.wood||0)*TH.wood+(mk.coal||0)*TH.coal-(s.fireHeat||0),CAP*(TH.wood+TH.coal)),foodHave=then(s.res.food,(mk.food||0)-s.eatRate(),CAP);
+  const mk=s.make||{},foodHave=clamp(s.res.food+((mk.food||0)-s.eatRate())*comes,0,CAP),towns=start>0?[0,...new Set(jobs.map(j=>j.at).filter(at=>at<start))].map(at=>({at,town:built(s,jobs.filter(j=>j.at<=at+1e-9),more)})):[];
   const food=(s.eatRate()+more*(s.eatRate()/Math.max(1,s.pop-s.away)))*left;
-  /* fuel that still comes in while it blows. By hand only when the woodpile is low */
-  const hand=stop?(s.free||0)*HAND(true)*s.speed()*TH.wood:0,income=stop?(s.tech.pits?(mk.coal||0)*TH.coal:0):(mk.wood||0)*TH.wood+(mk.coal||0)*TH.coal,PILE=90*TH.wood;
+  const PILE=90*TH.wood,v=s.speed(),cutters=s.b.reduce((n,b)=>n+(b.type==='woodlot'?b.on||0:0),0);
   /* if nothing is done: what goes without heat, for how long, and what that does */
-  const dark={},chill={};let store=fuel,tank=acc,fuelNeed=0,gather=0,dry=0;
+  const run=extra=>{
+  const fuel=burnDown(s,start,towns,extra),idle=Math.max(0,s.crews-s.b.reduce((n,b)=>n+(b.on||0),0)-extra),byHand=HAND(stop)*v*TH.wood;
+  /* fuel that still comes in while it blows. By hand only when the woodpile is low, and by everyone without a job once it is gone */
+  const some=(idle-wanted(s,idle))*byHand,all=idle*byHand+SCRAPS(stop)*TH.wood,income=stop?(s.tech.pits?(mk.coal||0)*TH.coal:0):(cutters+extra)*B.woodlot.out.wood*v*TH.wood+(mk.coal||0)*TH.coal;
+  const dark={},chill={};let store=fuel,tank=acc,fuelNeed=0,gather=0,dry=0,ember=0;
   for(const {town,p,last} of parts){
     for(let days=last,guard=0;days>1e-6&&guard<20;guard++){
-      const low=store<=PILE+1e-6,inn=income+(store<=1e-6?hand+SCRAPS(stop)*TH.wood:low?hand:0),full=Math.min(p.fire,Math.max(0,p.need-p.free)),fire=store>1e-6?p.fire:Math.min(p.fire,inn),lack=p.need-fire-p.free,net=Math.min(fire,Math.max(0,p.need-p.free))-inn,cover=lack>.5&&tank>1e-6;
+      const low=store<=PILE+1e-6,inn=income+(store<=1e-6?all:low?some:0),full=Math.min(p.fire,Math.max(0,p.need-p.free)),fire=store>1e-6?p.fire:Math.min(p.fire,inn),lack=p.need-fire-p.free,net=Math.min(fire,Math.max(0,p.need-p.free))-inn,cover=lack>.5&&tank>1e-6;
       let d=days;if(net>0&&store>1e-6)d=Math.min(d,(store-(low?0:PILE))/net);if(cover)d=Math.min(d,tank/lack);d=Math.max(d,1e-5);
       const cut=town.spread(p.list.map(q=>({...q})),p.need,cover||lack<=.5?p.need:fire+p.free).list,heat=b=>{const q=cut.find(q=>q.b===b);return q?q.share:b.near&&!b.frozen&&town.setting(b)!=='off'?1:0};
       for(const q of cut)if(B[q.b.type].max&&q.share===0&&town.setting(q.b)!=='off')dark[q.b.id]=(dark[q.b.id]||0)+d;
       for(const b of town.b)if(B[b.type].home&&!b.left){const c=chill[b.id]??={c:b.chill||0,n:0,home:B[b.type].home};c.c=!town.huddle&&cut.find(q=>q.b===b)?.empty?0:Math.max(0,c.c+d*CHILL(town.bedside(b,heat),stop));while(c.c>=3){c.c-=3;c.n++}}
-      if(lack>.5&&full-inn>.5&&store<=1e-6)dry+=d;fuelNeed+=full*d;gather+=inn*d;store=Math.max(0,store-net*d);if(cover)tank=Math.max(0,tank-lack*d);days-=d;
+      if(lack>.5&&full-inn>.5&&store<=1e-6)dry+=d;ember=full*EMBER;fuelNeed+=full*d;gather+=inn*d;store=Math.max(0,store-net*d);if(cover)tank=Math.max(0,tank-lack*d);days-=d;
     }
   }
+  return{fuel,fuelNeed,gather,dry,dark,chill,lasts:dry<=0&&store>=ember};
+  };
+  const {fuel,fuelNeed,gather,dry,dark,chill}=run(0);
+  /* the fewest more crews at the woodlots that would make the fuel last. 0: more than the town can spare */
+  const enoughCutters=(room=s.b.reduce((n,b)=>n+(b.type==='woodlot'&&!b.left?B.woodlot.max-(b.on||0):0),0),busy=s.b.reduce((n,b)=>n+(b.type==='woodlot'||b.type==='coalpit'?b.on||0:0),0))=>{for(let n=1;n<=Math.min(room,s.crews-busy);n++)if(run(n).lasts)return n;return 0};
   const ice=stop?s.b.filter(b=>dark[b.id]>=HARM.freeze-1e-3):[],ill=Math.min(Math.max(0,s.pop+more-s.sick-8),Object.values(chill).reduce((n,c)=>n+Math.min(c.home,c.n*c.home/2),0));
   /* new buildings that will want heat in this storm */
   const end=parts[parts.length-1].town,news=jobs.filter(j=>j.b&&!j.thaw&&j.b.type!=='engine').map(j=>{const b=end.b.find(b=>b.id===j.b.id),now=j.up?s.needOf(j.b,T,force):0;return{b:j.b,type:b.type,at:j.at,during:j.at>comes,need:(end.needOf(b,T,force)-now)*Town.SHARE[end.setting(b)]}}).filter(n=>n.need>.5);
-  return{ice,ill,news,more,T,q,inDays,worst,wide,left,p,w,short,shortW,total:short*left,totalW:shortW*left,acc,fuelNeed,gather,dry,fuel,food,foodHave,stop,force,on:inDays<=.25,comes,ends:Math.max(1/24,q.at+q.len+.25-s.t)};
+  return{ice,ill,news,more,T,cutters:enoughCutters,q,inDays,worst,wide,left,p,w,short,shortW,total:short*left,totalW:shortW*left,acc,fuelNeed,gather,dry,fuel,food,foodHave,stop,force,on:inDays<=.25,comes,ends:Math.max(1/24,q.at+q.len+.25-s.t)};
 }
