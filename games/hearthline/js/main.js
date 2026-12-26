@@ -63,10 +63,10 @@ class Game{
     const s=this.s;
     if(this.mode==='town'&&!this.waiting&&!s.trip&&!this.fading){s.run(dt*this.speed/DAY);this.syncSoon=true}
     else if((this.mode==='trail'||this.mode==='site')&&!this.paused&&!this.card&&!this.fading&&s.trip&&!this.tripUI.load&&!(this.mode==='site'&&this.tripUI.room)){if(this.hurry&&s.trip.phase!=='dig')this.hurry=false;if(advance(s,dt*(this.hurry?HURRY:this.speed)/HOUR))this.moved=true}
-    const heard=s.hear();if(heard.length){for(const n of heard)this.react(n);this.syncAt=0;this.uiAt=0}
+    const heard=s.hear();if(heard.length){for(const n of heard)this.react(n);this.syncAt=0;this.uiAt=0;this.ui.seen=null}
     if(this.mode==='town'&&!this.card&&!this.ui.panel&&!this.placing&&!this.fading&&!s.trip){const e=s.event();if(e&&(this.eventWait=(this.eventWait||0)+dt)>.8){this.eventWait=0;this.show({kind:'event',e})}else if(!e)this.warn(now)}
     if((this.mode==='town'||this.mode==='title')&&now>this.syncAt){this.syncAt=now+300;this.town.sync(s)}
-    if(now>this.uiAt){this.uiAt=now+(this.mode==='site'||this.mode==='trail'?120:200);this.ui.draw();this.sound.mood({s,mode:this.mode,speed:this.speed,wait:this.mode==='town'?this.waiting:this.paused||!!this.card})}
+    if(now>this.uiAt){this.uiAt=now+(this.mode==='site'||this.mode==='trail'?120:200);this.ui.draw(true);this.sound.mood({s,mode:this.mode,speed:this.speed,wait:this.mode==='town'?this.waiting:this.paused||!!this.card})}
     if(now-(this.savedAt||0)>9000&&this.mode!=='title')this.save();
     this.draw(dt);
   }
@@ -178,7 +178,7 @@ class Game{
       case'bankwork':for(const q of s.b)if(B[q.type].heat&&!B[q.type].home&&!q.left&&q.set==='warm')s.set(q,'banked');S('hiss');again();break;case'shutice':{const P=stormPlan(s),l=P?P.ice:[];s.shut(l);S('hiss');again();if(l.length)ui.toast(`${cap(named(l))} ${l.length>1?'are':'is'} shut, and can’t freeze.`,{icon:'check',cls:'good'});break}case'leavecold':{const q=b();if(q){s.shut([q]);S('hiss');again();ui.toast(`${cap(named([q]))} will stay unheated until the storm has passed.`,{icon:'check',cls:'good'})}break}case'openwork':{const l=s.reopen();S('door');again();if(l.length)ui.toast(`${cap(named(l))} ${l.length>1?'are':'is'} open again.`,{icon:'heat',cls:'good'});break}
       case'plan':this.unshow();ui.open('heat');S('page');break;case'stayon':this.unshow();S('tick');break;case'unbank':for(const q of s.b)if(q.set==='banked')s.set(q,'warm');S('hiss');again();break;
       case'lag':if(s.lagAll())S('place');again();break;case'sew':s.sew();again();break;case'learn':if(s.learn(v))S('page');again();break;case'stock':s.stock();again();break;
-      case'crew':{const q=b();s.crew(q,q.crew+ +d.n);S('step');again();break}case'share':{const k=s.share();S('step');again();ui.toast(k&&s.heat.low?`Shared out, with ${many(k,'crew')} left to gather wood.`:k?`Shared out, with ${many(k,'crew')} left to build.`:'Shared out.',{icon:'crew',cls:'good'});break}
+      case'crew':{const q=b();s.crew(q,q.crew+ +d.n);S('step');again();break}case'share':{const k=s.share();S('step');again();ui.toast(k&&(s.heat.low||s.stoke)?`Shared out, with ${many(k,'crew')} left to gather wood.`:k?`Shared out, with ${many(k,'crew')} left to build.`:'Shared out.',{icon:'crew',cls:'good'});break}
       case'first':s.first=v;S('tick');again();break;case'setheat':s.set(b(),d.to);S('hiss');again();break;case'upgrade':if(s.upgrade(b()))S('place');again();break;
       case'remove':{const q=b();if(ui.sure!==q.id){ui.sure=q.id;ui.draw();break}ui.sure=null;const up=!!q.up;s.remove(q);if(!up){ui.close();this.town.select(null)}S('undo');again();break}
       case'pickb':{const q=b();if(q)this.pick(q);break}
